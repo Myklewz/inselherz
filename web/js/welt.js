@@ -15,7 +15,7 @@ const uTime = { value: 0 };
 
 const W = {
   seed: 1, dens: new Float32Array(LAYER * NY), h0: new Float32Array(LAYER), bio: new Uint8Array(LAYER),
-  chunks: [], dirty: new Set(), nodes: [], worms: [], spawn: { x: 128, y: 20, z: 200 }, altar: { x: 178, y: 40, z: 84 },
+  chunks: [], block: [], blockD: new Set(), dirty: new Set(), nodes: [], worms: [], spawn: { x: 128, y: 20, z: 200 }, altar: { x: 178, y: 40, z: 84 },
   group: new THREE.Group(), ready: false, isl: 0, floor: 0, camps: [], rooms: [], dock: null, cam: { value: .16 }, wx: 0, tufts: [], falling: []
 };
 scene.add(W.group);
@@ -103,6 +103,10 @@ const RAYS = [[0, 1, 0, 2], [.7, .7, 0, 1], [-.7, .7, 0, 1], [0, .7, .7, 1], [0,
 function skyAt(x, y, z) { let s = 0; for (const [a, b, c, w] of RAYS) { let ok = 1; for (let t = 1.1; t < 26; t += t < 6 ? 1.2 : 2.5) { const Y = y + b * t; if (Y > NY - 2) break; if (D(x + a * t, Y, z + c * t) > 0) { ok = 0; break; } } s += ok * w; } return s / 6; }
 
 // ---- Geländenetz (Surface Nets)
+// Punktlichter, die aus oder zu weit weg sind, kosten nichts
+THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace('pointLight = pointLights[ i ];', 'pointLight = pointLights[ i ]; if ( pointLight.color.r + pointLight.color.g > 0. && dot( pointLight.position - geometryPosition, pointLight.position - geometryPosition ) < pointLight.distance * pointLight.distance ) {').replace(/(RE_Direct\( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight \);)(\s*\}\s*#pragma unroll_loop_end\s*#endif\s*#if \( NUM_SPOT_LIGHTS)/, '$1 }$2');
+// Figuren: jede Ecke hängt an genau einem Gelenk, drei weitere mitzurechnen wäre vergeudet
+Object.assign(THREE.ShaderChunk, { skinbase_vertex: '#ifdef USE_SKINNING\nmat4 boneMatX=getBoneMatrix(skinIndex.x);\n#endif', skinning_vertex: '#ifdef USE_SKINNING\ntransformed=(bindMatrixInverse*(boneMatX*vec4(transformed,1.))).xyz;\n#endif', skinnormal_vertex: '#ifdef USE_SKINNING\nobjectNormal=(bindMatrixInverse*(boneMatX*vec4(objectNormal,0.))).xyz;\n#endif' });
 const terrainMat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
 terrainMat.onBeforeCompile = s => {
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float sky; varying float vSky; flat varying vec3 vFl; flat varying float vHx; float hx(vec3 p){return fract(sin(dot(floor(p*16.),vec3(41.3,289.1,97.7)))*4375.85);}').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSky=sky; vFl=color; vHx=hx(position);');
@@ -130,11 +134,16 @@ function meshChunk(k) {
     if (s !== d[i + LAYER] > 0) quad(cellIdx[q - 1 - 17], cellIdx[q - 1], cellIdx[q], cellIdx[q - 17], s);
     if (s !== d[i + NX] > 0) quad(cellIdx[q - 1 - 289], cellIdx[q - 289], cellIdx[q], cellIdx[q - 1], s);
   }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('sky', new THREE.Float32BufferAttribute(sky, 1)); g.setIndex(ind);
-  g.computeBoundingSphere();
-  let me = W.chunks[k]; if (!me) { me = W.chunks[k] = new THREE.Mesh(g, terrainMat); me.castShadow = me.receiveShadow = true; me.matrixAutoUpdate = false; W.group.add(me); (W.chunkSet = W.chunkSet || new WeakSet()).add(me); } else { me.geometry.dispose(); me.geometry = g; }
+  W.chunks[k] = { pos: new Float32Array(pos), nor: new Float32Array(nor), col: new Float32Array(col), sky: new Float32Array(sky), ind }; W.blockD.add((k & 15) >> 1 | (k >> 5) << 3);
 }
-function flushTerrain(max) { for (const k of W.dirty) { W.dirty.delete(k); meshChunk(k); if (--max <= 0) break; } }
+// Vier Stücke (32 x 32 m) werden als ein Netz gezeichnet, das viertelt die Zeichenaufrufe
+function blockNetz(b) {
+  const L = [], x = (b & 7) * 2, z = (b >> 3) * 2; let nv = 0, ni = 0; for (const k of [x + z * 16, x + 1 + z * 16, x + (z + 1) * 16, x + 1 + (z + 1) * 16]) { const c = W.chunks[k]; if (c) { L.push(c); nv += c.sky.length; ni += c.ind.length; } }
+  const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), K = new Float32Array(nv * 3), Y = new Float32Array(nv), I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni); let v = 0, q = 0; for (const c of L) { P.set(c.pos, v * 3); N.set(c.nor, v * 3); K.set(c.col, v * 3); Y.set(c.sky, v); const l = c.ind; for (let i = 0; i < l.length; i++) I[q++] = l[i] + v; v += c.sky.length; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(K, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('sky', new THREE.BufferAttribute(Y, 1)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere();
+  let me = W.block[b]; if (!me) { me = W.block[b] = new THREE.Mesh(g, terrainMat); me.castShadow = me.receiveShadow = true; me.matrixAutoUpdate = false; W.group.add(me); (W.chunkSet = W.chunkSet || new WeakSet()).add(me); } else { me.geometry.dispose(); me.geometry = g; }
+}
+function flushTerrain(max) { if (W.dirty.size) for (const k of W.dirty) { W.dirty.delete(k); meshChunk(k); if (--max <= 0) break; } if (W.blockD.size) { for (const b of W.blockD) blockNetz(b); W.blockD.clear(); } }
 
 // ---- Geometrie-Baukasten: viele Formen zu einer verschmelzen
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3(), _s = new THREE.Vector3();
@@ -191,7 +200,7 @@ const swayMat = (amt, base) => { const m = new THREE.MeshLambertMaterial({ verte
 const treeMat = swayMat(.022, 1.2), stiffMat = new THREE.MeshLambertMaterial({ vertexColors: true }), glowMat = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: '#2a8f92' }), grassMat = swayMat(.28, 0);
 const nodeGrid = new Map(), gk = (x, z) => (x >> 2) + (z >> 2) * 64;
 function nodesNear(x, z, r, fn) { for (let a = x - r >> 2; a <= x + r >> 2; a++) for (let b = z - r >> 2; b <= z + r >> 2; b++) { const l = nodeGrid.get(a + b * 64); if (l) for (const n of l) fn(n); } }
-function setNodeMatrix(n, vis = 1, tilt = 0) { _e.set(tilt, n.rot, tilt * .6); _q.setFromEuler(_e); if (n.up) { _q.premultiply(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), n.up)); } _m.compose(_v.set(n.x, n.y, n.z), _q, _s.setScalar(vis ? n.s : 0)); n.mesh.setMatrixAt(n.slot, _m); n.mesh.instanceMatrix.needsUpdate = true; }
+function setNodeMatrix(n, vis = 1, tilt = 0) { _e.set(tilt, n.rot, tilt * .6); _q.setFromEuler(_e); if (n.up) { _q.premultiply(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), n.up)); } _m.compose(_v.set(n.x, n.y, n.z), _q, _s.setScalar(vis ? n.s : 0)); n.mesh.setze(n.slot, _m); }
 
 const leuchtMat = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: '#fff' });
 const pilzMat = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: '#667755' });
@@ -219,8 +228,8 @@ function scatter() {
   }
   if (T < 5) { const q = rng(W.seed * 13 + T * 7 + 3), leg = (t, n, u, o = {}) => { for (let i = 0, c = 0; i < 2600 && c < n; i++) { const x = 10 + q() * 236, z = 10 + q() * 236, h = H0(x, z); if (h < SEA + (o.strand ? .35 : 1.2) || o.strand && h > SEA + 1.3 || D(x, h - .5, z) <= 0 || Math.hypot(x - W.altar.x, z - W.altar.z) < 15 || Math.hypot(x - W.spawn.x, z - W.spawn.z) < (o.nah || 12) || !far(x, z, o.ab || 2)) continue; add(t, x, h - .04, z, .9 + q() * .35, u); c++; } }; leg(KRAUT[T], 34); leg('muschel', T === 4 ? 0 : 22, null, { strand: 1, nah: 6 }); hoehlenFuellen(add, T); for (let k = 0; k < 3; k++) { for (let i = 0; i < 300; i++) { const x = 30 + q() * 196, z = 30 + q() * 196, h = H0(x, z); if (h < SEA + 2 || D(x, h - .6, z) <= 0 || Math.hypot(x - W.altar.x, z - W.altar.z) < 24 || Math.hypot(x - W.spawn.x, z - W.spawn.z) < 40) continue; for (let j = 0; j < 5; j++) { const a = q() * TAU, d = 1 + q() * 3.5, X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d; add('sternerz', X, H0(X, Z) - .1, Z, .8 + q() * .5); } break; } } }
   W.nodes = list; nodeGrid.clear(); const groups = new Map();
-  list.forEach((n, i) => { n.i = i; const k = gk(n.x, n.z); (nodeGrid.get(k) || nodeGrid.set(k, []).get(k)).push(n); const g = n.t + (n.x >> 6) + '_' + (n.z >> 6); (groups.get(g) || groups.set(g, []).get(g)).push(n); });
-  for (const g of groups.values()) { const t = g[0].t, im = new THREE.InstancedMesh(GEO[t], NODE[t].tree && t !== 'riesenpilz' || t === 'busch' ? treeMat : t === 'kristall' ? glowMat : ['sternerz', 'lebkr', 'schrein', 'riesenpilz', 'gold', 'silber', 'nebel', 'glas'].includes(t) ? pilzMat : t === 'leuchtpilz' ? leuchtMat : stiffMat, g.length); im.castShadow = im.receiveShadow = true; g.forEach((n, i) => { n.mesh = im; n.slot = i; setNodeMatrix(n); }); im.computeBoundingSphere(); W.group.add(im); }
+  list.forEach((n, i) => { n.i = i; const k = gk(n.x, n.z); (nodeGrid.get(k) || nodeGrid.set(k, []).get(k)).push(n); const g = n.t; (groups.get(g) || groups.set(g, []).get(g)).push(n); });
+  for (const g of groups.values()) { const t = g[0].t, q = NODE[t], im = new Schwarm({ geo: GEO[t], n: g.length, art: q.tree || t === 'zelt' || t === 'kaefig' ? 2 : 1, grob: q.tree || t === 'zelt' || t === 'kaefig' ? grob(GEO[t]) : null, mat: NODE[t].tree && t !== 'riesenpilz' || t === 'busch' ? treeMat : t === 'kristall' ? glowMat : ['sternerz', 'lebkr', 'schrein', 'riesenpilz', 'gold', 'silber', 'nebel', 'glas'].includes(t) ? pilzMat : t === 'leuchtpilz' ? leuchtMat : instMat(stiffMat) }); g.forEach((n, i) => { n.mesh = im; n.slot = i; setNodeMatrix(n); }); }
 
   // Blumen und Kleinkram
   const fl = (c, m = '#ffd45e') => merge([[cyl(.015, .022, .36, 4), '#5da04c', at(0, .18, 0)], [ico(.05, 0), '#6fb85a', at(.07, .1, 0, 0, 0, -.6, 1.7, .4, .8)], ...[0, 1, 2, 3, 4].map(i => [ico(.07, 0), c, at(Math.cos(i * 1.257) * .085, .38, Math.sin(i * 1.257) * .085, 0, 0, 0, 1, .5, 1)]), [ico(.05, 0), m, at(0, .41, 0)]]);
@@ -232,12 +241,12 @@ function scatter() {
     [[fl('#b7ffd9'), 1100], [fl('#c9a8ff'), 800], [farn('#4f7a4a', '#6a9058'), 1500], [pilz('#8a5fc0'), 700], [merge([0, 1, 2, 3].map(i => [cyl(.018, .025, 1.1 + i % 2 * .3, 4), '#6f8a4f', at(Math.cos(i * 1.7) * .12, .5, Math.sin(i * 1.7) * .12)]).concat([0, 1].map(i => [cap2(.045, .2), '#6b4a35', at(Math.cos(i * 3.4) * .12, 1.05 + i * .1, Math.sin(i * 3.4) * .12)])), true), 500], [ast('#5d5148'), 420]],
     [[kiesel('#4a4250', '#2f2830'), 1700], [merge([[lumpy(ico(.17, 0), .3, 3), '#2f2830', at(0, .04, 0)], [ico(.09, 0), '#ff7a3a', at(.06, .1, .06)], [ico(.05, 0), '#ffd166', at(-.09, .08, .05)]], true), 700], [merge([0, 1, 2].map(i => [cone(.13, .5 + i * .22, 5), i % 2 ? '#5a5160' : '#453c48', at((i - 1) * .22, .18, i % 2 * .16, 0, 0, (i - 1) * -.25)]), true), 620], [ast('#2f2830'), 420]], []][W.isl]; W.tufts = [];
   K.forEach(([g, count], kn) => {
-    const sec = new Map(); for (let i = 0; i < count * 1.5; i++) { const x = 6 + r() * (S - 12), z = 6 + r() * (S - 12), h = H0(x, z); if (h < SEA + (W.isl === 3 ? .3 : 1) || D(x, h - .5, z) <= 0) continue; normalAt(x, h, z, _n); if (_n.y < .8 || fbm(x / 13 + kn * 9, z / 13, 2) < -.02) continue; if (W.isl === 0 && h > SEA + 18 && kn !== 4) continue; if (Math.hypot(x - W.altar.x, z - W.altar.z) < 11) continue; const k = (x >> 6) + (z >> 6) * 8; (sec.get(k) || sec.set(k, []).get(k)).push([x, h - .09, z]); }
-    for (const l of sec.values()) { const im = new THREE.InstancedMesh(g, kn < 3 && W.isl !== 4 && W.isl !== 2 ? grassMat : stiffMat, l.length); im.receiveShadow = true; l.forEach((p, i) => { _m.compose(_v.set(...p), _q.setFromEuler(_e.set(0, r() * TAU, 0)), _s.setScalar(.75 + r() * .7)); im.setMatrixAt(i, _m); }); im.computeBoundingSphere(); W.group.add(im); W.tufts.push({ im, l }); }
+    const l = []; for (let i = 0; i < count * 1.5; i++) { const x = 6 + r() * (S - 12), z = 6 + r() * (S - 12), h = H0(x, z); if (h < SEA + (W.isl === 3 ? .3 : 1) || D(x, h - .5, z) <= 0) continue; normalAt(x, h, z, _n); if (_n.y < .8 || fbm(x / 13 + kn * 9, z / 13, 2) < -.02) continue; if (W.isl === 0 && h > SEA + 18 && kn !== 4) continue; if (Math.hypot(x - W.altar.x, z - W.altar.z) < 11) continue; l.push([x, h - .09, z]); }
+    if (l.length) { const im = new Schwarm({ geo: g, mat: schrumpfMat(kn < 3 && W.isl !== 4 && W.isl !== 2 ? grassMat : stiffMat), n: l.length, art: 0, schatten: false }); l.forEach((p, i) => { _m.compose(_v.set(...p), _q.setFromEuler(_e.set(0, r() * TAU, 0)), _s.setScalar(.75 + r() * .7)); im.setze(i, _m); }); W.tufts.push({ im, l }); }
   });
   grasMaske();
 }
-function clearTufts(x, y, z, r) { for (const t of W.tufts) { const b = t.im.boundingSphere; if (Math.hypot(b.center.x - x, b.center.z - z) > b.radius + r) continue; t.l.forEach((p, i) => { if (Math.hypot(p[0] - x, p[1] - y, p[2] - z) < r + .4) { t.im.setMatrixAt(i, _m.makeScale(0, 0, 0)); t.im.instanceMatrix.needsUpdate = true; } }); } if (Math.abs(H0(x, z) - y) < r + 1) grasWeg(x, z, r + .25); }
+function clearTufts(x, y, z, r) { for (const t of W.tufts) for (let i = 0; i < t.l.length; i++) { const p = t.l[i]; if (Math.abs(p[0] - x) < r + .4 && Math.hypot(p[0] - x, p[1] - y, p[2] - z) < r + .4) t.im.setze(i, _m.makeScale(0, 0, 0)); } if (Math.abs(H0(x, z) - y) < r + 1) grasWeg(x, z, r + .25); }
 
 // ---- Gras: ein Feld, das mit der Kamera mitwandert. Höhe, Farbe und Dichte kommen aus Karten der Insel.
 const GD = new Uint8Array(LAYER), GB = new Uint8Array(LAYER), GW = new Uint8Array(LAYER), GC = new Uint8Array(LAYER), FA = new Uint8Array(LAYER * 4), GN = 21000, GF = 58;
@@ -249,9 +258,20 @@ const grasMat2 = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }); gras
     transformed+=vec3(q.x,gh-.05,q.y); vec3 gc=texture2D(uC,uv0).rgb; vG=gc*(.8+ho*.5+(ort.w-.5)*.16)+vec3(.035,.045,0.)*ho;`);
   s.fragmentShader = 'varying vec3 vG;\n' + s.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb=vG;').replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;');
 };
-const gras = (() => { const g = new THREE.InstancedBufferGeometry(), P = [], N = []; for (let i = 0; i < 6; i++) { const a = i * 1.047, x = Math.cos(a) * .13, z = Math.sin(a) * .13, h = .34 + (i * 7 % 4) * .075, w = .05, lx = Math.cos(a) * .13, lz = Math.sin(a) * .13, tx = -Math.sin(a) * w, tz = Math.cos(a) * w; P.push(x - tx, 0, z - tz, x + tx, 0, z + tz, x + lx, h, z + lz); N.push(0, 1, 0, 0, 1, 0, 0, 1, 0); } g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); const o = new Float32Array(GN * 4), r = rng(77); for (let i = 0; i < GN * 4; i++) o[i] = r(); g.setAttribute('ort', new THREE.InstancedBufferAttribute(o, 4)); g.instanceCount = GN; const m = new THREE.Mesh(g, grasMat2); m.frustumCulled = false; m.receiveShadow = true; m.visible = false; scene.add(m); return m; })();
+// Die Büschel liegen nach Kacheln sortiert. Auf die Grafikkarte kommen nur Kacheln, die im Blick liegen und auf denen etwas wächst.
+const GK = 8, GKW = GF / GK, grasAb = new Uint32Array(GK * GK + 1), GM = new Uint8Array(65 * 65); let grasOrt, grasTeil = 1, grasX = 1e9, grasZ = 0;
+function grasKacheln(o) { const L = Array.from({ length: GK * GK }, () => []); for (let i = 0; i < GN; i++) L[(o[i * 4] * GK | 0) + (o[i * 4 + 1] * GK | 0) * GK].push(i); const s = new Float32Array(GN * 4); let n = 0; L.forEach((l, k) => { grasAb[k] = n; for (const i of l) s.set(o.subarray(i * 4, i * 4 + 4), n++ * 4); }); grasAb[GK * GK] = n; return s; }
+const waechst = (x, z) => { const a = clamp(Math.floor((x - GKW / 2) / 4), 0, 64), b = clamp(Math.floor((x + GKW / 2) / 4), 0, 64), c = clamp(Math.floor((z - GKW / 2) / 4), 0, 64), d = clamp(Math.floor((z + GKW / 2) / 4), 0, 64); for (let i = a; i <= b; i++) for (let j = c; j <= d; j++) if (GM[i + j * 65]) return true; return false; };
+function grasWaehle(neu) { // neu: die Kamera hat sich bewegt
+  const F = grasU.uF.value; if (!gras.visible || !neu && Math.abs(F.x - grasX) + Math.abs(F.y - grasZ) < 1.2) return; grasX = F.x; grasZ = F.y; const at = gras.geometry.attributes.ort, H = GF / 2; let n = 0;
+  const sicht = (x, z) => Math.hypot(x - F.x, z - F.y) < H + 4.5 && waechst(x, z) && SICHT.kugel(x, H0(x, z), z, 8);
+  for (let k = 0; k < GK * GK; k++) { const bx = (k % GK + .5) * GKW, bz = ((k / GK | 0) + .5) * GKW, x = ((bx - F.x) % GF + GF) % GF - H + F.x, z = ((bz - F.y) % GF + GF) % GF - H + F.y, rx = Math.abs(x - F.x) > H - GKW ? x > F.x ? x - GF : x + GF : 0, rz = Math.abs(z - F.y) > H - GKW ? z > F.y ? z - GF : z + GF : 0;
+    if (!(sicht(x, z) || rx && sicht(rx, z) || rz && sicht(x, rz) || rx && rz && sicht(rx, rz))) continue; const a = grasAb[k], c = Math.ceil((grasAb[k + 1] - a) * grasTeil); at.array.set(grasOrt.subarray(a * 4, (a + c) * 4), n * 4); n += c; }
+  gras.geometry.instanceCount = n; if (n) { at.clearUpdateRanges(); at.addUpdateRange(0, n * 4); at.needsUpdate = true; }
+}
+const gras = (() => { const g = new THREE.InstancedBufferGeometry(), P = [], N = []; for (let i = 0; i < 6; i++) { const a = i * 1.047, x = Math.cos(a) * .13, z = Math.sin(a) * .13, h = .34 + (i * 7 % 4) * .075, w = .05, lx = Math.cos(a) * .13, lz = Math.sin(a) * .13, tx = -Math.sin(a) * w, tz = Math.cos(a) * w; P.push(x - tx, 0, z - tz, x + tx, 0, z + tz, x + lx, h, z + lz); N.push(0, 1, 0, 0, 1, 0, 0, 1, 0); } g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); const o = new Float32Array(GN * 4), r = rng(77); for (let i = 0; i < GN * 4; i++) o[i] = r(); grasOrt = grasKacheln(o); g.setAttribute('ort', new THREE.InstancedBufferAttribute(o, 4).setUsage(THREE.DynamicDrawUsage)); g.instanceCount = GN; const m = new THREE.Mesh(g, grasMat2); m.frustumCulled = false; m.receiveShadow = true; m.visible = false; scene.add(m); return m; })();
 function grasMaske() { // Grunddichte: Wiesen, Lichtungen, Hänge
-  gras.visible = W.isl < 4; GW.fill(0); GC.fill(0); const hd = hTex.image.data; for (let z = 0; z < NX; z++) for (let x = 0; x < NX; x++) { const i = x + z * NX, h = W.h0[i]; hd[i] = THREE.DataUtils.toHalfFloat(h); terrainColor(x, h, z, _c); FA[i * 4] = clamp(_c.r, 0, 1) * 255; FA[i * 4 + 1] = clamp(_c.g, 0, 1) * 255; FA[i * 4 + 2] = clamp(_c.b, 0, 1) * 255; FA[i * 4 + 3] = 255; let d = 0; if (h > SEA + (W.isl === 3 ? .25 : 1.35) && _n.y > .74 && D(x, h - .8, z) > 0) { const f = fbm(x / 17 + 3, z / 17, 3); d = [clamp(.62 + f * 1.5, .14, 1), clamp(f * 1.6 - .12, 0, .5), clamp(f * 1.2 - .16, 0, .32), clamp(.7 + f * 1.4, .2, 1)][W.isl] || 0; d *= smooth(.74, .86, _n.y); if (W.isl === 0) d *= 1 - smooth(SEA + 14, SEA + 18, h); if (Math.hypot(x - W.altar.x, z - W.altar.z) < 13) d = 0; } GB[i] = d * 255; } GD.set(GB); hTex.needsUpdate = dTex.needsUpdate = cTex.needsUpdate = true;
+  gras.visible = W.isl < 4; GW.fill(0); GC.fill(0); const hd = hTex.image.data; for (let z = 0; z < NX; z++) for (let x = 0; x < NX; x++) { const i = x + z * NX, h = W.h0[i]; hd[i] = THREE.DataUtils.toHalfFloat(h); terrainColor(x, h, z, _c); FA[i * 4] = clamp(_c.r, 0, 1) * 255; FA[i * 4 + 1] = clamp(_c.g, 0, 1) * 255; FA[i * 4 + 2] = clamp(_c.b, 0, 1) * 255; FA[i * 4 + 3] = 255; let d = 0; if (h > SEA + (W.isl === 3 ? .25 : 1.35) && _n.y > .74 && D(x, h - .8, z) > 0) { const f = fbm(x / 17 + 3, z / 17, 3); d = [clamp(.62 + f * 1.5, .14, 1), clamp(f * 1.6 - .12, 0, .5), clamp(f * 1.2 - .16, 0, .32), clamp(.7 + f * 1.4, .2, 1)][W.isl] || 0; d *= smooth(.74, .86, _n.y); if (W.isl === 0) d *= 1 - smooth(SEA + 14, SEA + 18, h); if (Math.hypot(x - W.altar.x, z - W.altar.z) < 13) d = 0; } GB[i] = d * 255; } GD.set(GB); GM.fill(0); for (let z = 0; z < NX; z++) for (let x = 0; x < NX; x++) if (GB[x + z * NX] > 7) GM[(x >> 2) + (z >> 2) * 65] = 1; grasX = 1e9; hTex.needsUpdate = dTex.needsUpdate = cTex.needsUpdate = true;
 }
 function grasNeu(x0, x1, z0, z1) { for (let z = Math.max(0, z0); z <= Math.min(S, z1); z++) for (let x = Math.max(0, x0); x <= Math.min(S, x1); x++) { const i = x + z * NX; GD[i] = GW[i] || GC[i] ? 0 : GB[i]; } dTex.needsUpdate = true; }
 function grasWeg(x, z, r) { const x0 = Math.floor(x - r), x1 = Math.ceil(x + r), z0 = Math.floor(z - r), z1 = Math.ceil(z + r); for (let Z = Math.max(0, z0); Z <= Math.min(S, z1); Z++) for (let X = Math.max(0, x0); X <= Math.min(S, x1); X++) if (Math.hypot(X - x, Z - z) <= r + .3) GW[X + Z * NX] = 1; grasNeu(x0, x1, z0, z1); }
@@ -272,9 +292,9 @@ const waterMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false
   float a=mix(.62,.94,k); a=max(a,f*.9); a=max(a,lava); float fo=smoothstep(near,far,fd); gl_FragColor=vec4(mix(c,fogC,fo),mix(a,1.,fo)); }` });
 let sea;
 function buildSea() {
-  const p = [], q = 4; for (let z = -256; z < 512; z += q) for (let x = -256; x < 512; x += q) { let low = x < 0 || z < 0 || x >= S || z >= S; if (!low) for (let a = 0; a <= q && !low; a++) for (let b = 0; b <= q; b++) if (W.h0[x + a + (z + b) * NX] < SEA + .4) { low = true; break; }
-    if (!low) continue; const fine = x >= 0 && z >= 0 && x < S && z < S ? 2 : q; for (let a = 0; a < q; a += fine) for (let b = 0; b < q; b += fine) { const X = x + a, Z = z + b; if (fine === 2) { let t = 99; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) t = Math.min(t, W.h0[X + i + (Z + j) * NX]); if (t > SEA + .4) continue; } if ((X + Z) / fine % 2) p.push(X, 0, Z, X, 0, Z + fine, X + fine, 0, Z + fine, X, 0, Z, X + fine, 0, Z + fine, X + fine, 0, Z); else p.push(X, 0, Z, X, 0, Z + fine, X + fine, 0, Z, X + fine, 0, Z, X, 0, Z + fine, X + fine, 0, Z + fine); } }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); sea = new THREE.Mesh(g, waterMat); sea.position.y = SEA; sea.frustumCulled = false; sea.renderOrder = 2; W.group.add(sea);
+  sea = new THREE.Group(); W.group.add(sea); const F = 128, q = 4; for (let Z0 = -256; Z0 < 512; Z0 += F) for (let X0 = -256; X0 < 512; X0 += F) { const p = [], weit = X0 < -128 || Z0 < -128 || X0 >= 384 || Z0 >= 384; for (let z = Z0; z < Z0 + F; z += weit ? 8 : q) for (let x = X0; x < X0 + F; x += weit ? 8 : q) { let low = x < 0 || z < 0 || x >= S || z >= S; if (!low) for (let a = 0; a <= q && !low; a++) for (let b = 0; b <= q; b++) if (W.h0[x + a + (z + b) * NX] < SEA + .4) { low = true; break; }
+    if (!low) continue; if (weit) { p.push(x, 0, z, x, 0, z + 8, x + 8, 0, z, x + 8, 0, z, x, 0, z + 8, x + 8, 0, z + 8); continue; } const fine = x >= 0 && z >= 0 && x < S && z < S ? 2 : q; for (let a = 0; a < q; a += fine) for (let b = 0; b < q; b += fine) { const X = x + a, Z = z + b; if (fine === 2) { let t = 99; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) t = Math.min(t, W.h0[X + i + (Z + j) * NX]); if (t > SEA + .4) continue; } if ((X + Z) / fine % 2) p.push(X, 0, Z, X, 0, Z + fine, X + fine, 0, Z + fine, X, 0, Z, X + fine, 0, Z + fine, X + fine, 0, Z); else p.push(X, 0, Z, X, 0, Z + fine, X + fine, 0, Z, X + fine, 0, Z, X, 0, Z + fine, X + fine, 0, Z + fine); } }
+  if (!p.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.computeBoundingSphere(); g.boundingSphere.radius += 2; const m = new THREE.Mesh(g, waterMat); m.position.y = SEA; m.renderOrder = 2; m.matrixAutoUpdate = false; m.updateMatrix(); sea.add(m); }
   { const u = waterMat.uniforms; u.hm.value = hTex; u.c1.value.set(ISL[W.isl].wasser[0]); u.c2.value.set(ISL[W.isl].wasser[1]); u.lava.value = ISL[W.isl].lava ? 1 : 0; }
 }
 
@@ -291,7 +311,7 @@ function heartGeo(s) { const h = new THREE.Shape(); h.moveTo(0, -.9); h.bezierCu
 const tick = () => new Promise(r => setTimeout(r, 0));
 async function buildWorld(seed, progress, isl = 0, floor = 0) {
   W.ready = false; W.isl = isl; W.floor = floor; W.thema = ((floor - 1) / 5 | 0) % 5 || 0; W.seed = seed = (seed + isl * 7919 + floor * 104729) >>> 0; seedNoise(seed); W.dirty.clear(); setPalette(); W.cam.value = isl === 5 ? 1.5 : .16; leuchtMat.emissive.set(TIEFTHEMA[W.thema].g).multiplyScalar(.85); leuchtMat.color.set(TIEFTHEMA[W.thema].g);
-  for (const c of [...W.group.children]) { W.group.remove(c); if (c.isInstancedMesh) { c.dispose(); } else if (c.geometry) c.geometry.dispose(); } W.chunks = []; W.rooms = []; W.dock = null; W.tufts = []; altarGlow = null;
+  for (const s of [...schwaerme]) if (!s.bleibt) s.weg(); for (const c of [...W.group.children]) { W.group.remove(c); if (c.isInstancedMesh) { c.dispose(); } else c.traverse(m => m.geometry && m.geometry.dispose()); } W.chunks = []; W.block = []; W.blockD.clear(); W.rooms = []; W.dock = null; W.tufts = []; altarGlow = null;
   const d = W.dens, r = rng(seed * 3 + 1);
   if (isl === 5) { W.h0.fill(60); W.bio.fill(0); d.fill(5); W.altar = { x: -999, y: 0, z: -999 }; W.worms = []; digTiefe(r); progress(.3); await tick(); scatter(); }
   else {
@@ -316,7 +336,7 @@ async function buildWorld(seed, progress, isl = 0, floor = 0) {
   }
   progress(.35); await tick();
   let t = performance.now(); for (let k = 0; k < 256; k++) { meshChunk(k); if (performance.now() - t > 40) { progress(.35 + .6 * k / 256); await tick(); t = performance.now(); } }
-  makeMap(); W.ready = true; progress(1);
+  flushTerrain(1); makeMap(); W.ready = true; progress(1);
 }
 
 // ---- Bootssteg

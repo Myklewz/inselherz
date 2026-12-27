@@ -65,13 +65,16 @@ const CROPGEO = {}; for (const k in CROP) { const c = CROP[k][2], p = []; for (c
 const wuchs = p => p.c && p.c[0] ? clamp((G.abs - p.c[1]) / (CROP[p.c[0]][0] * (p.c[2] ? .58 : 1)), 0, 1) : 0;
 function zeigBeet(p) { const k = p.c && p.c[0]; if (p.pk !== k) { if (p.pm) p.m.remove(p.pm); p.pk = k; p.pm = k ? new THREE.Mesh(CROPGEO[k], pieceMat) : null; if (p.pm) { p.pm.castShadow = true; p.m.add(p.pm); } } if (p.pm) { const g = wuchs(p); p.pm.scale.set(.35 + g * .65, .12 + g * .88, .35 + g * .65); p.pm.scale.x = p.pm.scale.z = 1; } }
 function setState(id, c) { const p = St.pieces.get(id); if (!p) return; p.c = c; if (p.t === 'beet') zeigBeet(p); if (p.t === 'bild') zeigBild(p); }
+// Gleiche Bauteile werden zusammen gezeichnet (schwarm.js). p.m ist nur der Halter für Flammen, Türblatt, Schilder und Ähnliches.
+const teilS = new Map(); function teilSchwarm(t) { let s = teilS.get(t); if (!s) { const d = PIECE[t]; teilS.set(t, s = new Schwarm({ geo: d.geo, mat: instMat(d.glow ? glowPiece : pieceMat), n: 16, bleibt: true })); } return s; }
+function teilHuepf(p) { p.m.scale.setScalar(1 + Math.sin(p.pop * PI) * .08); p.m.updateMatrix(); p.sg.setze(p.si, p.m.matrix); }
 function addPiece(id, t, x, y, z, r, o = 0, c) {
-  if (St.pieces.has(id) || !PIECE[t]) return; const d = PIECE[t], p = { id, t, x, y, z, r: r & 3, o, c: c || null }, m = new THREE.Mesh(d.geo, d.glow ? glowPiece : pieceMat); m.position.set(x, y, z); m.rotation.y = p.r * PI / 2; m.castShadow = m.receiveShadow = true;
+  if (St.pieces.has(id) || !PIECE[t]) return; const d = PIECE[t], p = { id, t, x, y, z, r: r & 3, o, c: c || null }, m = new THREE.Group(); m.position.set(x, y, z); m.rotation.y = p.r * PI / 2; m.matrixAutoUpdate = false; m.updateMatrix(); p.sg = teilSchwarm(t); p.si = p.sg.neu(); p.sg.setze(p.si, m.matrix);
   if (d.leafGeo) { p.leaf = new THREE.Group(); p.leaf.position.x = -.56; const l = new THREE.Mesh(d.leafGeo, pieceMat); l.castShadow = l.receiveShadow = true; p.leaf.add(l); m.add(p.leaf); p.leaf.rotation.y = o ? -1.75 : 0; }
   if (d.fire) { p.flame = new THREE.Mesh(flameGeo, flameMat); p.flame.scale.setScalar(d.fire * 1.6); p.flame.position.y = d.fy || .2; m.add(p.flame); }
   p.m = m; if (t === 'beet') zeigBeet(p); if (t === 'bild' && c) zeigBild(p); pieceGroup.add(m); if (d.k === 'zelle' && !istDach(t) || ['beet', 'brunnen', 'stall', 'teppich', 'weg'].includes(t)) { p.deckt = 1; grasDecke(x, z, 1); } St.pieces.set(id, p); regBoxes(p, true); return p;
 }
-function delPiece(id) { const p = St.pieces.get(id); if (!p) return; pieceGroup.remove(p.m); if (p.deckt) grasDecke(p.x, p.z, -1); regBoxes(p, false); St.pieces.delete(id); return p; }
+function delPiece(id) { const p = St.pieces.get(id); if (!p) return; pieceGroup.remove(p.m); p.sg.gib(p.si); if (p.deckt) grasDecke(p.x, p.z, -1); regBoxes(p, false); St.pieces.delete(id); return p; }
 function setDoor(id, o) { const p = St.pieces.get(id); if (!p || !p.leaf) return; p.o = o; regBoxes(p, false); regBoxes(p, true); }
 function clearPieces() { for (const id of [...St.pieces.keys()]) delPiece(id); bgrid.clear(); St.ops.length = 0; St.gone.clear(); }
 
