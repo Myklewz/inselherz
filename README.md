@@ -54,6 +54,7 @@ Der Browser öffnet sich von selbst. Auf dem Titelbild steht die Adresse für de
 | `web/js/leben.js` | Gesten, Fotos, Tagesablauf im Dorf, Tiere, Nordlicht, Umgebungsklang |
 | `web/js/wir.js` | Gemeinsamer Fortschritt, Vorratslager, Abgleich, Grafikstufen |
 | `web/js/gegner.js` | Verhalten von Monstern und Bossen |
+| `web/js/menue.js`, `komfort.js` | Vorrat, Ausrüstung, Herstellen, Karte; Einstellungen, Tasten, Pause, Zeigen, Bauhelfer |
 | `web/js/start.js`, `ui.js`, `klang.js` | Hauptschleife und Reisen, Menüs, Töne |
 
 Nach Änderungen baut `bash bauen.sh` beide Programme neu (braucht Go). Haben sich Inhalte geändert, danach `node werkzeug/wiki.js` (braucht Node und Playwright) und noch einmal `bash bauen.sh`, dann stimmt auch das Wiki wieder.
