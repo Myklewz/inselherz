@@ -13,7 +13,7 @@ const schwaerme = new Set(), schwarmG = new THREE.Group(), schattenG = new THREE
 const tiefe = () => new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), tiefeInst = tiefe(), tiefeFig = tiefe();
 
 // Zwilling eines Materials nur für Instanzen
-const _instM = new Map(); function instMat(m) { let q = _instM.get(m); if (!q) { q = m.clone(); q.onBeforeCompile = m.onBeforeCompile; q.customProgramCacheKey = m.customProgramCacheKey; _instM.set(m, q); } return q; }
+const _instM = new Map(); function instMat(m) { let q = _instM.get(m); if (!q) { q = m.clone(); q.onBeforeCompile = m._obc || m.onBeforeCompile; q.customProgramCacheKey = m.customProgramCacheKey; _instM.set(m, q); } return q; }
 // Zwilling, dessen Instanzen am Rand der Sichtweite weich in den Boden schrumpfen
 const uKlein = { value: 80 }, _schrM = new Map();
 function schrumpfMat(m) { let q = _schrM.get(m); if (!q) { q = m.clone(); q.onBeforeCompile = (s, r) => { m.onBeforeCompile(s, r); s.uniforms.uKlein = uKlein; s.vertexShader = 'uniform float uKlein;\n' + s.vertexShader.replace('#include <project_vertex>', 'transformed*=smoothstep(uKlein,uKlein*.76,distance(instanceMatrix[3].xz,cameraPosition.xz));\n#include <project_vertex>'); }; q.customProgramCacheKey = () => 'schr' + m.onBeforeCompile.toString() + m.id; _schrM.set(m, q); } return q; }

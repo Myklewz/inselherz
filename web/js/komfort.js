@@ -5,13 +5,11 @@
 // ===============================================================
 
 // ---- Einstellungen: bleiben auf diesem Laptop
-const EINST = { fov: 66, um: 0, wackeln: 1, laut: .7, musik: 1, ...(ls.get('einst') || {}) };
+const EINST = { fov: 66, um: 0, wackeln: 1, laut: .7, musik: .6, ...(ls.get('einst') || {}) };
 if (ls.get('musik') === false && !ls.get('einst')) EINST.musik = 0;
 function einst(k, v) { EINST[k] = v; ls.set('einst', EINST); if (k === 'laut' || k === 'musik') tonAnwenden(); }
-// Musik hat einen eigenen Pegel. Bietet klang.js selbst einen an (Klang.musikPegel), gilt der.
 function tonAnwenden() {
-  Klang.set(EINST.laut); const an = EINST.musik > 0; if (Klang.mus !== an) Klang.music(an); Klang.mus = an;
-  if (Klang.musikPegel) Klang.musikPegel(EINST.musik); else if (Klang.mg) { if (Klang.mgVoll === undefined && an) Klang.mgVoll = Klang.mg.gain.value || .16; Klang.mg.gain.value = (Klang.mgVoll || .16) * EINST.musik; }
+  Klang.set(EINST.laut); Klang.setMusik(EINST.musik);
 }
 document.addEventListener('visibilitychange', () => { const c = Klang.c; if (!c) return; if (document.hidden) c.suspend(); else c.resume(); }); // im Hintergrund still
 

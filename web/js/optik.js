@@ -10,7 +10,7 @@ const OU = {
   uOGegen: { value: C('#000') }, uODunst: { value: new THREE.Vector3(0, .1, .01) }, uOTief: { value: C('#fff') }, uOHoch: { value: C('#fff') }, uOSat: { value: 1 }, uOZeit: uTime
 };
 // Jedes Material bekommt diese Werte, egal ob es selbst am Shader schraubt oder nicht
-Object.defineProperty(THREE.Material.prototype, 'onBeforeCompile', { configurable: true, set(f) { this._obc = f; }, get() { return optikVor; } });
+Object.defineProperty(THREE.Material.prototype, 'onBeforeCompile', { configurable: true, set(f) { if (f !== optikVor) this._obc = f; }, get() { return optikVor; } });
 function optikVor(s, r) { if (this.fog) Object.assign(s.uniforms, OU); if (this._obc) this._obc.call(this, s, r); }
 THREE.Material.prototype.customProgramCacheKey = function () { return this._obc ? this._obc.toString() : ''; };
 for (const m of [terrainMat, treeMat, stiffMat, glowMat, grassMat, leuchtMat, pilzMat, grasMat2]) if (Object.hasOwn(m, 'onBeforeCompile')) { m._obc = m.onBeforeCompile; delete m.onBeforeCompile; }

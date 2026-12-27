@@ -13,9 +13,9 @@ const WESEN = {
   stachelk: { splitter: 1 }, magma: { spur: 1 }, magmab: { rollen: 3 },
   skorpion: { lauer: 1, ai: 'nah' }, skorps: { lauer: 1 }, g_sand: { lauer: 1 }, eisk: { ai: 'huscher' }, kaktor: { ai: 'kaktus' },
   mumie: { auf: 1 }, skelett: { auf: 1 }, mumiek: { ring: 1 }, yeti: { wurf: 1 }, yetia: { wurf: 1, ring: 1 }, golemo: { spiegel: 1 }, golem: { glut: 1 },
-  flocke: { ai: 'moerser', el: 'frost' }, sandh: { ai: 'moerser', n: 3 }, skelb: { ai: 'scharf' },
+  flocke: { ai: 'moerser', el: 'frost' }, sandh: { ai: 'moerser', nn: 3 }, skelb: { ai: 'scharf' },
   wolf: { ai: 'rudel', trupp: 3 }, wolfd: { ai: 'rudel' }, kraehe: { trupp: 4, scheu: 1 }, geier: { trupp: 2 }, schlammi: { scheu: 1 },
-  frosch: { ai: 'springer' }, froschg: { ai: 'springer', n: 2 }, drachb: { ai: 'atem' }, g_rosa: { ai: 'huscher' }, g_gruen: { ai: 'huepfer' }, g_blau: { ai: 'huepfer' }, g_gift: { ai: 'huepfer', pfuetze: 1 },
+  frosch: { ai: 'springer' }, froschg: { ai: 'springer', nn: 2 }, drachb: { ai: 'atem' }, g_rosa: { ai: 'huscher' }, g_gruen: { ai: 'huepfer' }, g_blau: { ai: 'huepfer' }, g_gift: { ai: 'huepfer', pfuetze: 1 },
   nachtm: { doppelt: 1 }
 };
 for (const k in WESEN) Object.assign(MOB[k], WESEN[k]);
@@ -95,7 +95,7 @@ const WEG = {
   // Frösche springen über einen hinweg und landen im Rücken
   springer(m, d, dt, wut) {
     if (m.st === 2) { m.yaw = turn(m.yaw, zF, dt * 9); if (m.tm <= 0) { const w = clamp(zH + 2.6, 3, 11); m.st = 3; m.tm = .95; m.wa = zF; m.js = w / .95; m.vy = 9; m.ground = false; flaecheVon(m, d, { s: 'kreis', x: m.x + Math.sin(zF) * w, z: m.z + Math.cos(zF) * w, r: 1.7, t: .95, d: d.dmg * wut, boden: 1, kb: 7 }); } }
-    else if (m.st === 3) { gx = Math.sin(m.wa) * m.js; gz = Math.cos(m.wa) * m.js; if (m.tm <= 0 && m.ground) { m.n = (m.n || 0) + 1; if (d.n > 1 && m.n % 2) { m.st = 2; m.tm = .3; } else { m.st = 0; m.cd = 1.5 + Math.random(); } } }
+    else if (m.st === 3) { gx = Math.sin(m.wa) * m.js; gz = Math.cos(m.wa) * m.js; if (m.tm <= 0 && m.ground) { m.n = (m.n || 0) + 1; if (d.nn > 1 && m.n % 2) { m.st = 2; m.tm = .3; } else { m.st = 0; m.cd = 1.5 + Math.random(); } } }
     else if (zL < 9.5 && m.cd <= 0) { m.st = 2; m.tm = .5; } else if (zH > 4) geh(m, zF, d.sp); else geh(m, zF + PI, d.sp * .7);
   },
   // Schnell ran, zuschlagen, wieder weg, im Zickzack
@@ -113,7 +113,7 @@ const WEG = {
   // Wirft im hohen Bogen dorthin, wo man hinläuft
   moerser(m, d, dt, wut) {
     if (d.fly) schweben(m, d, 10, 6); else if (m.st === 0) { if (zL > 12) geh(m, zF, d.sp); else if (zL < 5.5) geh(m, zF + PI, d.sp * 1.3); else m.yaw = turn(m.yaw, zF, dt * 4); }
-    if (m.st === 2) { m.yaw = turn(m.yaw, zF, dt * 7); if (m.tm <= 0) { m.st = 3; m.tm = .3; const n = m.e ? 4 : d.n || 1, v = zuT.me ? me : null; for (let i = 0; i < n; i++) { const w = i ? 3.2 : 0, a = i * 2.1 + m.id, x = zuT.x + (v ? v.vx * .7 : 0) + Math.cos(a) * w, z = zuT.z + (v ? v.vz * .7 : 0) + Math.sin(a) * w; flaecheVon(m, d, { s: 'kreis', x, z, y: _boden(x, z, zuT.y), r: 1.7, t: 1 + i * .2, d: d.dmg * wut, fels: d.shot || 'fels', dauer: d.el === 'gift' ? 2.5 : 0 }); } } }
+    if (m.st === 2) { m.yaw = turn(m.yaw, zF, dt * 7); if (m.tm <= 0) { m.st = 3; m.tm = .3; const n = m.e ? 4 : d.nn || 1, v = zuT.me ? me : null; for (let i = 0; i < n; i++) { const w = i ? 3.2 : 0, a = i * 2.1 + m.id, x = zuT.x + (v ? v.vx * .7 : 0) + Math.cos(a) * w, z = zuT.z + (v ? v.vz * .7 : 0) + Math.sin(a) * w; flaecheVon(m, d, { s: 'kreis', x, z, y: _boden(x, z, zuT.y), r: 1.7, t: 1 + i * .2, d: d.dmg * wut, fels: d.shot || 'fels', dauer: d.el === 'gift' ? 2.5 : 0 }); } } }
     else if (m.st === 3) { if (m.tm <= 0) { m.st = 0; m.cd = 2.4 + Math.random(); } } else if (zL < 15 && m.cd <= 0) { m.st = 2; m.tm = .5; }
   },
   schuetze(m, d, dt) { if (m.st === 2) { m.yaw = turn(m.yaw, zF, dt * 7); if (m.tm <= 0) { m.st = 3; m.tm = .3; schuss(m, d, m.e ? 5 : 3, 11, .2); } } else if (m.st === 3) { if (m.tm <= 0) { m.st = 0; m.cd = 2.1 + Math.random(); } } else if (zL < 14 && m.cd <= 0) { m.st = 2; m.tm = .55; } else if (zL > 10) geh(m, zF, d.sp); else if (zL < 5) geh(m, zF + PI, d.sp * 1.2); else m.yaw = turn(m.yaw, zF, dt * 4); },
