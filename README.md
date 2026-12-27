@@ -1,1 +1,60 @@
-# inselherz
+# Inselherz
+
+Ein Low-Poly-Abenteuer für zwei, lokal im selben WLAN. Sammeln, graben, Häuser bauen, farmen, angeln, kämpfen, und eine Geschichte in fünf Akten auf fünf Inseln. Nach dem Ende geht es in der Tiefe ohne letzte Ebene weiter.
+
+## Starten
+
+Nur **ein** Laptop startet das Spiel, der andere braucht bloß einen Browser.
+
+**Windows:** [Inselherz.exe herunterladen](https://github.com/Myklewz/inselherz/raw/main/Inselherz.exe), in einen eigenen Ordner legen und doppelklicken. Warnt der Browser oder Windows, dann „Behalten“ beziehungsweise „Weitere Informationen“ und „Trotzdem ausführen“ (das Programm ist nicht signiert). Fragt die Firewall, „Zulassen“ wählen.
+
+**Ubuntu:** einmal im Terminal ausführen, danach steht „Inselherz“ im Anwendungsmenü.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Myklewz/inselherz/main/start-ubuntu.sh | bash
+```
+
+Neue Versionen holt sich das Programm beim Start von selbst. Ohne Internet startet einfach die vorhandene.
+
+Der Browser öffnet sich von selbst. Auf dem Titelbild steht die Adresse für den zweiten Laptop, zum Beispiel `http://192.168.1.23:7777`. Am besten Chrome, Chromium oder Edge nehmen.
+
+## Wenn der zweite Laptop nicht durchkommt
+
+- Hotel- und Gäste-WLANs sperren Geräte oft voneinander ab. Dann beide Laptops mit einem Handy-Hotspot verbinden und das Spiel neu starten. Internet braucht es nicht.
+- Startet Ubuntu das Spiel und ist dort `ufw` aktiv: `sudo ufw allow 7777/tcp`
+
+## Gut zu wissen
+
+- Das Startfenster offen lassen, solange ihr spielt.
+- Gespeichert wird automatisch im Ordner `Spielstand` auf dem Laptop, der das Spiel startet. Ordner kopieren = Sicherung.
+- Vorrat, Level, Talente, Werkzeug und Ausrüstungsschrank gehören euch beiden. Am Namen hängt nur, was die eigene Figur gerade trägt, also immer denselben nehmen.
+- Ruckelt es, stellt sich die Grafik von selbst herunter. Im Pausenmenü lässt sie sich fest wählen. Unter `chrome://gpu` sollte „Hardware accelerated“ stehen.
+- Wer im selben WLAN die Adresse kennt, kann mitspielen.
+- Das Spiel verrät wenig. Alles zum Nachschlagen steht im Wiki: Pausenmenü oder dieselbe Adresse mit `/wiki` am Ende, auch auf dem Handy im selben WLAN.
+- Im Pausenmenü (Esc) stehen Tasten, Schwierigkeit und Maus-Tempo.
+
+## Aufbau
+
+| Datei | Inhalt |
+|---|---|
+| `update.go` | Holt beim Start neue Versionen |
+| `main.go` | Spielserver: liefert das Spiel aus, verbindet die Spieler, speichert |
+| `web/js/daten.js` | Alle Inhalte: Rohstoffe, Rezepte, Waffen, Monster, Inseln, Dorf |
+| `web/js/welt.js` | Gelände, Höhlen, Pflanzen, Meer, Himmel |
+| `web/js/figuren.js` | 3D-Modelle für Figuren, Monster, Hüte, Begleiter |
+| `web/js/bauen.js` | Hausbau und Felder |
+| `web/js/netz.js` | Verbindung und Speichern |
+| `web/js/spiel.js` | Spieler, Abbauen, Kämpfen |
+| `web/js/rpg.js` | Level, Beute, Aufträge, Angeln |
+| `web/js/geschichte.js` | Hauptgeschichte, Gespräche, Briefe, besondere Orte, Dorfhäuser, Zwischenszenen |
+| `web/js/rpgplus.js`, `inhalt2.js` | Accessoires, benannte Waffen, Rüstungssets, Kräuter, Tränke, Monsterarten, Möbel |
+| `web/js/mehr.js` | Reiten, Enterhaken, Zusatzbosse, Überfälle, Sternenlauf, Händlerschiff |
+| `web/js/sinn.js` | Höhlen, Schreine, Gemütlichkeit, Rezepte entdecken |
+| `web/js/leben.js` | Gesten, Fotos, Tagesablauf im Dorf, Tiere, Nordlicht, Umgebungsklang |
+| `web/js/wir.js` | Gemeinsamer Fortschritt, Vorratslager, Abgleich, Grafikstufen |
+| `web/js/gegner.js` | Verhalten von Monstern und Bossen |
+| `web/js/start.js`, `ui.js`, `klang.js` | Hauptschleife und Reisen, Menüs, Töne |
+
+Nach Änderungen baut `bash bauen.sh` beide Programme neu (braucht Go). Haben sich Inhalte geändert, danach `node werkzeug/wiki.js` (braucht Node und Playwright) und noch einmal `bash bauen.sh`, dann stimmt auch das Wiki wieder.
+
+three.js steht unter MIT-Lizenz, die Schrift Rowdies unter der OFL. Beide Lizenztexte liegen in `web/lib`.
