@@ -41,6 +41,7 @@ Der Browser öffnet sich von selbst. Auf dem Titelbild steht die Adresse für de
 | `main.go` | Spielserver: liefert das Spiel aus, verbindet die Spieler, speichert |
 | `web/js/daten.js` | Alle Inhalte: Rohstoffe, Rezepte, Waffen, Monster, Inseln, Dorf |
 | `web/js/welt.js` | Gelände, Höhlen, Pflanzen, Meer, Himmel |
+| `web/js/optik.js` | Farbwelten der Inseln, Licht, Dunst, Himmel, Wolken, Wasser |
 | `web/js/figuren.js` | 3D-Modelle für Figuren, Monster, Hüte, Begleiter |
 | `web/js/bauen.js` | Hausbau und Felder |
 | `web/js/netz.js` | Verbindung und Speichern |
