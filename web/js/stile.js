@@ -30,7 +30,7 @@ Object.assign(SYMBOL, {
 });
 
 // ---- Was gilt gerade?
-const WEGP = { k: 0, b: 0, w: 0, h: 0 }, wegOffen = g => WEGP[g[0]] >= WEGAB[+g[1] - 1]; let WAHLS = '', wahlSet = new Set(), wahlSig = '';
+const WEGP = { k: 0, b: 0, w: 0, h: 0 }, wegOffen = g => WEGP[g[0]] >= WEGAB[+g[1] - 1]; let WAHLS = '', wahlSet = new Set();
 const hatW = k => wahlSet.has(k);
 function stilNeu() { // nach jeder Änderung an Punkten oder Wahl
   for (const z in TALENT) { let n = 0; for (const k in TALENT[z]) n += Gl.tal[k] || 0; WEGP[WEGK[z]] = n; } const w = me.wahl && typeof me.wahl === 'object' ? me.wahl : me.wahl = {}; wahlSet = new Set(); for (const g in GABEL) if (w[g] && wegOffen(g) && wahlSet.size < WAHLMAX && GABEL[g].some(o => o[0] === w[g])) wahlSet.add(w[g]); WAHLS = [...wahlSet].join();
@@ -38,7 +38,7 @@ function stilNeu() { // nach jeder Änderung an Punkten oder Wahl
 }
 const stilAbschrift = () => WAHLS + (me.fels ? ',fels!' : ''), partnerHat = (h, k) => !!(h && h.pres && h.pres.wa && h.pres.wa.includes(k)), werHat = (id, k) => id === Net.me ? hatW(k) : partnerHat(G.heroes.get(id), k);
 const amFeuer = () => { for (const p of St.pieces.values()) if ((p.t === 'feuer' || p.t === 'kamin') && dist(p, me) < 7) return true; return false; };
-function waehle(g, k) { const w = me.wahl || {}; if (!wegOffen(g) || w[g] === k && !amFeuer() || w[g] !== k && w[g] && !amFeuer()) return UI.nein(wegOffen(g) ? 'b_feuer' : ''); if (w[g] !== k && !w[g] && wahlSet.size >= WAHLMAX) return UI.nein('b_feuer'); const n = { ...w }; if (w[g] === k) delete n[g]; else n[g] = k; me.wahl = n; stilNeu(); me.fels = 0; Klang.play('craft'); if (G.hero) G.hero.sv = 2.4; G.saveIn = Math.min(G.saveIn ?? 9, 1); }
+function waehle(g, k) { stilNeu(); const w = me.wahl || {}; if (!wegOffen(g) || w[g] === k && !amFeuer() || w[g] !== k && w[g] && !amFeuer()) return UI.nein(wegOffen(g) ? 'b_feuer' : ''); if (w[g] !== k && !w[g] && wahlSet.size >= WAHLMAX) return UI.nein('b_feuer'); const n = { ...w }; if (w[g] === k) delete n[g]; else n[g] = k; me.wahl = n; stilNeu(); me.fels = 0; Klang.play('craft'); if (G.hero) G.hero.sv = 2.4; G.saveIn = Math.min(G.saveIn ?? 9, 1); }
 
 // ===============================================================
 // Techniken: durch Benutzen freigeschaltet, durch Können ausgelöst
@@ -155,7 +155,7 @@ Net.on('sudz', m => { if (ITEMS[m.i] && ITEMS[m.i].k === 'trank' && Math.hypot(+
 // ===============================================================
 function stepStile(dt) {
   if (G.state !== 'spiel') return; klick(); klAlt = !!mouse.l; if (me.perf > perfAlt + .5) perfT = G.t; perfAlt = me.perf || 0;
-  const sig = WAHLS.length + '|' + (me.wahl === wkAlt ? 1 : 0); if (me.wahl !== wkAlt || Gl.tal !== stepStile.t || G.neuTal || sig !== wahlSig) { const vor = wkAlt && stepStile.t === Gl.tal ? { ...WEGP } : null; G.neuTal = 0; stilNeu(); wkAlt = me.wahl; stepStile.t = Gl.tal; wahlSig = WAHLS.length + '|1'; if (vor) for (const z in WEGK) for (let i = 0; i < 2; i++) if (vor[WEGK[z]] < WEGAB[i] && WEGP[WEGK[z]] >= WEGAB[i]) { UI.gross(z, 'Der Weg gabelt sich'); Klang.play('quest'); } }
+  if (G.neuTal || me.wahl !== wkAlt || Gl.tal !== stepStile.t) { const vor = wkAlt && stepStile.t === Gl.tal ? { ...WEGP } : null; G.neuTal = 0; stilNeu(); wkAlt = me.wahl; stepStile.t = Gl.tal; if (vor) for (const z in WEGK) for (let i = 0; i < 2; i++) if (vor[WEGK[z]] < WEGAB[i] && WEGP[WEGK[z]] >= WEGAB[i]) { UI.gross(z, 'Der Weg gabelt sich'); Klang.play('quest'); } }
   const still = me.ground && Math.hypot(me.vx, me.vz) < .5 && !(me.roll > 0) && !me.down && !me.dead; stehT = still ? stehT + dt : 0;
   if (hatW('fels') && !me.fels && G.t > felsZ) { felsT = still ? felsT + dt : Math.max(0, felsT - dt * .5); if (felsT > 1.3) { me.fels = 1; felsT = 0; Klang.play('stein', 6); burst(me.x, me.y + .4, me.z, 14, ['#a9a6b4', '#c9c6d4'], 2, 1.2, 2); } }
   if (hatW('stand') && slotName() === 'fern' && stehT > .75 && stehT - dt <= .75) { Klang.play('plopp', 9); for (let i = 0; i < 10; i++) burst(me.x + Math.cos(i * .628) * .7, me.y + .1, me.z + Math.sin(i * .628) * .7, 1, ['#ffd166', '#fff'], .5, .9, .8, 1); }
@@ -183,6 +183,7 @@ Object.assign(UI, {
     const h = [...G.heroes.values()][0], g = el('div', 'wege rolle'); g.append(...Object.entries(TALENT).map(([z, T]) => {
       const e = el('div', 'weg w' + WEGK[z]), w = el('div', 'kristalle'), kopf = el('h3', '', z); kopf.append(el('small', '', WEGP[WEGK[z]])); e.append(kopf);
       for (const k in T) { const [n, d, m] = T[k], r = me.tal[k] || 0, b = el('button', 'talent' + (r >= m ? ' voll' : r ? ' hat' : '')), p = el('span'); b.setAttribute('aria-label', `${n}: ${d}, ${r} von ${m}`); b.append(this.img(this.TI[k])); p.append(...[...Array(m)].map((_, i) => el('i', i < r ? 'an' : ''))); b.append(p); const mehr = () => { this.th = k; zeig(n, d, `${r} / ${m}`); }; b.onmouseenter = b.onfocus = mehr; b.classList.toggle('zu', me.pkt < 1 && !r); b.onclick = () => { if (me.pkt < 1 || (me.tal[k] || 0) >= m) return Klang.play('nein'); me.tal[k] = (me.tal[k] || 0) + 1; me.pkt--; calc(); G.neuTal = 1; Klang.play('craft'); if (G.hero) G.hero.sv = 2.4; this.th = k; this.buch(); }; w.append(b); if (this.th === k) mehr(); }
+      const zahl = Object.keys(T).length; if (zahl < 8) { w.classList.add('kurz'); w.style.setProperty('--n', zahl); w.style.setProperty('--v', clamp(WEGP[WEGK[z]] / WEGAB[0], 0, 1)); }
       e.append(w); for (const i of [1, 2]) { const q = WEGK[z] + i, auf = wegOffen(q), ab = WEGAB[i - 1], gb = el('div', 'gabel' + (auf ? '' : ' zu')), hatte = me.wahl && me.wahl[q]; if (auf && !hatte && wahlSet.size < WAHLMAX) gb.classList.add('neu'); const st = el('i', 'stiel'); st.style.setProperty('--v', clamp(WEGP[WEGK[z]] / ab, 0, 1)); gb.append(st);
         for (const [k, n, d, ic] of GABEL[q]) { const an = hatW(k), b = el('button', 'ast' + (an ? ' an' : hatte && !an ? ' aus' : '')); b.setAttribute('aria-label', `${n}: ${d}`); b.append(this.img(ic)); if (partnerHat(h, k)) { const c = el('i', 'du', '♥'); c.title = h.pres.n; b.append(c); } const mehr = () => { this.th = k; zeig(n, d, auf ? '' : `${WEGP[WEGK[z]]} / ${ab}`); }; b.onmouseenter = b.onfocus = mehr; b.onclick = () => { waehle(q, k); this.th = k; this.buch(); }; gb.append(b); if (this.th === k) mehr(); } e.append(gb); } return e;
     })); return [o, g, info];

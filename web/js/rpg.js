@@ -21,7 +21,7 @@ function petLvl(k) { const p = me.pets[k]; return p === undefined ? 0 : Math.min
 function calc() {
   const s = { ...S0 }, add = o => { for (const k in o) s[k] = (s[k] || 0) + o[k]; }; legs = new Set(); let arm = 0; for (const k in me.eq) { const g = me.eq[k]; if (!g) continue; for (const [a, v] of g.a) s[a] += v; if (g.l) legs.add(g.l); if (BASE[g.b].arm) arm += itemArm(g); }
   accWerte(add); for (const z in TALENT) for (const k in TALENT[z]) { const r = me.tal[k] || 0; if (r) for (const a in TALENT[z][k][3]) s[a] += TALENT[z][k][3][a] * r; } for (const b of me.buff) if (b.t > 0) add(b.b); if (me.pet && me.pets[me.pet] !== undefined) { const o = PET[me.pet][1], l = petLvl(me.pet); for (const k in o) s[k] += o[k] * l; } if (legs.has('gier')) s.glueck += 40;
-  s.max = Math.round((100 + 6 * (me.lvl - 1) + s.leben + (Gl.ganz ? 50 : 0) + (Gl.lebk || 0) * 10) * (1 + s.lebenp / 100)); s.ruest = arm * (1 + s.ruestp / 100); s.krit = Math.min(75, s.krit); s.raub = Math.min(12, s.raub); Sx = s; if (me.hp > s.max) me.hp = s.max;
+  s.max = Math.round((100 + 6 * (me.lvl - 1) + s.leben + (Gl.ganz ? 50 : 0) + (Gl.lebk || 0) * 10) * (1 + s.lebenp / 100)); s.ruest = arm * (1 + s.ruestp / 100); s.krit = Math.min(75, s.krit); s.raub = Math.min(12, s.raub); Sx = s; G.neuTal = 1; if (me.hp > s.max) me.hp = s.max;
 }
 const need = l => Math.round(30 * Math.pow(l, 1.5)), LMAX = 60;
 function petXp(n) { if (me.pet) { const a = petLvl(me.pet); me.pets[me.pet] += Math.round(n * 3) / 10; if (petLvl(me.pet) > a) { UI.toast(`${PET[me.pet][0]} ist jetzt Stufe ${a + 1}`); calc(); } } }
