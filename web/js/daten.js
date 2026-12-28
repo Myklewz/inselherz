@@ -38,6 +38,8 @@ const DISH = {
 for (const k in DISH) ITEMS[k] = { ...DISH[k], k: 'gericht' };
 // ---- Pflanzen: Tage bis zur Ernte, Ertrag
 const CROP = { weizen: [.7, 4, '#e8c55a'], karotte: [.8, 3, '#ff9340'], tomate: [1.1, 4, '#f0483e'], kuerbis: [1.6, 2, '#ff8c2e'], chili: [1.4, 4, '#e02f2f'], mondbeere: [2.4, 3, '#a78bff'], erdbeere: [.9, 4, '#ff4a5c'], mais: [1.2, 3, '#ffd23c'], melone: [1.9, 2, '#4fa04a'] };
+// Kreuzungen (zucht.js): [Tage, Ertrag, Farbe], Name, Wert, Heilung, Form auf dem Beet
+const CROPFORM = {}; for (const [k, c, n, v, e, f] of [['feuermais', [1.5, 3, '#ff5a2a'], 'Feuermais', 24, 18, 'mais'], ['frostmelone', [2.1, 2, '#9fdcff'], 'Frostmelone', 42, 60, 'melone'], ['goldkuerbis', [1.8, 2, '#ffc21a'], 'Goldkürbis', 34, 30, 'kuerbis'], ['herzbeere', [1.2, 4, '#ff3b7a'], 'Herzbeere', 20, 26, 'erdbeere'], ['sternkarotte', [1.4, 3, '#b98cff'], 'Sternkarotte', 26, 24, 'karotte']]) { CROP[k] = c; CROPFORM[k] = f; ITEMS[k] = { n, v, e }; ITEMS['s_' + k] = { n: n + (n.endsWith('e') ? 'nsaat' : 'saat'), v: 8 }; }
 // ---- Fische: Insel, Zeit (0 immer, 1 Tag, 2 Nacht), Seltenheit 0-3, Wert, Schwierigkeit
 const FISH = {
   sardine: ['Silbersardine', 0, 0, 0, 6, 1], barsch: ['Inselbarsch', 0, 1, 0, 9, 1.1], kirschkarpfen: ['Kirschkarpfen', 0, 1, 1, 20, 1.4], mondforelle: ['Mondforelle', 0, 2, 1, 26, 1.5], herzfisch: ['Herzfisch', 0, 0, 3, 160, 2.3],
