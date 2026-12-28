@@ -82,6 +82,11 @@ const OPB = 500, Save = {
     } catch (e) { console.warn('Speichern', e); this.dirty.bau = this.dirty.natur = true; if (++this.fehler === 2) UI.toast('Speichern klappt gerade nicht'); }
     this.busy = false;
   },
+  alles(wk, meta) { // alles sofort abschicken, ohne zu warten (Fenster geht gerade zu)
+    if (!Net.db) { if (G.isl !== 5) ls.set('welt' + wk, { ops: St.ops, ...this.parts() }); ls.set('meta/welt', meta); return; } const leise = q => q.catch(() => 0);
+    if (G.isl !== 5) { const p = this.parts(), n = St.ops.length, col = Net.db.collection('w' + wk); if (n > this.opSaved) { for (let i = this.opSaved / OPB | 0; i <= ((n - 1) / OPB | 0); i++) leise(col.doc('ops' + i).set({ l: St.ops.slice(i * OPB, Math.min(n, (i + 1) * OPB)).flat() })); this.opSaved = n; } if (this.dirty.bau) { this.dirty.bau = false; leise(col.doc('bau').set({ l: p.bau })); } if (this.dirty.natur) { this.dirty.natur = false; leise(col.doc('natur').set({ l: p.natur })); } }
+    leise(this.set('meta/welt', meta));
+  },
   key(seed, name) { return seed + '_' + ([...name.toLowerCase()].map(c => /[a-z0-9]/.test(c) ? c : 'u' + c.codePointAt(0).toString(16)).join('') || 'x'); },
   async player(seed, name) { return await this.get('spieler/' + this.key(seed, name)); },
   async savePlayer(seed, name, d) { if (this.pb) return; this.pb = true; try { await this.set('spieler/' + this.key(seed, name), d); } catch { } this.pb = false; }

@@ -86,6 +86,41 @@ func openStore() *store {
 	return s
 }
 
+// Letzter Gruß eines Fensters, das gerade zugeht: {Pfad: Inhalt}. Kommt auch an, wenn der Tab schon weg ist.
+func (s *store) sichern(w http.ResponseWriter, r *http.Request) {
+	if u, err := url.Parse(r.Header.Get("Origin")); r.Method != "POST" || err != nil || u.Host != r.Host {
+		http.Error(w, "nein", http.StatusForbidden)
+		return
+	}
+	m := map[string]json.RawMessage{}
+	if json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&m) != nil {
+		http.Error(w, "unlesbar", http.StatusBadRequest)
+		return
+	}
+	s.Lock()
+	for p, d := range m {
+		if p == "" || len(p) > 300 || len(d) < 2 {
+			continue
+		}
+		if strings.HasPrefix(p, "spieler/") { // Fotos fehlen hier, die alten behalten
+			alt, neu := map[string]json.RawMessage{}, map[string]json.RawMessage{}
+			if json.Unmarshal(s.docs[p], &alt) == nil && json.Unmarshal(d, &neu) == nil {
+				for k, v := range neu {
+					alt[k] = v
+				}
+				if b, err := json.Marshal(alt); err == nil {
+					d = b
+				}
+			}
+		}
+		s.docs[p] = d
+	}
+	s.dirty = true
+	s.Unlock()
+	s.flush()
+	w.WriteHeader(http.StatusNoContent)
+}
+
 func (s *store) flush() {
 	s.Lock()
 	if !s.dirty {
@@ -452,6 +487,7 @@ func main() {
 	files := http.FileServer(http.FS(sub))
 	mux := http.NewServeMux()
 	mux.HandleFunc("/ws", h.ws)
+	mux.HandleFunc("/sichern", st.sichern)
 	mux.HandleFunc("/inselherz", func(w http.ResponseWriter, r *http.Request) { io.WriteString(w, "inselherz") })
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-cache")

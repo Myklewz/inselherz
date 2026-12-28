@@ -5,7 +5,7 @@
 // ===============================================================
 
 // ---- Einstellungen: bleiben auf diesem Laptop
-const EINST = { fov: 66, um: 0, wackeln: 1, laut: .7, musik: .6, ...(ls.get('einst') || {}) };
+const EINST = { fov: 66, um: 0, wackeln: 1, weg: 1, laut: .7, musik: .6, ...(ls.get('einst') || {}) };
 if (ls.get('musik') === false && !ls.get('einst')) EINST.musik = 0;
 function einst(k, v) { EINST[k] = v; ls.set('einst', EINST); if (k === 'laut' || k === 'musik') tonAnwenden(); }
 function tonAnwenden() {
@@ -42,7 +42,7 @@ const TASTEN = {
 // ---- Pause: allein steht die Welt still, solange das Pausenmenü offen ist oder niemand steuert. Ohne Verbindung steht sie immer
 const allein = () => !Net.others().some(p => p.presence.sp);
 const ruht = () => G.offline || G.state === 'spiel' && !G.kino && !G.fmod && !UI.rd && allein() && (UI.panel === 'pause' || !UI.panel && !G.locked && !me.dead);
-function ruheBild(dt) { if ((presT += dt) > .3) { presT = 0; sendPres(); if (!G.offline) Net.flush(G.wk); } if ((uiT += dt) > .1) { uiT = 0; if (!G.offline) UI.hud(); } readPeers(dt); camera(dt); R.render(scene, cam); }
+function ruheBild(dt) { speicherTakt(dt); if ((presT += dt) > .3) { presT = 0; sendPres(); if (!G.offline) Net.flush(G.wk); } if ((uiT += dt) > .1) { uiT = 0; if (!G.offline) UI.hud(); } readPeers(dt); camera(dt); R.render(scene, cam); }
 
 // ---- Zeigen: beide sehen kurz, was gemeint ist
 const zeigM = new THREE.MeshBasicMaterial({ transparent: true, opacity: .8, depthWrite: false, depthTest: false, side: THREE.DoubleSide }), zeigG = [new THREE.OctahedronGeometry(.3).scale(.7, 1.5, .7), new THREE.TorusGeometry(1, .07, 5, 24).rotateX(PI / 2)], ZEIG = new Map(); let zeigT = 0;

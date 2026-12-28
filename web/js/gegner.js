@@ -41,7 +41,7 @@ function mobHit(m, s, kx, kz, by) {
   if (d.foe && !d.boss && (kx || kz)) wesenHit(m, d, s);
   if (m.hp <= 0) {
     if (!d.boss && stehtAuf(m, d)) return; killMob(m); Net.send({ k: 'tot', t: m.type, e: m.e, x: m.x, y: m.y, z: m.z, id: m.id }); if (!m.stumm) beute(m.type, m.e, m.x, m.y, m.z); meuteOhne(m); if (legs.has('glutherz') && by === Net.me && d.foe) { const q = me.eq.waffe; boomMobs(m.x, m.y + .5, m.z, 3.2, (q ? itemDmg(q) : 10) * .8); burst(m.x, m.y + .5, m.z, 24, ['#ff8a3a', '#ffd166'], 5, 1.6); }
-    if (d.split) for (let i = 0; i < 2; i++) newMob(d.split, m.x + (i - .5), m.y + .3, m.z).camp = m.camp; if (m.e && ELK[m.e - 1] === 'bumm') warn({ s: 'kreis', x: m.x, y: m.y, z: m.z, r: 3.2, t: .9, d: d.dmg * 1.6, el: 'feuer', fx: 'bumm' }); if (d.boss) bossDone(m);
+    if (d.split) for (let i = 0; i < 2; i++) newMob(d.split, wandZw(m.x, m.y + .5, m.z, m.x + (i - .5) * 1.8, m.y + .5, m.z) ? m.x : m.x + (i - .5), m.y + .3, m.z).camp = m.camp; if (m.e && ELK[m.e - 1] === 'bumm') warn({ s: 'kreis', x: m.x, y: m.y, z: m.z, r: 3.2, t: .9, d: d.dmg * 1.6, el: 'feuer', fx: 'bumm' }); if (d.boss) bossDone(m);
   }
 }
 Net.on('tot', m => { if (MOB[m.t]) { warnWeg(m.id); beute(m.t, m.e | 0, m.x, m.y, m.z); } });
@@ -65,7 +65,7 @@ function flaeche(w) { // schmiegt sich an den Boden, oder liegt flach, wenn sie 
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('q', new THREE.Float32BufferAttribute(Q, 1)); g.setIndex(I); return g;
 }
 function warn(w, netz = true) {
-  if (netz) { w.d = Math.round((w.d || 0) * mult().dmg * 10) / 10; Net.send({ k: 'warn', w: { ...w } }); } w.t0 = w.t; w.m = new THREE.Mesh(flaeche(w), warnMat(w.farbe || EL[w.el] || '#ff3b3b')); w.m.renderOrder = 3; w.m.frustumCulled = false; scene.add(w.m); G.warn.push(w);
+  if (netz) { const m = w.von && !w.fels && !w.fo && G.mobs.get(w.von); if (m && (Math.hypot(m.x - w.x, m.z - w.z) < w.r + 2.5 || wandZw(m.x, m.y + 1, m.z, w.x, w.y + 1, w.z))) { w.ox = G2(m.x); w.oy = G2(m.y); w.oz = G2(m.z); } w.d = Math.round((w.d || 0) * mult().dmg * 10) / 10; Net.send({ k: 'warn', w: { ...w } }); } w.t0 = w.t; w.m = new THREE.Mesh(flaeche(w), warnMat(w.farbe || EL[w.el] || '#ff3b3b')); w.m.renderOrder = 3; w.m.frustumCulled = false; scene.add(w.m); G.warn.push(w);
   if (w.sicher) { w.sm = []; for (const [x, z, r] of w.sicher) { const o = new THREE.Mesh(flaeche({ s: 'kreis', x, y: w.y, z, r }), warnMat('#7dffc8')); o.renderOrder = 3; o.frustumCulled = false; scene.add(o); w.sm.push(o); } }
   if (w.fels) { const f = new THREE.Mesh(PG[w.fels] || PG.fels, LEUCHT[w.fels] ? orbMat : toolMat); f.scale.setScalar(w.r * (w.fels === 'fels' ? .9 : 1.6)); scene.add(f); w.f = f; } return w;
 }
@@ -73,7 +73,8 @@ Net.on('warn', m => { const w = m.w; if (G.state === 'spiel' && w && ['kreis', '
 // Alles von einem Monster absagen (besiegt, betäubt, unterbrochen)
 function warnWeg(id, bleibt) { for (const w of G.warn) if (w.von === id && !(bleibt && w.bleibt)) w.aus = 1; } const absagen = m => { warnWeg(m.id, 1); Net.send({ k: 'wweg', id: m.id }); }; Net.on('wweg', m => warnWeg(m.id, 1));
 function warnRaus(w) { scene.remove(w.m); w.m.geometry.dispose(); w.m.material.dispose(); if (w.f) scene.remove(w.f); if (w.sm) for (const o of w.sm) { scene.remove(o); o.geometry.dispose(); o.material.dispose(); } }
-function getroffen(w) {
+const getroffen = w => inFlaeche(w) && !gedeckt(w);
+function inFlaeche(w) {
   const dx = me.x - w.x, dz = me.z - w.z, L = Math.hypot(dx, dz), hoch = me.y - w.y; if (hoch > 3.4 || hoch < -3) return false; if (w.boden && !me.ground && hoch > .45) return false; if (w.sicher) for (const q of w.sicher) if (Math.hypot(me.x - q[0], me.z - q[1]) < q[2] + .25) return false;
   if (w.s === 'kreis') return L < w.r + .2; if (w.s === 'ring') return L < w.r + .2 && L > w.r - 2.6; if (w.s === 'kegel') { let a = (Math.atan2(dx, dz) - w.a) % TAU; if (a > PI) a -= TAU; if (a < -PI) a += TAU; return L < w.r && (Math.abs(a) < w.w + .06 || L < 1); } const a = dx * Math.sin(w.a) + dz * Math.cos(w.a), q = Math.abs(dx * Math.cos(w.a) - dz * Math.sin(w.a)); return a > -.4 && a < w.r && q < w.w + .25;
 }
@@ -120,11 +121,11 @@ function freiFx() { G.frei = true; if (Net.isHost() && G.floor >= 5) gibFund('ti
 // aufs nächste Ziel steht in diesen Variablen, Bewegung landet in gx, gz
 // ===============================================================
 let zuT = null, zL = 0, zH = 1, zX = 0, zZ = 0, zF = 0, gx = 0, gz = 0, zK = 1, zS = 1;
-function hurtP(m, p, d, kx, kz, el) { d *= mult().dmg; if (p.me) hurt(d, kx, kz, el); else Net.send({ k: 'hurt', to: p.id, d: +d.toFixed(1), x: +kx.toFixed(1), z: +kz.toFixed(1), e: el, v: m && m.id, r: m ? +(m.r + 2.3).toFixed(1) : 0 }); }
+function hurtP(m, p, d, kx, kz, el) { if (m && !sieht(m, p)) return; d *= mult().dmg; if (p.me) hurt(d, kx, kz, el); else Net.send({ k: 'hurt', to: p.id, d: +d.toFixed(1), x: +kx.toFixed(1), z: +kz.toFixed(1), e: el, v: m && m.id, r: m ? +(m.r + 2.3).toFixed(1) : 0 }); }
 function geh(m, a, s) { if (m.umw) a += m.umw; gx = Math.sin(a) * s * zK; gz = Math.cos(a) * s * zK; m.yaw = turn(m.yaw, a, zS * 8); }
-function schuss(m, d, n = 1, sp = 9, streu = .16, art = d.shot || 'orb', a0 = zF, f = 1) { if (!zuT) return; const sy = m.y + (d.fly ? 1.1 : .9) * (d.boss ? 2.2 : 1), q = Math.hypot(zX, zuT.y + .9 - sy, zZ) || 1; for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * streu, hz = zH / q * sp; shoot(art, m.x + Math.sin(a) * m.r, sy, m.z + Math.cos(a) * m.r, Math.sin(a) * hz, (zuT.y + .9 - sy) / q * sp + (art === 'dorn' ? zH * .12 : 0), Math.cos(a) * hz, 'mob', +(d.dmg * mult().dmg * f * (m.e && ELK[m.e - 1] === 'wild' ? 1.4 : 1)).toFixed(1)); } }
+function schuss(m, d, n = 1, sp = 9, streu = .16, art = d.shot || 'orb', a0 = zF, f = 1) { if (!zuT) return; const sy = m.y + (d.fly ? 1.1 : .9) * (d.boss ? 2.2 : 1), q = Math.hypot(zX, zuT.y + .9 - sy, zZ) || 1; for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * streu, hz = zH / q * sp; if (wandZw(m.x, sy, m.z, m.x + Math.sin(a) * m.r, sy, m.z + Math.cos(a) * m.r)) continue; shoot(art, m.x + Math.sin(a) * m.r, sy, m.z + Math.cos(a) * m.r, Math.sin(a) * hz, (zuT.y + .9 - sy) / q * sp + (art === 'dorn' ? zH * .12 : 0), Math.cos(a) * hz, 'mob', +(d.dmg * mult().dmg * f * (m.e && ELK[m.e - 1] === 'wild' ? 1.4 : 1)).toFixed(1)); } }
 // Rundum: n Geschosse in alle Richtungen auf Brusthöhe
-function rundum(m, d, n, sp, art = d.shot || 'orb', dreh = 0, f = .75) { for (let i = 0; i < n; i++) { const a = dreh + i / n * TAU; shoot(art, m.x + Math.sin(a) * m.r, m.y + 1, m.z + Math.cos(a) * m.r, Math.sin(a) * sp, 0, Math.cos(a) * sp, 'mob', +(d.dmg * f * mult().dmg).toFixed(1)); } }
+function rundum(m, d, n, sp, art = d.shot || 'orb', dreh = 0, f = .75) { for (let i = 0; i < n; i++) { const a = dreh + i / n * TAU; if (wandZw(m.x, m.y + 1, m.z, m.x + Math.sin(a) * m.r, m.y + 1, m.z + Math.cos(a) * m.r)) continue; shoot(art, m.x + Math.sin(a) * m.r, m.y + 1, m.z + Math.cos(a) * m.r, Math.sin(a) * sp, 0, Math.cos(a) * sp, 'mob', +(d.dmg * f * mult().dmg).toFixed(1)); } }
 function zielen(m, T) { zuT = T; if (!T) { zL = 1e9; zX = zZ = 0; zH = 1; return; } zX = T.x - m.x; zZ = T.z - m.z; zH = Math.hypot(zX, zZ) || 1; zL = zH + Math.abs(T.y - m.y) * .7; zF = Math.atan2(zX, zZ); }
 function stepMobs(dt) {
   const P = wache(); zS = dt; meuteTakt(dt);
@@ -134,17 +135,18 @@ function stepMobs(dt) {
     if (m.frost > 0) { m.frost -= dt; m.v = 0; if (Math.random() < .2) burst(m.x, m.y + .6, m.z, 1, ['#bfeaff'], .6, .8, .5, 0); if (!d.fly && !(m.hoehe > 0)) moveBody(m, 0, 0, dt); continue; }
     if (m.slow > 0) m.slow -= dt; if (m.wut > 0) m.wut -= dt; if (m.fest > 0) m.fest -= dt; if (m.flucht > 0) m.flucht -= dt; m.cd -= dt * (!d.boss && E === 'flink' ? 1.5 : 1); m.tm -= dt; gx = gz = 0; zK = (m.slow > 0 ? .55 : 1) * (E === 'flink' ? 1.45 : 1);
     let T = null, L = 1e9; for (const p of P) { const l = dist2(p, m) + Math.abs(p.y - m.y) * .7; if (l < L) { L = l; T = p; } } zielen(m, T);
+    if (d.foe && !d.boss && belagern(m, d, T, dt)) zielen(m, null);
     if (!d.foe) { if (m.flee > 0) { m.flee -= dt; geh(m, m.wa, d.sp * 2.6); } else { if (m.tm <= 0) { m.tm = 2 + Math.random() * 4; m.walk = Math.random() < .5; m.wa = Math.random() * TAU; if (m.type === 'hase' && zL < 5 && T) { m.wa = zF + PI; m.walk = true; } } if (d.selten && T && zL < 9) { m.flee = 1.2; m.wa = zF + PI + Math.sin(G.t) * .5; } if (m.walk) geh(m, m.wa, d.sp); } if (H0(m.x + Math.sin(m.wa), m.z + Math.cos(m.wa)) < SEA + .6) m.wa += PI; }
     else if (d.boss) stepBoss(m, d, dt);
     else { wesen(m, d, dt, E === 'wild' ? 1.4 : 1); if (m.weg) { killMob(m, m.weg > 1); continue; } }
     m.kx *= Math.exp(-5 * dt); m.kz *= Math.exp(-5 * dt); m.v = Math.hypot(gx, gz);
-    if (d.fly || m.hoehe > 0) { const nx = clamp(m.x + (gx + m.kx) * dt, 3, 253), nz = clamp(m.z + (gz + m.kz) * dt, 3, 253); if (D(nx, m.y + .5, nz) < 0) { m.x = nx; m.z = nz; } const g = Math.max(terrainBelow(m.x, m.z, m.y + 1.5, 30), G.isl === 5 ? 1 : SEA); m.y = lerp(m.y, g + (m.hoehe ?? (d.ai === 'sturz' ? .8 : 1.1)), 1 - Math.exp(-(m.hr || 3) * dt)); m.ground = true; m.vy = 0; }
+    if (d.fly || m.hoehe > 0) { const nx = clamp(m.x + (gx + m.kx) * dt, 3, 253), nz = clamp(m.z + (gz + m.kz) * dt, 3, 253); if (D(nx, m.y + .5, nz) < 0) { const ox = m.x, oz = m.z; m.x = nx; m.z = nz; m.blocked = false; if (!(d.boss && m.hoehe > 2.6)) { wandStoss(m); if (m.blocked && wandZw(ox, m.y + .8, oz, m.x, m.y + .8, m.z)) { m.x = ox; m.z = oz; } } if (d.boss && unterDach(m.x, m.y, m.z) && !unterDach(ox, m.y, oz)) { m.x = ox; m.z = oz; } } const g = Math.max(d.boss ? groundAt(m, 1.5, 30) : terrainBelow(m.x, m.z, m.y + 1.5, 30), G.isl === 5 ? 1 : SEA); m.y = lerp(m.y, g + (m.hoehe ?? (d.ai === 'sturz' ? .8 : 1.1)), 1 - Math.exp(-(m.hr || 3) * dt)); m.ground = true; m.vy = 0; }
     else { const wat = inWater(m.x, m.y + .4, m.z), ox = m.x, oz = m.z; m.vy = wat ? lerp(m.vy, 1.5, .1) : m.vy - 19 * dt; moveBody(m, gx + m.kx, gz + m.kz, dt); if (m.v > .3 && !d.boss) hindernis(m, d, ox, oz, dt); }
     if (m.y < 1.2) killMob(m, false);
   }
 }
 // Baum oder Felswand im Weg: hüpfen, dann abwechselnd links und rechts herum
-function hindernis(m, d, ox, oz, dt) { if (m.blocked && m.ground) { m.vy = 7; m.ground = false; if (!d.foe) m.wa += 1.5; } const weit = Math.hypot(m.x - ox, m.z - oz); m.steck = weit < m.v * dt * .4 ? (m.steck || 0) + dt : Math.max(0, (m.steck || 0) - dt * 2); if (m.umt > 0) { if ((m.umt -= dt) <= 0) m.umw = 0; } else if (m.steck > .35) { m.steck = 0; m.ums = -(m.ums || 1); m.umw = m.ums * 1.25; m.umt = .9; m.verirrt = (m.verirrt || 0) + 1; } else if (weit > m.v * dt * .8) m.verirrt = Math.max(0, (m.verirrt || 0) - dt * .5); }
+function hindernis(m, d, ox, oz, dt) { if (m.blocked && m.ground) { const q = m.wand; if (!q || q.y1 - m.y < 1.25 && (PIECE[q.p.t] || {}).k !== 'kante') { m.vy = 7; m.ground = false; } if (!d.foe) m.wa += 1.5; } const weit = Math.hypot(m.x - ox, m.z - oz); m.steck = weit < m.v * dt * .4 ? (m.steck || 0) + dt : Math.max(0, (m.steck || 0) - dt * 2); if (m.umt > 0) { if ((m.umt -= dt) <= 0) m.umw = 0; } else if (m.steck > .35) { m.steck = 0; m.ums = -(m.ums || 1); m.umw = m.ums * 1.25; m.umt = .9; m.verirrt = (m.verirrt || 0) + 1; } else if (weit > m.v * dt * .8) m.verirrt = Math.max(0, (m.verirrt || 0) - dt * .5); }
 
 function mobVisual(dt) {
   const gast = !Net.isHost(), k = 1 - Math.exp(-11 * dt); for (const m of G.mobs.values()) {
