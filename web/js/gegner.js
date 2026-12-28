@@ -15,32 +15,32 @@ const bossDa = () => { for (const m of G.mobs.values()) if (MOB[m.type].boss) re
 
 function newMob(type, x, y, z, id, e = 0) {
   const d = MOB[type], M = mult(), g = 1 + (e ? .3 : 0), m = { id: id || (Math.random() * 1e6 | 0) + 1, type, x, y, z, yaw: Math.random() * TAU, vy: 0, v: 0, st: 0, tm: 0, cd: 1 + Math.random(), r: d.r * g, h: d.h * g, flash: 0, wa: 0, kx: 0, kz: 0, e, slow: 0, frost: 0, gift: 0, gn: 0, gt: 0, wut: 0, tau: 0, fest: 0, flucht: 0, zs: 0, geb: G.t, sk: 1 };
-  m.max = d.foe ? Math.round(d.hp * M.hp * (e ? (ELK[e - 1] === 'zaeh' ? 6 : 3.6) : 1) * (d.boss ? (G.heroes.size ? 1.6 : 1) * (G.isl === 5 ? .32 : 1) : 1)) : d.selten ? Math.round(d.hp * M.hp) : d.hp; m.hp = m.max; m.o = makeMob(type);
+  m.max = d.foe ? Math.round(d.hp * M.hp * (e ? (ELK[e - 1] === 'zaeh' ? 6 : 3.6) : 1) * (d.boss ? (G.heroes.size ? 2.1 : 1) * (G.isl === 5 ? .32 : 1) : 1)) : d.selten ? Math.round(d.hp * M.hp) : d.hp; m.hp = m.max; m.o = makeMob(type);
   if (e) { m.o.root.scale.multiplyScalar(1.3); const a = new THREE.Mesh(auraGeo, new THREE.MeshBasicMaterial({ color: ELITE[ELK[e - 1]][1], transparent: true, opacity: .8 })); a.scale.setScalar(d.r * 1.5); a.position.y = .08; m.o.root.add(a); m.aura = a; } scene.add(m.o.root); G.mobs.set(m.id, m); return m;
 }
 // Besiegte Monster zerplatzen nicht einfach: kurz aufblähen, dann weg
 const sterbende = []; function mobFrei(m) { scene.remove(m.o.root); m.o.mat.dispose(); m.o.root.traverse(c => c.geometry && !c.geometry.userData.bleibt && c.geometry.dispose()); }
 function killMob(m, fx = true) {
-  G.mobs.delete(m.id); warnWeg(m.id); if (!fx) return mobFrei(m); const d = MOB[m.type]; if (d.boss) { burst(m.x, m.y + d.h / 2, m.z, 110, ['#fff', '#d9c9ff', '#8f7fb5'], 8, 2.6, 1, 2); Klang.play('puff', dist(me, m)); return mobFrei(m); }
+  G.mobs.delete(m.id); warnWeg(m.id); if (!fx) return mobFrei(m); const d = MOB[m.type]; if (d.boss) { burst(m.x, m.y + d.h / 2, m.z, 60, ['#fff', '#d9c9ff', '#ffd166'], 8, 2.2, 1, 2); Klang.play('puff', dist(me, m)); sterbende.push({ m, t: 0, d: 1.35, s: m.o.root.scale.x, gross: 1, y: m.y }); return; }
   burst(m.x, m.y + d.h / 2, m.z, 16, d.foe ? ['#fff', '#d9c9ff', '#8f7fb5'] : ['#fff', '#ffe3d0'], 3, 1.4, 1, 2); Klang.play('puff', dist(me, m)); if (sterbende.length > 12) mobFrei(sterbende.shift().m); sterbende.push({ m, t: 0, d: .2, s: m.o.root.scale.x });
 }
-function stepSterbende(dt) { for (let i = sterbende.length; i--;) { const q = sterbende[i]; q.t += dt; const k = q.t / q.d; if (k >= 1) { mobFrei(q.m); sterbende.splice(i, 1); continue; } q.m.o.root.scale.set(q.s * (1 + k * .5), q.s * (1 - k * .85), q.s * (1 + k * .5)); } }
+function stepSterbende(dt) { for (let i = sterbende.length; i--;) { const q = sterbende[i]; q.t += dt; const k = q.t / q.d; if (k >= 1) { if (q.gross) { const m = q.m; burst(m.x, q.y + 2.4, m.z, 90, ['#fff', '#ffd166', '#ff8fb0', '#79efe4'], 9, 2.2, 1, 3); heartsAt(m.x, q.y + 2.2, m.z, 8); Klang.play('herz', dist(me, m)); } mobFrei(q.m); sterbende.splice(i, 1); continue; } if (q.gross) { const r = q.m.o.root, e = k * k; r.scale.setScalar(q.s * (1 - e * .96)); r.position.y = q.y + e * 2.4; r.rotation.y += dt * (2 + k * 16); if (Math.random() < .8) burst(q.m.x + (Math.random() - .5) * 2 * (1 - k), r.position.y + .6, q.m.z + (Math.random() - .5) * 2 * (1 - k), 1, ['#fff', '#ffd166'], 1.6, 1.3, 2.4, -1); continue; } q.m.o.root.scale.set(q.s * (1 + k * .5), q.s * (1 - k * .85), q.s * (1 + k * .5)); } }
 
 // ---- Treffer. s: d Schaden, w Wucht (1 kräftig, 2 bricht Deckung), dazu Gift, Frost, Verlangsamen
 function hitMob(m, s, kx, kz) {
   const d = MOB[m.type]; m.flash = .14; m.gesehen = G.t; const f = wehr(m, me.x, me.z, s); if (f !== 1) s.d = Math.max(1, Math.round(s.d * f)); const art = f < 1 ? 'schwach' : f > 1 ? 'stark' : s.krit ? 'krit' : '';
   if (f < .6) { Klang.play('stein', dist(me, m)); const L = Math.hypot(me.x - m.x, me.z - m.z) || 1; burst(m.x + (me.x - m.x) / L * m.r, m.y + m.h * .5, m.z + (me.z - m.z) / L * m.r, 5, ['#fff', '#a5a2b4'], 4, .6); } else { Klang.play(s.krit || f > 1 ? 'krit' : 'treffer', dist(me, m)); burst(m.x, m.y + m.h * .6, m.z, s.krit || f > 1 ? 11 : 6, f > 1 ? ['#fff', '#ff8fa5', '#ffd166'] : ['#fff', '#ffd166'], s.krit ? 4.5 : 3, s.krit ? 1 : .7); }
-  UI.zahl(m.x, m.y + m.h + .3, m.z, s.d, art);
-  if (Net.isHost()) mobHit(m, s, kx, kz, Net.me); else Net.send({ k: 'hit', id: m.id, s: { d: s.d, gift: Math.round(s.gift || 0) || undefined, slow: s.slow, frost: s.frost, w: s.w }, x: +kx.toFixed(2), z: +kz.toFixed(2) });
+  dekoFx(2, m.x + (me.x - m.x) * .25, m.y + m.h * .55, m.z + (me.z - m.z) * .25, f < .6 ? '#b8b4c8' : s.krit || f > 1 ? '#ffb04a' : '#fff0d0', (s.krit || f > 1 ? 1.25 : .75) * (d.boss ? 1.7 : 1), s.krit ? .3 : .2); UI.zahl(m.x, m.y + m.h + .3, m.z, s.d, art);
+  if (Net.isHost()) mobHit(m, s, kx, kz, Net.me); else Net.send({ k: 'hit', id: m.id, s: { d: s.d, gift: Math.round(s.gift || 0) || undefined, slow: s.slow, frost: s.frost, w: s.w, hs: s.hs, e: s.e || undefined, q: s.q, t: s.t }, x: +kx.toFixed(2), z: +kz.toFixed(2) });
 }
-Net.on('hit', (o, from) => { const m = G.mobs.get(o.id); if (m && Net.isHost() && o.s) { mobHit(m, { d: Math.max(0, +o.s.d || 0), gift: +o.s.gift || 0, slow: +o.s.slow || 0, frost: +o.s.frost || 0, w: o.s.w | 0 }, clamp(+o.x || 0, -3, 3), clamp(+o.z || 0, -3, 3), from); Klang.play('treffer', dist(me, m)); } });
+Net.on('hit', (o, from) => { const m = G.mobs.get(o.id); if (m && Net.isHost() && o.s) { mobHit(m, { d: Math.max(0, +o.s.d || 0), gift: +o.s.gift || 0, slow: +o.s.slow || 0, frost: +o.s.frost || 0, w: o.s.w | 0, hs: o.s.hs ? 1 : 0, e: o.s.e | 0, q: o.s.q | 0, t: clamp(+o.s.t || 0, 0, 3) }, clamp(+o.x || 0, -3, 3), clamp(+o.z || 0, -3, 3), from); Klang.play('treffer', dist(me, m)); } });
 function mobHit(m, s, kx, kz, by) {
-  if (m.hp <= 0) return; const d = MOB[m.type]; m.flash = .14; m.gesehen = G.t;
+  if (m.hp <= 0) return; const d = MOB[m.type]; m.flash = .14; m.gesehen = G.t; elTreffer(m, s, by);
   m.hp -= s.d; m.wut = 8; if (s.gift) m.gift = Math.max(m.gift, s.gift); if (s.slow) m.slow = s.slow; if (s.frost) m.frost = s.frost;
   const w = d.boss ? .3 : m.e || d.ai === 'tank' || d.ai === 'schild' ? 2.5 : 6.5; if (kx || kz) { m.kx = kx * w; m.kz = kz * w; if (w > 6 && !d.fly) m.vy = 2.6; } if (!d.foe) { m.flee = 4; m.wa = Math.atan2(kx, kz); } if (m.e && ELK[m.e - 1] === 'raub') m.hp = Math.min(m.max, m.hp + s.d * .1);
-  if (d.foe && !d.boss && (kx || kz)) wesenHit(m, d, s);
+  if (d.boss) { if (!s.still) bmGetroffen(m, s, by); } else if (d.foe && (kx || kz)) wesenHit(m, d, s);
   if (m.hp <= 0) {
-    if (!d.boss && stehtAuf(m, d)) return; killMob(m); Net.send({ k: 'tot', t: m.type, e: m.e, x: m.x, y: m.y, z: m.z, id: m.id }); if (!m.stumm) beute(m.type, m.e, m.x, m.y, m.z); meuteOhne(m); if (legs.has('glutherz') && by === Net.me && d.foe) { const q = me.eq.waffe; boomMobs(m.x, m.y + .5, m.z, 3.2, (q ? itemDmg(q) : 10) * .8); burst(m.x, m.y + .5, m.z, 24, ['#ff8a3a', '#ffd166'], 5, 1.6); }
+    if (!d.boss && stehtAuf(m, d)) return; killMob(m); Net.send({ k: 'tot', t: m.type, e: m.e, x: m.x, y: m.y, z: m.z, id: m.id }); if (!m.stumm) beute(m.type, m.e, m.x, m.y, m.z); meuteOhne(m); stilTot(m, by);
     if (d.split) for (let i = 0; i < 2; i++) newMob(d.split, wandZw(m.x, m.y + .5, m.z, m.x + (i - .5) * 1.8, m.y + .5, m.z) ? m.x : m.x + (i - .5), m.y + .3, m.z).camp = m.camp; if (m.e && ELK[m.e - 1] === 'bumm') warn({ s: 'kreis', x: m.x, y: m.y, z: m.z, r: 3.2, t: .9, d: d.dmg * 1.6, el: 'feuer', fx: 'bumm' }); if (d.boss) bossDone(m);
   }
 }
@@ -73,7 +73,7 @@ Net.on('warn', m => { const w = m.w; if (G.state === 'spiel' && w && ['kreis', '
 // Alles von einem Monster absagen (besiegt, betäubt, unterbrochen)
 function warnWeg(id, bleibt) { for (const w of G.warn) if (w.von === id && !(bleibt && w.bleibt)) w.aus = 1; } const absagen = m => { warnWeg(m.id, 1); Net.send({ k: 'wweg', id: m.id }); }; Net.on('wweg', m => warnWeg(m.id, 1));
 function warnRaus(w) { scene.remove(w.m); w.m.geometry.dispose(); w.m.material.dispose(); if (w.f) scene.remove(w.f); if (w.sm) for (const o of w.sm) { scene.remove(o); o.geometry.dispose(); o.material.dispose(); } }
-const getroffen = w => inFlaeche(w) && !gedeckt(w);
+const getroffen = w => inFlaeche(w) && !gedeckt(w) && !(w.bm && bmSchutz(w));
 function inFlaeche(w) {
   const dx = me.x - w.x, dz = me.z - w.z, L = Math.hypot(dx, dz), hoch = me.y - w.y; if (hoch > 3.4 || hoch < -3) return false; if (w.boden && !me.ground && hoch > .45) return false; if (w.sicher) for (const q of w.sicher) if (Math.hypot(me.x - q[0], me.z - q[1]) < q[2] + .25) return false;
   if (w.s === 'kreis') return L < w.r + .2; if (w.s === 'ring') return L < w.r + .2 && L > w.r - 2.6; if (w.s === 'kegel') { let a = (Math.atan2(dx, dz) - w.a) % TAU; if (a > PI) a -= TAU; if (a < -PI) a += TAU; return L < w.r && (Math.abs(a) < w.w + .06 || L < 1); } const a = dx * Math.sin(w.a) + dz * Math.cos(w.a), q = Math.abs(dx * Math.cos(w.a) - dz * Math.sin(w.a)); return a > -.4 && a < w.r && q < w.w + .25;
@@ -123,24 +123,24 @@ function freiFx() { G.frei = true; if (Net.isHost() && G.floor >= 5) gibFund('ti
 let zuT = null, zL = 0, zH = 1, zX = 0, zZ = 0, zF = 0, gx = 0, gz = 0, zK = 1, zS = 1;
 function hurtP(m, p, d, kx, kz, el) { if (m && !sieht(m, p)) return; d *= mult().dmg; if (p.me) hurt(d, kx, kz, el); else Net.send({ k: 'hurt', to: p.id, d: +d.toFixed(1), x: +kx.toFixed(1), z: +kz.toFixed(1), e: el, v: m && m.id, r: m ? +(m.r + 2.3).toFixed(1) : 0 }); }
 function geh(m, a, s) { if (m.umw) a += m.umw; gx = Math.sin(a) * s * zK; gz = Math.cos(a) * s * zK; m.yaw = turn(m.yaw, a, zS * 8); }
-function schuss(m, d, n = 1, sp = 9, streu = .16, art = d.shot || 'orb', a0 = zF, f = 1) { if (!zuT) return; const sy = m.y + (d.fly ? 1.1 : .9) * (d.boss ? 2.2 : 1), q = Math.hypot(zX, zuT.y + .9 - sy, zZ) || 1; for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * streu, hz = zH / q * sp; if (wandZw(m.x, sy, m.z, m.x + Math.sin(a) * m.r, sy, m.z + Math.cos(a) * m.r)) continue; shoot(art, m.x + Math.sin(a) * m.r, sy, m.z + Math.cos(a) * m.r, Math.sin(a) * hz, (zuT.y + .9 - sy) / q * sp + (art === 'dorn' ? zH * .12 : 0), Math.cos(a) * hz, 'mob', +(d.dmg * mult().dmg * f * (m.e && ELK[m.e - 1] === 'wild' ? 1.4 : 1)).toFixed(1)); } }
+function schuss(m, d, n = 1, sp = 9, streu = .16, art = d.shot || 'orb', a0 = zF, f = 1) { if (!zuT) return; const sy = m.y + (d.fly ? 1.1 : .9) * (d.boss ? 2.2 : 1), q = Math.hypot(zX, zuT.y + .9 - sy, zZ) || 1; for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * streu, hz = zH / q * sp; if (wandZw(m.x, sy, m.z, m.x + Math.sin(a) * (m.r + .4), sy, m.z + Math.cos(a) * (m.r + .4))) continue; shoot(art, m.x + Math.sin(a) * m.r, sy, m.z + Math.cos(a) * m.r, Math.sin(a) * hz, (zuT.y + .9 - sy) / q * sp + (art === 'dorn' ? zH * .12 : 0), Math.cos(a) * hz, 'mob', +(d.dmg * mult().dmg * f * (m.e && ELK[m.e - 1] === 'wild' ? 1.4 : 1)).toFixed(1)); } }
 // Rundum: n Geschosse in alle Richtungen auf Brusthöhe
-function rundum(m, d, n, sp, art = d.shot || 'orb', dreh = 0, f = .75) { for (let i = 0; i < n; i++) { const a = dreh + i / n * TAU; if (wandZw(m.x, m.y + 1, m.z, m.x + Math.sin(a) * m.r, m.y + 1, m.z + Math.cos(a) * m.r)) continue; shoot(art, m.x + Math.sin(a) * m.r, m.y + 1, m.z + Math.cos(a) * m.r, Math.sin(a) * sp, 0, Math.cos(a) * sp, 'mob', +(d.dmg * f * mult().dmg).toFixed(1)); } }
+function rundum(m, d, n, sp, art = d.shot || 'orb', dreh = 0, f = .75) { for (let i = 0; i < n; i++) { const a = dreh + i / n * TAU; if (wandZw(m.x, m.y + 1, m.z, m.x + Math.sin(a) * (m.r + .4), m.y + 1, m.z + Math.cos(a) * (m.r + .4))) continue; shoot(art, m.x + Math.sin(a) * m.r, m.y + 1, m.z + Math.cos(a) * m.r, Math.sin(a) * sp, 0, Math.cos(a) * sp, 'mob', +(d.dmg * f * mult().dmg).toFixed(1)); } }
 function zielen(m, T) { zuT = T; if (!T) { zL = 1e9; zX = zZ = 0; zH = 1; return; } zX = T.x - m.x; zZ = T.z - m.z; zH = Math.hypot(zX, zZ) || 1; zL = zH + Math.abs(T.y - m.y) * .7; zF = Math.atan2(zX, zZ); }
 function stepMobs(dt) {
   const P = wache(); zS = dt; meuteTakt(dt);
   for (const m of G.mobs.values()) {
     const d = MOB[m.type]; const E = m.e ? ELK[m.e - 1] : '';
-    if (m.gift > 0) { m.gt += dt; if (m.gt > .8) { m.gt = 0; const q = Math.max(1, Math.round(m.gift * .25)); m.gn++; UI.zahl(m.x, m.y + m.h, m.z, q, 'gift'); if (m.gn > 4) { m.gift = 0; m.gn = 0; } mobHit(m, { d: q }, 0, 0, Net.me); if (m.hp <= 0) continue; } }
+    if (elMob(m, d, dt)) continue; if (m.gift > 0) { m.gt += dt; if (m.gt > .8) { m.gt = 0; const q = Math.max(1, Math.round(m.gift * .25)); m.gn++; UI.zahl(m.x, m.y + m.h, m.z, q, 'gift'); if (m.gn > 4) { m.gift = 0; m.gn = 0; } mobHit(m, { d: q, tick: 1, still: 1 }, 0, 0, m.wG || Net.me); if (m.hp <= 0) continue; } }
     if (m.frost > 0) { m.frost -= dt; m.v = 0; if (Math.random() < .2) burst(m.x, m.y + .6, m.z, 1, ['#bfeaff'], .6, .8, .5, 0); if (!d.fly && !(m.hoehe > 0)) moveBody(m, 0, 0, dt); continue; }
     if (m.slow > 0) m.slow -= dt; if (m.wut > 0) m.wut -= dt; if (m.fest > 0) m.fest -= dt; if (m.flucht > 0) m.flucht -= dt; m.cd -= dt * (!d.boss && E === 'flink' ? 1.5 : 1); m.tm -= dt; gx = gz = 0; zK = (m.slow > 0 ? .55 : 1) * (E === 'flink' ? 1.45 : 1);
-    let T = null, L = 1e9; for (const p of P) { const l = dist2(p, m) + Math.abs(p.y - m.y) * .7; if (l < L) { L = l; T = p; } } zielen(m, T);
+    let T = null, L = 1e9; for (const p of P) { const l = dist2(p, m) + Math.abs(p.y - m.y) * .7 - turmZug(p); if (l < L) { L = l; T = p; } } zielen(m, elBlind(m, T) ? null : T);
     if (d.foe && !d.boss && belagern(m, d, T, dt)) zielen(m, null);
     if (!d.foe) { if (m.flee > 0) { m.flee -= dt; geh(m, m.wa, d.sp * 2.6); } else { if (m.tm <= 0) { m.tm = 2 + Math.random() * 4; m.walk = Math.random() < .5; m.wa = Math.random() * TAU; if (m.type === 'hase' && zL < 5 && T) { m.wa = zF + PI; m.walk = true; } } if (d.selten && T && zL < 9) { m.flee = 1.2; m.wa = zF + PI + Math.sin(G.t) * .5; } if (m.walk) geh(m, m.wa, d.sp); } if (H0(m.x + Math.sin(m.wa), m.z + Math.cos(m.wa)) < SEA + .6) m.wa += PI; }
     else if (d.boss) stepBoss(m, d, dt);
     else { wesen(m, d, dt, E === 'wild' ? 1.4 : 1); if (m.weg) { killMob(m, m.weg > 1); continue; } }
     m.kx *= Math.exp(-5 * dt); m.kz *= Math.exp(-5 * dt); m.v = Math.hypot(gx, gz);
-    if (d.fly || m.hoehe > 0) { const nx = clamp(m.x + (gx + m.kx) * dt, 3, 253), nz = clamp(m.z + (gz + m.kz) * dt, 3, 253); if (D(nx, m.y + .5, nz) < 0) { const ox = m.x, oz = m.z; m.x = nx; m.z = nz; m.blocked = false; if (!(d.boss && m.hoehe > 2.6)) { wandStoss(m); if (m.blocked && wandZw(ox, m.y + .8, oz, m.x, m.y + .8, m.z)) { m.x = ox; m.z = oz; } } if (d.boss && unterDach(m.x, m.y, m.z) && !unterDach(ox, m.y, oz)) { m.x = ox; m.z = oz; } } const g = Math.max(d.boss ? groundAt(m, 1.5, 30) : terrainBelow(m.x, m.z, m.y + 1.5, 30), G.isl === 5 ? 1 : SEA); m.y = lerp(m.y, g + (m.hoehe ?? (d.ai === 'sturz' ? .8 : 1.1)), 1 - Math.exp(-(m.hr || 3) * dt)); m.ground = true; m.vy = 0; }
+    if (d.fly || m.hoehe > 0) { const nx = clamp(m.x + (gx + m.kx) * dt, 3, 253), nz = clamp(m.z + (gz + m.kz) * dt, 3, 253); if (D(nx, m.y + .5, nz) < 0) { const ox = m.x, oz = m.z; m.x = nx; m.z = nz; m.blocked = false; if (!(d.boss && m.hoehe > 2.6)) { wandStoss(m); if (m.blocked && wandZw(ox, m.y + .8, oz, m.x, m.y + .8, m.z)) { m.x = ox; m.z = oz; } } if (d.boss && unterDach(m.x, m.y, m.z) && !unterDach(ox, m.y, oz)) { m.x = ox; m.z = oz; } } const g = Math.max(d.boss ? groundAt(m, 1.5, 30) : terrainBelow(m.x, m.z, m.y + 1.5, 30), G.isl === 5 ? 1 : SEA); { const y1 = lerp(m.y, g + (m.hoehe ?? (d.ai === 'sturz' ? .8 : 1.1)), 1 - Math.exp(-(m.hr || 3) * dt)); if (G.isl !== 5 || y1 < m.y || D(m.x, y1 + 1.6, m.z) < 0) m.y = y1; } /* nicht durch die Höhlendecke */ m.ground = true; m.vy = 0; }
     else { const wat = inWater(m.x, m.y + .4, m.z), ox = m.x, oz = m.z; m.vy = wat ? lerp(m.vy, 1.5, .1) : m.vy - 19 * dt; moveBody(m, gx + m.kx, gz + m.kz, dt); if (m.v > .3 && !d.boss) hindernis(m, d, ox, oz, dt); }
     if (m.y < 1.2) killMob(m, false);
   }
@@ -150,9 +150,9 @@ function hindernis(m, d, ox, oz, dt) { if (m.blocked && m.ground) { const q = m.
 
 function mobVisual(dt) {
   const gast = !Net.isHost(), k = 1 - Math.exp(-11 * dt); for (const m of G.mobs.values()) {
-    m.flash -= dt; if (gast && m.tx !== undefined) { m.x = lerp(m.x, m.tx, k); m.y = lerp(m.y, m.ty, k); m.z = lerp(m.z, m.tz, k); m.yaw = turn(m.yaw, m.tyaw, k); }
+    m.flash -= dt; if (gast && m.tx !== undefined) if (m.fl && G.gastT) FLUSS.lies(m.fl, G.gastT, m); else { m.x = lerp(m.x, m.tx, k); m.y = lerp(m.y, m.ty, k); m.z = lerp(m.z, m.tz, k); m.yaw = turn(m.yaw, m.tyaw, k); }
     m.o.root.position.set(m.x, m.y, m.z); m.o.root.rotation.y = m.yaw; animMob(m.o, m, dt, G.t); if (m.aura) m.aura.rotation.y = G.t * 2; const d = MOB[m.type]; if (d.foe && !d.boss) wesenBild(m, d, dt);
-  } stepSterbende(dt);
+  } bmBild(dt); stepSterbende(dt); elBild();
 }
 
 // ---- Tiere im Stall: nur Anzeige, laufen um ihr Häuschen

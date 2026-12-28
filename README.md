@@ -40,14 +40,18 @@ Der Browser öffnet sich von selbst. Auf dem Titelbild steht die Adresse für de
 |---|---|
 | `update.go` | Holt beim Start neue Versionen |
 | `main.go` | Spielserver: liefert das Spiel aus, verbindet die Spieler, speichert |
+| `ausliefern.go` | Packt die Spieldateien und sorgt dafür, dass nach einem Update nichts Altes im Browser bleibt |
 | `web/js/daten.js` | Alle Inhalte: Rohstoffe, Rezepte, Waffen, Monster, Inseln, Dorf |
 | `web/js/welt.js` | Gelände, Höhlen, Pflanzen, Meer, Himmel |
 | `web/js/optik.js` | Farbwelten der Inseln, Licht, Dunst, Himmel, Wolken, Wasser |
+| `web/js/deko.js` | Wahrzeichen, Wege, Bodenfarben, Höhlenlicht, Laternen, Kleinkram, Dorflichter, Effekte |
 | `web/js/figuren.js` | 3D-Modelle für Figuren, Monster, Hüte, Begleiter |
 | `web/js/bauen.js` | Hausbau und Felder |
 | `web/js/netz.js` | Verbindung und Speichern |
 | `web/js/uebergabe.js` | Wer rechnet die Welt, Übernahme, Funkloch, gleiche Namen, neue Welt |
 | `web/js/spiel.js` | Spieler, Abbauen, Kämpfen |
+| `web/js/mechanik.js` | Eigene Mechanik, Kraft und Bilder jedes Bosses (Zustand `BZ` reist mit der Anwesenheit) |
+| `web/js/schlag.js` | Zuschlagen: Eingabepuffer, Zielhilfe, Abschluss je Waffe |
 | `web/js/rpg.js` | Level, Beute, Aufträge, Angeln |
 | `web/js/geschichte.js` | Hauptgeschichte, Gespräche, Briefe, besondere Orte, Dorfhäuser, Zwischenszenen |
 | `web/js/rpgplus.js`, `inhalt2.js` | Accessoires, benannte Waffen, Rüstungssets, Kräuter, Tränke, Monsterarten, Möbel |
@@ -55,6 +59,7 @@ Der Browser öffnet sich von selbst. Auf dem Titelbild steht die Adresse für de
 | `web/js/sinn.js` | Höhlen, Schreine, Gemütlichkeit, Rezepte entdecken |
 | `web/js/leben.js` | Gesten, Fotos, Tagesablauf im Dorf, Tiere, Nordlicht, Umgebungsklang |
 | `web/js/wir.js` | Gemeinsamer Fortschritt, Vorratslager, Abgleich, Grafikstufen |
+| `web/js/ruhe.js` | Laufruhe: Shader und Symbole vorab, sparsame Bildrate, weiche Bewegung übers Netz, Aufräumen der Grafikkarte |
 | `web/js/waende.js` | Wände und Dächer schützen, Türen fallen zu |
 | `web/js/wegweiser.js` | Zeigt, wo die Hauptaufgabe weitergeht |
 | `web/js/gegner.js` | Verhalten von Monstern und Bossen |

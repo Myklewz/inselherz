@@ -26,7 +26,7 @@ details{background:var(--tief);margin:8px 0;max-width:820px}summary{cursor:point
 </style></head><body>
 <header id="kopf"><canvas></canvas><div><button id="menue" aria-expanded="false">Inhalt</button><a class="titel" href="#">Inselherz <span>Wiki</span></a><div id="suche"><input type="search" placeholder="Suchen, zum Beispiel Perle" aria-label="Im Wiki suchen" autocomplete="off"><div id="treffer"></div></div></div></header>
 <div id="seite"><nav aria-label="Inhalt"></nav><main id="inhalt"></main></div>
-<script src="daten.js"></script><script src="anleitungen.js"></script>
+<script src="daten.js"></script><script src="anleitungen.js"></script><script src="anleitungen2.js"></script>
 <script>
 const W = window.WIKI, A = window.ANL, $ = s => document.querySelector(s), KATS = ['Inseln', 'Benannte Waffen', 'Accessoires', 'Rüstungssets', 'Ausrüstung', 'Werkzeuge', 'Rohstoffe', 'Kräuter', 'Tränke', 'Gerichte', 'Pflanzen und Saat', 'Fische', 'Beschwörungen', 'Monster', 'Wächter', 'Zusatzbosse', 'Überfälle', 'Tiere', 'Reittiere', 'Begleiter', 'Leute', 'Bauteile', 'Hüte'].filter(k => W.K[k]);
 const bild = (i, g) => i < 0 || i === undefined ? '' : `<i class="bild" style="${g ? `--g:${g}px;` : ''}background-size:${W.spalten * 100}% ${W.zeilen * 100}%;background-position:${i % W.spalten / (W.spalten - 1) * 100}% ${Math.floor(i / W.spalten) / Math.max(1, W.zeilen - 1) * 100}%"></i>`;

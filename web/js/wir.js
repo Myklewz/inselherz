@@ -23,7 +23,7 @@ function besteAnlegen() { let n = 0; for (const s in SLOTG) { const b = me.gear.
 // ---- Gemeinsam aufsteigen: einer rechnet, beide feiern
 function stufen() {
   if (Net.isHost()) { let n = 0; while (Gl.lvl < LMAX && Gl.xp >= need(Gl.lvl) && n++ < 60) { const k = need(Gl.lvl); gl('xp', -k, 1); gl('lvl', 1, 1); gl('pkt', 1, 1); } if (!Gl.zwei && G.heroes.size) gl('zwei', 1); if (Gl.tagn !== tagNr()) { gl('tagk', {}); gl('tagn', tagNr()); } }
-  if (G.neuCalc) { G.neuCalc = 0; calc(); } if (G.lvl0 !== undefined && Gl.lvl > G.lvl0) { calc(); me.hp = me.down || me.dead ? me.hp : Sx.max; me.en = 100; Klang.play('sieg'); UI.gross(`Stufe ${Gl.lvl}`, ''); burst(me.x, me.y + 1, me.z, 34, ['#ffd166', '#fff', '#ff8fb0'], 4, 1.3, 3, 4); } G.lvl0 = Gl.lvl;
+  if (G.neuCalc) { G.neuCalc = 0; calc(); } if (G.lvl0 !== undefined && Gl.lvl > G.lvl0) { calc(); me.hp = me.down || me.dead ? me.hp : Sx.max; me.en = 100; Klang.play('sieg'); UI.gross(`Stufe ${Gl.lvl}`, ''); burst(me.x, me.y + 1, me.z, 34, ['#ffd166', '#fff', '#ff8fb0'], 4, 1.3, 3, 4); G.dkSt = G.t; dekoStufe(); } G.lvl0 = Gl.lvl;
 }
 // ---- Damit beide Laptops immer dieselben Zahlen haben
 let abT = 0; function abgleich(dt) { if ((abT += dt) < 6 || !Net.isHost() || !Net.others().length || G.reist) return; abT = 0; Net.flush(); Net.send({ k: 'abgl', gl: Gl, n: Net.logN, du: Object.fromEntries(Net.last) }); }
@@ -74,10 +74,35 @@ const hohlC = new Map(); function hohl(g) {
 }
 
 // ---- Grafik: passt sich dem Laptop an und merkt sich das Ergebnis
-const GRAFIK = { wahl: ls.get('grafik') || 'auto', stufe: 0, STUFEN: [[1.5, 1, 7, 2048, 2, 1], [1, .7, 7, 2048, 2, 1], [1, .5, 4, 1024, 2, .8], [.85, .35, 3, 1024, 3, .65], [.7, .25, 2, 1024, 3, .5], [.6, .12, 1, 0, 4, .4]],
-  setze(n) { this.stufe = n = clamp(n, 0, 5); const [p, gr, li, sch] = this.STUFEN[n]; pr = Math.min(devicePixelRatio || 1, p); grasTeil = gr; grasX = 1e9; lampenN = li; sunL.castShadow = !!sch; if (sch && sunL.shadow.mapSize.x !== sch) { sunL.shadow.mapSize.set(sch, sch); if (sunL.shadow.map) { sunL.shadow.map.dispose(); sunL.shadow.map = null; } } G.neuGr = 1; },
-  waehle(w) { this.wahl = w; ls.set('grafik', w); this.setze(w === 'schoen' ? 0 : w === 'schnell' ? 4 : ls.get('stufe') || 0); this.zeig(); }, zeig() { for (const b of $('grafik').children) b.className = b.dataset.g === this.wahl ? 'an' : ''; },
-  miss(f) { if (this.wahl !== 'auto' || document.hidden || G.fest) return; this.lahm = f < 46 ? (this.lahm || 0) + 1 : 0; this.gut = f > 56 ? (this.gut || 0) + 1 : 0; if (this.gut > 8 * (this.vorsicht || 1) && this.stufe > 0) { this.gut = 0; this.setze(this.stufe - 1); ls.set('stufe', this.stufe); } if (this.lahm > 1 && this.stufe < 5) { this.gut = 0; this.vorsicht = Math.min(32, (this.vorsicht || 1) * 2); this.lahm = 0; this.setze(this.stufe + (f < 26 ? 2 : 1)); ls.set('stufe', this.stufe); } },
+const GRAFIK = { wahl: ls.get('grafik') || 'auto', stufe: 0, fein: 1, STUFEN: [[1.5, 1, 7, 2048, 2, 1], [1, .7, 7, 2048, 2, 1], [1, .5, 4, 1024, 2, .8], [.85, .35, 3, 1024, 3, .65], [.7, .25, 2, 1024, 3, .5], [.6, .12, 1, 0, 4, .4]],
+  // Die Regelung geht in kleinen Schritten: erst etwas weniger Bildpunkte, dann weniger Gras, Licht und Schatten. [Stufe, Anteil der Bildpunkte je Achse]
+  WEG: [[0, 1], [0, .9], [0, .8], [1, .9], [1, .82], [2, .82], [3, .95], [3, .85], [4, .95], [4, .85], [5, 1]], schritt: 0,
+  setze(n, fein = 1) { this.stufe = n = clamp(n, 0, 5); this.fein = fein; const [p, gr, li, sch] = this.STUFEN[n]; pr = Math.min(devicePixelRatio || 1, p) * fein; if (grasTeil !== gr) { grasTeil = gr; grasX = 1e9; } lampenN = li; sunL.castShadow = !!sch; if (sch && sunL.shadow.mapSize.x !== sch) { sunL.shadow.mapSize.set(sch, sch); if (sunL.shadow.map) { sunL.shadow.map.dispose(); sunL.shadow.map = null; } } G.neuGr = 1; },
+  waehle(w) { this.wahl = w; ls.set('grafik', w); this.neu(); if (w === 'auto') { let s = ls.get('schritt'); if (s === null) s = this.WEG.findIndex(q => q[0] === (ls.get('stufe') || 0)); this.schritt = clamp(s | 0, 0, this.WEG.length - 1); this.setze(...this.WEG[this.schritt]); } else this.setze(w === 'schoen' ? 0 : 4); this.zeig(); }, zeig() { for (const b of $('grafik').children) b.className = b.dataset.g === this.wahl ? 'an' : ''; },
+  // Gemessen wird in Fenstern von drei Sekunden, nur im laufenden Spiel. Einzelne Hänger (Speichern, Laden, andere Programme) zählen nicht.
+  Z: new Float32Array(720), S: new Float32Array(720), n0: 0, t0: 0, warte: 2, hz: 60, lahm: 0, gut: 0, vorsicht: 1, probe: null, deckel: 0,
+  neu(s = 2) { this.n0 = this.t0 = 0; this.warte = s; },
+  miss(raw) {
+    if (document.hidden || RUHE.spart || G.state !== 'spiel') return this.neu(1.5); if (this.warte > 0) { this.warte -= raw; return; } if (raw > .25) return; // Hänger oder kurz weg
+    this.Z[this.n0++] = raw; this.t0 += raw; if (this.t0 < 3 && this.n0 < 720) return; const n = this.n0, S = this.S.subarray(0, n); S.set(this.Z.subarray(0, n)); S.sort(); this.n0 = this.t0 = 0; if (n < 20) return;
+    const weg = Math.max(1, n * .06 | 0); let sum = 0; for (let i = 0; i < n - weg; i++) sum += S[i]; const f = (n - weg) / sum; G.fps = f; // ohne die langsamsten sechs Prozent
+    // Was schafft der Bildschirm? Das schnelle Viertel der Bilder verrät seinen Takt (50, 60, 90, 120, 144 ...)
+    const h = 1 / S[n >> 2]; this.hz = h > this.hz ? h : Math.max(50, lerp(this.hz, h, .04)); this.regle(f);
+  },
+  regle(f) {
+    if (this.wahl !== 'auto' || G.fest) return; const ziel = Math.min(this.deckel || 1e3, this.hz), knapp = Math.min(46, ziel * .78), satt = Math.min(ziel * .93, 80);
+    // Der letzte Schritt nach unten hat nichts gebracht: Dann bremst nicht die Grafik, sondern der Stromsparmodus. Wieder schön machen und den Takt hinnehmen
+    if (this.probe && ++this.probe.n >= 2) { const p = this.probe; if (f < p.f * 1.04 && f > 20) { if (++p.k >= 3) { this.probe = null; this.deckel = f; this.lahm = 0; return this.gehe(p.s); } p.n = 0; } else this.probe = null; }
+    if (this.deckel && f > this.deckel * 1.15) this.deckel = 0;
+    this.lahm = f < knapp ? this.lahm + 1 : 0; this.gut = f > satt ? this.gut + 1 : 0;
+    if (this.lahm > 1 && this.schritt < this.WEG.length - 1) { this.gut = this.lahm = 0; this.vorsicht = Math.min(32, this.vorsicht * 2); if (!this.probe) this.probe = { f, s: this.schritt, n: 0, k: 0 }; else this.probe.n = 0; this.gehe(this.schritt + (f < ziel * .45 ? 3 : f < ziel * .62 ? 2 : 1)); }
+    else if (this.gut > 5 * this.vorsicht && this.schritt > 0) { this.gut = 0; this.gehe(this.schritt - 1); }
+  },
+  async gehe(s) {
+    s = clamp(s, 0, this.WEG.length - 1); this.schritt = s; ls.set('schritt', s); const [n, fein] = this.WEG[s], ohne = !this.STUFEN[n][3], jetzt = !this.STUFEN[this.stufe][3]; this.neu(1);
+    if (ohne !== jetzt) { sunL.castShadow = !ohne; const q = RUHE.uebersetze(scene, 6000); sunL.castShadow = !jetzt; await q; if (this.schritt !== s || this.wahl !== 'auto') return; } // Ohne Schatten sind es andere Shader: erst übersetzen, dann umschalten
+    this.setze(n, fein); this.neu(1);
+  },
   // Was im Nebel oder zu klein ist, muss die Grafikkarte gar nicht erst sehen. Massenware wählt schwarm.js aus.
   bild() {
     const S1 = this.STUFEN[this.stufe]; this.n = (this.n || 0) + 1; const s = R.shadowMap; s.autoUpdate = false; s.needsUpdate = sunL.intensity > 0 && (this.n % S1[4] === 0 || !!G.kino); stepSchwarm(S1); if (this.n % 10) return;
