@@ -113,7 +113,7 @@ function tiefeSpawn(P) {
     else { const n = (q.k === 'schatz' ? 2 : 3) + Math.min(4, f / 5 | 0) + (P.length > 1); for (let i = 0; i < n; i++) put(wahl(T.m), i / n * TAU + Math.random(), .5 + Math.random() * .3, eliteZ()); } }
   if (!G.frei && W.ende && W.ende.sp) { let da = 0; for (const m of G.mobs.values()) if (m.raum === W.ende.i || MOB[m.type].boss) { da = 1; break; } if (!da) { G.frei = true; freiFx(); Net.send({ k: 'frei' }); gl('tief', f, 2); } }
 }
-function freiFx() { G.frei = true; if (Net.isHost() && G.floor >= 5) gibFund('tiefe:5'); Klang.play('sieg'); UI.gross(`Ebene ${G.floor} geschafft`, ''); if (W.ende) burst(W.ende.x, W.ende.y + 2, W.ende.z, 50, ['#8ff5ec', '#fff', '#ffd166'], 6, 1.6, 3); addXp(40 * mult().xp); } Net.on('frei', freiFx);
+function freiFx() { G.frei = true; if (Net.isHost() && G.floor >= 5) gibFund('tiefe:5'); Klang.play('sieg'); UI.gross(`Ebene ${G.floor} geschafft`, ''); if (W.ende) burst(W.ende.x, W.ende.y + 2, W.ende.z, 50, ['#8ff5ec', '#fff', '#ffd166'], 6, 1.6, 3); if (Net.isHost()) addXp(40 * mult().xp); } Net.on('frei', freiFx);
 
 // ===============================================================
 // Ablauf pro Bild (nur beim rechnenden Laptop). Ohne neue Objekte: der Blick

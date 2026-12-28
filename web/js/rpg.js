@@ -24,7 +24,8 @@ function calc() {
   s.max = Math.round((100 + 6 * (me.lvl - 1) + s.leben + (Gl.ganz ? 50 : 0) + (Gl.lebk || 0) * 10) * (1 + s.lebenp / 100)); s.ruest = arm * (1 + s.ruestp / 100); s.krit = Math.min(75, s.krit); s.raub = Math.min(12, s.raub); Sx = s; if (me.hp > s.max) me.hp = s.max;
 }
 const need = l => Math.round(30 * Math.pow(l, 1.5)), LMAX = 60;
-function addXp(n) { n = Math.round(n * (1 + Sx.xp / 100)); if (me.pet) { const a = petLvl(me.pet); me.pets[me.pet] += Math.round(n * 3) / 10; if (petLvl(me.pet) > a) { UI.toast(`${PET[me.pet][0]} ist jetzt Stufe ${a + 1}`); calc(); } } if (me.lvl >= LMAX) return; if (!n) return; me.xp += n; UI.gain('xp', n); }
+function petXp(n) { if (me.pet) { const a = petLvl(me.pet); me.pets[me.pet] += Math.round(n * 3) / 10; if (petLvl(me.pet) > a) { UI.toast(`${PET[me.pet][0]} ist jetzt Stufe ${a + 1}`); calc(); } } }
+function addXp(n) { n = Math.round(n * (1 + Sx.xp / 100)); petXp(n); if (me.lvl >= LMAX) return; if (!n) return; me.xp += n; UI.gain('xp', n); }
 const buffAdd = (n, b, d, k) => { me.buff = me.buff.filter(x => x.k !== k); me.buff.push({ n, b, t: d, m: d, k }); calc(); UI.dirty = true; };
 
 // ---- Gegenstände mit Eigenschaften
@@ -46,9 +47,9 @@ function muenzen(n) { if (legs.has('gier') && n > 0) n *= 2; if (n) { gl('m', n,
 function beute(type, el, x, y, z) {
   const d = MOB[type], M = mult(); if (G.state !== 'spiel' || false) return; const nah = Math.hypot(me.x - x, me.z - z) < 55, wirt = Net.isHost(), zahm = !d.foe; if (wirt) { me.stat['k_' + type] = (me.stat['k_' + type] || 0) + 1; me.tagk[type] = (me.tagk[type] || 0) + 1; } UI.dirty = true;
   const o = {}, f = d.boss ? 1 : 1 + (el ? 1.5 : 0); for (const k in d.give) { const [a, b] = d.give[k], n = Math.round((a + Math.floor(Math.random() * (b - a + 1))) * f); if (n) o[k] = n; } if (zahm) { if (wirt) { give(o); addXp(3); if (d.selten) mobFund(type); } return; }
-  if (wirt) { me.stat.kills = (me.stat.kills || 0) + 1; if (el) me.stat.elite = (me.stat.elite || 0) + 1; if (el && Math.random() < .4) o.rune = (o.rune || 0) + 1; if (W.pur > .5 && Math.random() < .14) o.mond = 1; if (Math.random() < .015 + (el ? .08 : 0)) o.karte = 1; give(o); addXp(d.xp * M.xp * (el ? 3 : 1)); mobFund(type); if (d.boss && Gl.alb) give({ herzst: 5 + Gl.alb * 2, seele: 4 }); }
+  if (wirt) { me.stat.kills = (me.stat.kills || 0) + 1; if (el) me.stat.elite = (me.stat.elite || 0) + 1; if (el && Math.random() < .4) o.rune = (o.rune || 0) + 1; if (W.pur > .5 && Math.random() < .14) o.mond = 1; if (Math.random() < .015 + (el ? .08 : 0)) o.karte = 1; give(o); addXp(d.xp * M.xp * (el ? 3 : 1)); mobFund(type); if (d.boss && Gl.alb) give({ herzst: 5 + Gl.alb * 2, seele: 4 }); } else if (nah) { const e = d.xp * M.xp * (el ? 3 : 1), q = Math.round(e * Sx.xp / 100); petXp(Math.round(e) + q); if (q > 0 && me.lvl < LMAX) me.xp += q; } // Begleiter und Weisheit des Gasts zählen auch
   if (nah && Sx.rausch) { const b = me.buff.find(b => b.k === 'rausch'); if (b) { b.n0 = Math.min(5, b.n0 + 1); b.b = { ang: Sx.rausch * b.n0 }; b.t = 6; calc(); } else { buffAdd('Kampfrausch', { ang: Sx.rausch }, 6, 'rausch'); me.buff[me.buff.length - 1].n0 = 1; } }
-  const L = 1 + Sx.glueck / 100; if (d.boss) { if (nah) for (let i = 0; i < 3; i++) lootItem(2 + (i === 0)); if (wirt) { muenzen(Math.round(120 * Math.sqrt(M.hp))); give({ rune: 2, mond: 1 }); } } else { if (nah && Math.random() < (el ? .7 : .055) * L) lootItem(el ? 1 : 0); if (wirt && (Math.random() < .3 || el)) muenzen(Math.round((2 + Math.random() * 4) * Math.sqrt(M.hp) * (el ? 4 : 1))); }
+  const L = 1 + Sx.glueck / 100; if (d.boss) { if (nah) for (let i = 0; i < 3; i++) lootItem(2 + (i === 0)); if (wirt || legs.has('gier')) muenzen(Math.round(120 * Math.sqrt(M.hp) * (wirt ? 1 : .5))); if (wirt) give({ rune: 2, mond: 1 }); } else { if (nah && Math.random() < (el ? .7 : .055) * L) lootItem(el ? 1 : 0); if ((wirt || legs.has('gier')) && (Math.random() < .3 || el)) muenzen(Math.round((2 + Math.random() * 4) * Math.sqrt(M.hp) * (el ? 4 : 1) * (wirt ? 1 : .5))); }
 }
 
 // ---- Welche Dinge gibt es schon? (für faire Aufträge)
@@ -60,7 +61,7 @@ const tagNr = () => Math.floor(G.abs + .001), freundLvl = n => { const p = Gl.np
 function auftraege(n) {
   const mx = inselMax(), out = []; for (let i = 0; i < 2; i++) {
     const r = rng(G.seed + tagNr() * 977 + NPCS.indexOf(n) * 131 + i * 17); r(); const kampf = ['bruno', 'theo', 'mira', 'fina'].includes(n) && r() < (n === 'theo' ? .75 : .4), isl = Math.floor(r() * (mx + 1)); let a;
-    if (kampf) { const T = [...ISL[isl].nacht, ...ISL[isl].hoehle], m = T[r() * T.length | 0][0], c = 4 + r() * 5 | 0; a = { t: 'k', m, n: c, m0: Math.round(c * MOB[m].xp * 1.1 * Math.sqrt(ISL[isl].hp)), txt: `Besiege ${c}× ${MOB[m].n}`, ort: ISL[isl].n }; }
+    if (kampf) { const T = [...ISL[isl].nacht, ...ISL[isl].hoehle].filter(q => q[1] >= 1), m = T[r() * T.length | 0][0], c = 4 + r() * 5 | 0; a = { t: 'k', m, n: c, m0: Math.round(c * MOB[m].xp * 1.1 * Math.sqrt(ISL[isl].hp)), txt: `Besiege ${c}× ${MOB[m].n}`, ort: ISL[isl].n }; }
     else { const L = NPC[n].will.filter(k => k === 'fisch' || minIsl(k) <= mx), k = L[r() * L.length | 0], v = k === 'fisch' ? 9 : ITEMS[k].v, c = clamp(Math.round((26 + 24 * mx) * (.7 + r() * .7) / v), 1, k === 'fisch' ? 4 : 25); a = { t: 'b', i: k, n: c, m0: Math.round(c * v * 1.7 + 14 + mx * 10), txt: `Bring ${c}× ${k === 'fisch' ? 'Fisch (egal welchen)' : ITEMS[k].n}` }; }
     a.xp = Math.round((35 + 12 * me.lvl) * (kampf ? 1.4 : 1)); a.key = n + i; a.done = Gl.done[a.key] === tagNr() + 1; a.hat = a.t === 'k' ? me.tagk[a.m] || 0 : vorrat(a.i); out.push(a);
   } return out;
@@ -77,7 +78,7 @@ const verkaufswert = k => Math.max(1, Math.round(ITEMS[k].v * (1 + Sx.handel / 1
 // ---- Erfolge und Geschichte
 function checkErf() { if (!Net.isHost()) return; for (const k in ERF) if (!me.erf[k] && ERF[k][2]()) { me.erf[k] = 1; UI.gross(ERF[k][0], ERF[k][1]); Net.send({ k: 'gross', a: ERF[k][0], b: ERF[k][1] }); belohnung(ERF[k][3]); return; } }
 const cnt = t => { let n = 0; for (const p of St.pieces.values()) if (p.t === t) n++; return n; }, st = k => me.stat[k] || 0, jeBau = k => Math.max(cnt(k), +(Gl.done['b_' + k] > 0)), stallSum = () => { let n = 0; for (const p of St.pieces.values()) if ((p.t === 'stall' || p.t === 'huehner') && p.c) n += p.c[0]; return n; };
-const bestT = l => Math.max(0, ...[...Object.values(me.eq), ...me.gear].filter(g => g && l.includes(g.b)).map(g => g.t)), NAHW = ['schwert', 'hammer', 'speer', 'dolch', 'sense'], WAFFEN = ['schwert', 'hammer', 'speer', 'dolch', 'sense', 'bogen', 'stab'];
+const bestJe = () => Math.max(bestT(WAFFEN), Gl.wst || 0), bestT = l => Math.max(0, ...[...Object.values(me.eq), ...me.gear].filter(g => g && l.includes(g.b)).map(g => g.t)), NAHW = ['schwert', 'hammer', 'speer', 'dolch', 'sense'], WAFFEN = ['schwert', 'hammer', 'speer', 'dolch', 'sense', 'bogen', 'stab'];
 
 // ---- Beete und Ställe
 function beetF(p) {
@@ -105,7 +106,7 @@ function stepAngel(dt) {
 }
 
 // ---- Schatzkarten
-function karteLesen() { if (G.isl === 5) return UI.nein(); if (!(me.inv.karte > 0)) return; if (me.schatz && me.schatz.i === G.isl) return UI.nein(); for (let i = 0; i < 400; i++) { const x = 20 + Math.random() * 216, z = 20 + Math.random() * 216, h = H0(x, z); if (h < SEA + 1.2 || Math.hypot(x - W.altar.x, z - W.altar.z) < 20 || Math.hypot(x - me.x, z - me.z) < 30) continue; normalAt(x, h, z, _n); if (_n.y < .8) continue; me.inv.karte--; me.schatz = { i: G.isl, x: Math.round(x), z: Math.round(z) }; Klang.play('truhe'); UI.dirty = true; return; } }
+function karteLesen() { if (G.isl === 5) return UI.nein(); if (!(me.inv.karte > 0)) return; if (me.schatz && me.schatz.i === G.isl) return UI.nein(); for (let i = 0; i < 400; i++) { const x = 20 + Math.random() * 216, z = 20 + Math.random() * 216, h = H0(x, z); if (h < SEA + 1.2 || Math.hypot(x - W.altar.x, z - W.altar.z) < 20 || Math.hypot(x - me.x, z - me.z) < 30) continue; normalAt(x, h, z, _n); if (_n.y < .8) continue; if (!me.schatz) me.inv.karte--; me.schatz = { i: G.isl, x: Math.round(x), z: Math.round(z) }; Klang.play('truhe'); UI.dirty = true; return; } }
 function schatzGraben(x, y, z) { const s = me.schatz; if (!s || s.i !== G.isl || Math.hypot(s.x - x, s.z - z) > 2.6 || H0(x, z) - y < .7) return; me.schatz = null; me.stat.schatz = st('schatz') + 1; burst(x, y + 1, z, 40, ['#ffd166', '#fff1a8', '#ff8fb0'], 5, 1.5, 3); Klang.play('sieg'); UI.gross('Schatz gefunden!', ''); lootTruhe(2); muenzen(80 + 60 * G.isl); }
 
 // ---- Kochen, Essen, Herstellen
