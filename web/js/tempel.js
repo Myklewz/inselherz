@@ -212,7 +212,7 @@ let tpEt = 0; function tpEingang(dt) {
   if (d < 26 && Gl.tp && !Gl.tp['e' + G.isl]) { gl('tp.e' + G.isl, 1); UI.gross('Zwillingstempel', TEMPEL[G.isl].n); Klang.play('quest'); }
 }
 const tpBekannt = () => !!tpTor && !!Gl.tp && !!Gl.tp['e' + G.isl];
-const tpDraussen = () => { const t = tpTor; return t ? [+(t.x + Math.sin(t.a) * 2.6).toFixed(2), +(t.y + .5).toFixed(2), +(t.z + Math.cos(t.a) * 2.6).toFixed(2)] : [W.spawn.x, W.spawn.y + .3, W.spawn.z]; };
+const tpDraussen = () => { const t = tpTor; if (!t) return [W.spawn.x, W.spawn.y + .3, W.spawn.z]; const x = t.x + Math.sin(t.a) * 2.6, z = t.z + Math.cos(t.a) * 2.6; return [G2(x), G2(Math.max(surfaceY(x, z), t.y - 3) + .4), G2(z)]; };
 
 // ---- Belohnungen: jede ändert, wie man sich bewegt oder was man sieht
 function tpSprung() { // Blütensprung
