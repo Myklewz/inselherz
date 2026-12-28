@@ -28,7 +28,7 @@ const RUHE = {
     if (!this.proben) { this.probe(); await luft(); }
     for (const k of this.arten()) if (!mobVorlage.has(k)) { try { figurMob(makeMob(k)); } catch (e) { console.warn('Monster', k, e); } await luft(); }
     // auch das, was gerade unsichtbar ist: die Sonne wirft Schatten, sobald sie scheint
-    const p = this.uebersetze(this.proben, 1500); await this.uebersetze(scene); await p;
+    const p = this.uebersetze(this.proben, 1500); await this.uebersetze(scene); await p; KEHR.los();
   },
   arten() {
     const L = new Set(), I = ISL[G.isl] || {}, nimm = a => { if (Array.isArray(a)) for (const q of a) { const k = Array.isArray(q) ? q[0] : q; if (MOB[k]) L.add(k); } };
@@ -47,6 +47,20 @@ const RUHE = {
 };
 // Eine nur zum Aufwärmen gebaute Figur: das Eigene wieder freigeben, die Vorlage bleibt
 function figurMob(o) { if (o && o.mat) o.mat.dispose(); }
+
+// Beim Inselwechsel kehren: Was auf der Grafikkarte liegt, aber nirgends mehr in der Welt steht, fliegt runter.
+// Wird es später doch wieder gebraucht (gemeinsame Formen), lädt three.js es von selbst neu hoch.
+const KEHR = { G: new Map(), T: new Map() };
+for (const [K, M] of [[THREE.BufferGeometry, KEHR.G], [THREE.Texture, KEHR.T]]) {
+  const an = K.prototype.addEventListener, weg = K.prototype.dispose;
+  K.prototype.addEventListener = function (t, f) { if (t === 'dispose') M.set(this.uuid, new WeakRef(this)); return an.call(this, t, f); };
+  K.prototype.dispose = function () { M.delete(this.uuid); return weg.call(this); };
+}
+KEHR.los = () => {
+  const da = new Set(), nimm = o => { if (o.geometry) da.add(o.geometry.uuid); if (o.skeleton && o.skeleton.boneTexture) da.add(o.skeleton.boneTexture.uuid); }; scene.traverse(nimm); if (RUHE.proben) RUHE.proben.traverse(nimm);
+  for (const [u, r] of KEHR.G) { const g = r.deref(); if (!g) KEHR.G.delete(u); else if (!da.has(u)) g.dispose(); }
+  for (const [u, r] of KEHR.T) { const t = r.deref(); if (!t) KEHR.T.delete(u); else if (t.isDataTexture && !da.has(u) && t.image && t.image.data instanceof Float32Array && t.image.width <= 64) t.dispose(); } // Knochen abgeräumter Figuren
+};
 
 // ===============================================================
 // Symbole: entstehen nacheinander, Sichtbares zuerst. Fertige liegen im Browser (IndexedDB) für das nächste Mal.
