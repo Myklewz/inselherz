@@ -56,6 +56,7 @@ Der Browser öffnet sich von selbst. Auf dem Titelbild steht die Adresse für de
 | `web/js/geschichte.js` | Hauptgeschichte, Gespräche, Briefe, besondere Orte, Dorfhäuser, Zwischenszenen |
 | `web/js/rpgplus.js`, `inhalt2.js` | Accessoires, benannte Waffen, Rüstungssets, Kräuter, Tränke, Monsterarten, Möbel |
 | `web/js/mehr.js` | Reiten, Enterhaken, Zusatzbosse, Überfälle, Sternenlauf, Händlerschiff |
+| `web/js/fest.js` | Inselfest: Festplatz, Schießbude, Hau den Lukas, Herzfragen, Strohkönig, Tauschbude, Feuerwerk |
 | `web/js/sinn.js` | Höhlen, Schreine, Gemütlichkeit, Rezepte entdecken |
 | `web/js/leben.js` | Gesten, Fotos, Tagesablauf im Dorf, Tiere, Nordlicht, Umgebungsklang |
 | `web/js/wir.js` | Gemeinsamer Fortschritt, Vorratslager, Abgleich, Grafikstufen |

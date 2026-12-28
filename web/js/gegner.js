@@ -97,7 +97,7 @@ function warnFx(w) { const c = EL[w.el] ? [EL[w.el], '#fff'] : ['#d9d3e8', '#a5a
 // Woher sie kommen
 // ===============================================================
 const wahl = l => { let r = Math.random() * l.reduce((a, b) => a + b[1], 0); for (const [k, w] of l) if ((r -= w) <= 0) return k; return l[0][0]; }, eliteZ = () => Math.random() < .05 + (Gl.alb || 0) * .03 + (G.isl === 5 ? .05 + G.floor * .003 : 0) ? 1 + (Math.random() * ELK.length | 0) : 0;
-const lit = (x, y, z, r) => { for (const p of St.pieces.values()) if (Math.hypot(p.x - x, p.z - z) < (PIECE[p.t].light ? r * (segen(1) ? 2 : 1) : 5) && Math.abs(p.y - y) < 9) return true; return false; };
+const lit = (x, y, z, r) => { if (festNah(x, z)) return true; for (const p of St.pieces.values()) if (Math.hypot(p.x - x, p.z - z) < (PIECE[p.t].light ? r * (segen(1) ? 2 : 1) : 5) && Math.abs(p.y - y) < 9) return true; return false; };
 function geflohen(m) { killMob(m, false); for (const q of [...G.mobs.values()]) if (q.herr === m.id) killMob(q, false); Net.send({ k: 'gross', a: 'Ihr seid geflohen', b: '' }); UI.gross('Ihr seid geflohen', ''); }
 function spawner() {
   const P = wache(), t = G.abs % 1, night = isNight(t), I = ISL[G.isl]; if (!P.length) return; if (G.isl === 5) return tiefeSpawn(P); if (G.ev) return evSpawn(P); seltenes(P); const p = P[Math.random() * P.length | 0], c = { foe: 0, pet: 0 }, boss = bossDa(); for (const m of G.mobs.values()) MOB[m.type].foe ? m.camp === undefined && c.foe++ : c.pet++;
