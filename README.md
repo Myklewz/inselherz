@@ -62,6 +62,7 @@ Der Browser öffnet sich von selbst. Auf dem Titelbild steht die Adresse für de
 | `web/js/ruhe.js` | Laufruhe: Shader und Symbole vorab, sparsame Bildrate, weiche Bewegung übers Netz, Aufräumen der Grafikkarte |
 | `web/js/waende.js` | Wände und Dächer schützen, Türen fallen zu |
 | `web/js/wegweiser.js` | Zeigt, wo die Hauptaufgabe weitergeht |
+| `web/js/tempel.js`, `tempelraeume.js` | Zwillingstempel: Gerüst, Eingang, Steinzwilling, Belohnungen; die Räume mit ihren Rätseln |
 | `web/js/gegner.js` | Verhalten von Monstern und Bossen |
 | `web/js/menue.js`, `komfort.js` | Vorrat, Ausrüstung, Herstellen, Karte; Einstellungen, Tasten, Pause, Zeigen, Bauhelfer |
 | `web/js/start.js`, `ui.js` | Hauptschleife und Reisen, Menüs |
