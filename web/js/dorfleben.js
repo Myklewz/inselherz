@@ -32,8 +32,8 @@ function dlAkt(k) { // null = gerade nichts, sonst { k, c Kapitelnummer, i Schri
   const B = BOGEN[k]; if (!B || !dlHat(k)) return null; const s = DL('s', k) || 0, c = Math.floor(s / 10), i = s % 10, C = B[c]; if (!C || !C.S[i]) return null;
   if (!i && (freundLvl(k) < C.f || C.wenn && !C.wenn() || G.abs < (DL('z', k) || 0))) return null; return { k, c, i, C, S: C.S[i] };
 }
-let dlOffen = [], dlOffenT = 0; // alle laufenden Schritte, jede halbe Sekunde neu
-function dlSammeln() { dlOffen.length = 0; for (const k in BOGEN) { const a = dlAkt(k); if (a) { a.an = a.S.an || k; a.o = G.isl === (a.S.isl || 0) && a.S.p ? dlOrtVon(a.S) : null; dlOffen.push(a); } } }
+let dlOffen = [], dlOffenT = 0; // alle laufenden Schritte, jede halbe Sekunde neu. Neue Kapitel melden sich nicht alle auf einmal: höchstens drei sind gleichzeitig offen
+function dlSammeln() { dlOffen.length = 0; const neu = []; let n = 0; for (const k in BOGEN) { const a = dlAkt(k); if (a) (a.i ? (n++, dlOffen) : neu).push(a); } neu.sort((a, b) => a.c - b.c); for (let i = 0; i < neu.length && (i < 1 || n + i < 3); i++) dlOffen.push(neu[i]); for (const a of dlOffen) { a.an = a.S.an || a.k; a.o = G.isl === (a.S.isl || 0) && a.S.p ? dlOrtVon(a.S) : null; } }
 function dlWeiter(a) { const s = DL('s', a.k) || 0; if (s !== a.c * 10 + a.i) return; gl('dl.s.' + a.k, a.i + 1 < a.C.S.length ? s + 1 : (a.c + 1) * 10, 2); G.saveIn = Math.min(G.saveIn ?? 9, 1); dlOffenT = 0; }
 
 // ---- Szenen: mehrere sprechen nacheinander. Wer in der Nähe ist, hört mit und kann weiterlaufen
@@ -152,7 +152,7 @@ function stepBlasen(dt) {
 // ---- Buch und Gespräch: wo jede Geschichte steht
 const dlKnopf = { gib: 'Kosten lassen', lied: 'Mitmachen', wahl: 'Entscheiden', satz: 'Vorsagen', paar: 'Antworten' };
 function dlEintrag(k) { dlSammeln(); return dlVomMeer(k).concat(dlOffen.filter(a => a.an === k && dlKnopf[a.S.t] && dlZeit(a.S.zeit)).map(a => { const e = el('div', 'auftrag haupt'), t = el('div'); t.append(el('b', '', a.C.n), el('small', '', a.S.z || '')); e.append(UI.img('herz'), t, knopf(a.S.kn || dlKnopf[a.S.t], () => { UI.close(); dlTun(a); }, 'knopf')); return e; })); }
-function dlZeile(k) { const B = BOGEN[k]; if (!B) return []; const a = dlAkt(k), n = dlKap(k), e = el('div', 'dlk'); B.forEach((C, i) => { if (i < n || a && a.c === i) e.append(el('span', i < n ? 'fertig' : 'an', C.n)); }); if (a && a.S.z) e.append(el('small', '', typeof a.S.z === 'function' ? a.S.z() : a.S.z)); return e.childNodes.length ? [e] : []; }
+function dlZeile(k) { const B = BOGEN[k]; if (!B) return []; const a = dlOffen.find(q => q.k === k), n = dlKap(k), e = el('div', 'dlk'); B.forEach((C, i) => { if (i < n || a && a.c === i) e.append(el('span', i < n ? 'fertig' : 'an', C.n)); }); if (a && a.S.z) e.append(el('small', '', typeof a.S.z === 'function' ? a.S.z() : a.S.z)); return e.childNodes.length ? [e] : []; }
 
 // ---- Pro Bild
 let dlT = 0; function stepDorfleben(dt) {
