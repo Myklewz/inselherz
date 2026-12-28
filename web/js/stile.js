@@ -59,7 +59,7 @@ Net.on('tkz', m => { if (G.state === 'spiel') for (let j = 0; j < 8; j++) burst(
 const klick = () => { if (mouse.l && !klAlt) { klT = Math.max(klT, G.t); klAlt = true; } return klT; };
 // Ein Schlag beginnt. Frisch geklickt oder nur gehalten? Im Takt? Nach einer Pause?
 function tkSchwung(g, cd) {
-  const nun = G.t, k = klick(), frisch = k > swT, pause = nun - swE; TK.takt = frisch && Math.abs(k - swE) < .15 && pause < .3 ? 1 : 0; TK.n = TK.takt ? TK.n + 1 : 0; TK.ruhe = pause > .55 ? 1 : 0; me.swF = frisch && pause > .22 ? nun : -9; if (me.tanz > nun && g) { me.ko = 2; me.tanz = 0; burst(me.x, me.y + 1, me.z, 10, ['#ff9dbd', '#fff'], 3, .9); } swT = nun; swE = nun + cd; if (TK.takt && g && g.b === 'schwert' && tkStufe('schwert')) Klang.play('plopp', 8);
+  const nun = G.t, k = klick(), frisch = k > swT, pause = nun - swE; TK.takt = frisch && Math.abs(k - swE) < .15 && pause < .3 ? 1 : 0; TK.n = TK.takt ? TK.n + 1 : 0; TK.ruhe = pause > .38 ? 1 : 0; me.swF = frisch && pause > .22 ? nun : -9; if (me.tanz > nun && g) { me.ko = 2; me.tanz = 0; burst(me.x, me.y + 1, me.z, 10, ['#ff9dbd', '#fff'], 3, .9); } swT = nun; swE = nun + cd; if (TK.takt && g && g.b === 'schwert' && tkStufe('schwert')) Klang.play('plopp', 8);
 }
 // Form des Hiebs: Reichweite und Winkel, je nachdem was man gerade kann
 function tkForm(g) {
@@ -80,28 +80,28 @@ function stilTreffer(m, g, s, f) {
   if (!g && slotName() === 'fackel' && lvl('fackel')) e |= EA.feuer; if (Sx.feuer > 0 && Math.random() < .1 + Sx.feuer / 90) e |= EA.feuer; if (e & EA.gift) { s.gift = Math.max(s.gift, s.d * .4); e &= ~EA.gift; }
   if (TK.an && b === TK.b && !p) {
     TK.zahl++; const y = m.y + m.h * .6;
-    if (b === 'schwert') { if (TK.kreis) F *= 1.25; if (TK.antwort) { F *= 1.5; s.t = 1.2; s.w = 2; TK.antwort = 0; perfT = -9; tkZeig(b, 1, m.x, y, m.z); } }
-    else if (b === 'hammer') { if (TK.fall) { F *= 1.2; s.t = 1.1; } if (st > 1 && TK.ruhe) { F *= 1.4; tkZeig(b, 1, m.x, y, m.z); } }
+    if (b === 'schwert') { if (TK.kreis) F *= 1.6; if (TK.antwort) { F *= 1.5; s.t = 1.2; s.w = 2; TK.antwort = 0; perfT = -9; tkZeig(b, 1, m.x, y, m.z); } }
+    else if (b === 'hammer') { if (TK.fall) { F *= 1.2; s.t = 1.1; } if (st > 1 && TK.ruhe) { F *= 1.9; tkZeig(b, 1, m.x, y, m.z); } }
     else if (b === 'speer') { if (st && Math.hypot(m.x - me.x, m.z - me.z) - m.r > 2.2) { F *= 1.35; tkZeig(b, 0, m.x, y, m.z); } if (TK.lauf) { F *= 1.45; s.t = .8; tkZeig(b, 1, m.x, y, m.z); } }
     else if (b === 'dolch') { if (st && winkel(Math.atan2(me.x - m.x, me.z - m.z), m.yaw) > 1.9) { F *= 1.55; tkZeig(b, 0, m.x, y, m.z); } if (st > 1) { if (aderM !== m.id || G.t - treffT > 3) { aderM = m.id; aderN = 0; } if (++aderN >= 5) { aderN = 0; F *= 1.6; s.gift = Math.max(s.gift, s.d * 1.2); tkZeig(b, 1, m.x, y, m.z); } } }
     else if (b === 'sense' && TK.kreis) F *= 1.15;
     if (TK.fin && hatW('schluss') && !boss) { const voll = m.max0 || m.max, k = m.e ? .14 : .24; if (m.hp / m.max < k) { s.d += Math.ceil(voll * k); s.akt = 1; burst(m.x, y, m.z, 20, ['#ff5d58', '#fff', '#ffd166'], 6, 1.3); } }
   } else if (b === 'bogen' && p) { if (st && p.punkt) { F *= 1.25; e |= EA.mark; tkZeig(b, 0, m.x, m.y + 1, m.z); } if (st > 1 && Math.hypot(m.x - p.sx, m.z - p.sz) > 17) { F *= 1.45; tkZeig(b, 1, m.x, m.y + 1, m.z); } }
   else if (b === 'stab') {
-    if (p && st) { if (dreiM !== m.id || G.t - dreiT > 2) { dreiM = m.id; dreiN = 0; } dreiT = G.t; if (++dreiN >= 3) { dreiN = 0; F *= 1.35; s.w = 2; me.en = Math.min(100, me.en + 13); tkZeig(b, 0, m.x, m.y + 1, m.z); const d = Math.round(s.d * .5); for (const o of [...G.mobs.values()]) if (o !== m && MOB[o.type].foe && o.st !== 6 && dist(o, m) < 3.2 && sieht(o, m)) hitMob(o, { d, w: 0, e, q: 2, gift: 0 }, 0, 0); } }
+    if (p && st) { if (dreiM !== m.id || G.t - dreiT > 2) { dreiM = m.id; dreiN = 0; } dreiT = G.t; if (++dreiN >= 3) { dreiN = 0; F *= 1.7; s.w = 2; me.en = Math.min(100, me.en + 13); tkZeig(b, 0, m.x, m.y + 1, m.z); const d = Math.round(s.d * .5); for (const o of [...G.mobs.values()]) if (o !== m && MOB[o.type].foe && o.st !== 6 && dist(o, m) < 3.2 && sieht(o, m)) hitMob(o, { d, w: 0, e, q: 2, gift: 0 }, 0, 0); } }
     if (!p && me.stUe > G.t) { e |= EA.blitz; if (st > 1) tkZeig(b, 1, m.x, m.y + 1, m.z); }
   }
-  if (p) { if (p.steh) F *= 1.35; if (hatW('falke') && s.q === 2) e |= EA.mark; }
+  if (p) { if (p.steh) F *= 1.25; if (hatW('falke') && s.q === 2) e |= EA.mark; }
   if (F !== 1) s.d = Math.max(1, Math.round(s.d * F)); s.e = (s.e | 0) | e; treffT = G.t; zielM = m.id; if (b && !elPlusQ) tkMz[b] = (tkMz[b] || 0) + 1;
 }
 // ---- Geschosse: was fliegt, was trägt es, geht es hindurch?
 const WURFEL = { feuer: 1, eis: 2, orb: 4, gift: 32 };
 function stilGeschoss(t, ex) {
   if (!ex || !ex.g) return t; ex.sx = me.x; ex.sz = me.z; ex.el = WURFEL[t] || 0; if (BASE[ex.g.b].s !== 'fern') return t;
-  if (hatW('wechsel')) { if (wTm !== G.t) { wTm = G.t; wIx = (wIx + 1) % 3; } ex.el |= [1, 2, 4][wIx]; ex.f *= .88; if (t === 'stern') t = ['feuer', 'eis', 'orb'][wIx]; }
+  if (hatW('wechsel')) { if (wTm !== G.t) { wTm = G.t; wIx = (wIx + 1) % 3; } ex.el |= [1, 2, 4][wIx]; ex.f *= .93; if (t === 'stern') t = ['feuer', 'eis', 'orb'][wIx]; }
   if (hatW('stand') && stehT > .75) ex.steh = ex.durch = 1; if (t === 'pfeil' && me.aim > 0 && tkStufe('bogen')) { const u = me.aim - .7 / tempo(); if (u > -.05 && u < .24) ex.punkt = ex.durch = 1; } return t;
 }
-function stilDurch(p, m) { if (!p.durch) return false; p.zu = m.id; p.f *= .82; p.nd = (p.nd || 0) + 1; return p.nd < 5; }
+function stilDurch(p, m) { if (!p.durch) return false; p.zu = m.id; p.f *= .7; p.nd = (p.nd || 0) + 1; return p.nd < 5; }
 const _spur = { 1: ['#ff8a3a', '#ffd166'], 2: ['#a5ecff', '#fff'], 4: ['#fff1a8', '#8fb8ff'], 32: ['#9fe04a'] };
 function sichelwind(g) { // fliegt als Reihe von Schritten nach vorn, damit man sieht, wie sie ankommt
   const fx = Math.sin(me.yaw), fz = Math.cos(me.yaw), x0 = me.x, y0 = me.y, z0 = me.z, zu = new Set(), wk = G.wk; Klang.play('wusch', 3); Net.send({ k: 'sfx', a: 'sichel', x: G2(x0), y: G2(y0), z: G2(z0), r: G2(me.yaw) }); sichelFx(x0, y0, z0, me.yaw);

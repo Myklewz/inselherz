@@ -15,7 +15,7 @@ const RKN = { splitter: ['Zersplittert', ['#bfeaff', '#fff', '#6cc4ff'], 'eis_']
 const regnet = () => G.isl < 5 && W.wx > .5 && (ISL[G.isl].wetter === 'regen' || ISL[G.isl].wetter === 'nebel');
 const imRegen = (x, y, z) => regnet() && H0(x, z) - y < 2.5 && !unterDach(x, y, z);
 const elKlima = () => G.isl === 2 ? 1.4 : G.isl === 4 ? .7 : 1; // Kälte hält auf der Eisinsel länger, in der Glut kürzer
-const aufGras = (x, y, z) => G.isl === 0 && Math.abs(H0(x, z) - y) < .7 && y > SEA + 1.4 || G.isl === 3 && Math.abs(H0(x, z) - y) < .7 && y > SEA + 1.4;
+const aufGras = (x, y, z) => (G.isl === 0 || G.isl === 3) && Math.abs(H0(x, z) - y) < .7 && y > SEA + 1.4 && Math.hypot(x - W.altar.x, z - W.altar.z) > 15;
 
 // ---- Zustände anlegen (nur beim rechnenden Laptop)
 function elNass(m, t, by) { const d = MOB[m.type]; if (m.nassZu > 0 || d.el === 'feuer' && !by) return; if (!(m.nass > 0) || by) m.wN = by || 0; m.nass = Math.max(m.nass || 0, t); }
@@ -47,7 +47,7 @@ function elTreffer(m, s, by) {
     const D = elDuett(m.wN, by); let n = 0; m.funkZu = 1.4; elTaub(m, .8); s.d = Math.round(s.d + d0 * .45); for (const o of G.mobs.values()) if (n < (D ? 7 : 4) && o !== m && o.nass > 0 && !(o.funkZu > 0) && MOB[o.type].foe && o.st !== 6 && dist(o, m) < 9) { n++; o.funkZu = 1.4; elQ.push({ t: .06 * n, id: o.id, von: m.id, d: d0 * (D ? 1.05 : .7), by }); } if (!n && D) s.d = Math.round(s.d * 1.4); rk('funke', m, D, s.d);
   }
   if (e & EA.frost) {
-    if (el === 'feuer' || m.brand > 0) { m.brand = 0; m.slow = 2.5; if (el === 'feuer') s.d = Math.round(s.d * 1.35); }
+    if (el === 'feuer' || m.brand > 0) { if (el === 'feuer') s.d = Math.round(s.d * 1.35); else { m.nassZu = 0; elNass(m, 5, by); } m.brand = 0; m.slow = 2.5; } // gelöscht, und nass vom Schmelzwasser
     else if (m.nass > 0 && !(m.frostZu > 0) && el !== 'frost') { const D = elDuett(m.wN, by); if (elFrieren(m, D ? 4 : 2.6, by)) { m.nass = 0; m.nassZu = 6; rk('frier', m, D, 0); } }
     else if (el !== 'frost') { m.slow = 2; m.kalt = (m.kalt || 0) + 1; m.kaltT = 4; if (m.kalt > 3) elFrieren(m, 1.7, by); }
   }
@@ -122,7 +122,7 @@ const elIM = (g, m, n) => { const q = new THREE.InstancedMesh(g, m, n); q.max = 
 const okta = r => new THREE.OctahedronGeometry(r), GFALLE = () => [[cyl(.42, .46, .07, 9), '#5d5670', at(0, .04, 0)], ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => [cone(.055, .24, 4), '#dfe6ee', at(Math.cos(i * .785) * .4, .15, Math.sin(i * .785) * .4, Math.sin(i * .785) * -.4, 0, Math.cos(i * .785) * .4)]), [cyl(.15, .17, .06, 7), '#ff8fb0', at(0, .1, 0)]], GQUELL = () => [[lumpy(ico(.38, 1), .25, 3), '#8f8ca0', at(0, .16, 0, 0, 0, 0, 1.2, .7, 1.2)], [cyl(.15, .25, .95, 6), '#a5a2b4', at(0, .6, 0)], [cyl(.24, .16, .14, 6), '#8f8ca0', at(0, 1.1, 0)], [okta(.2), '#6cd4ff', at(0, 1.36, 0, 0, 0, 0, .8, 1.3, .8)], [new THREE.TorusGeometry(.23, .035, 5, 10), '#8fe0ff', at(0, .72, 0, PI / 2)]];
 const elI = {
   eis: elIM(merge([[okta(.5), '#a9e2ff', at(0, .5, 0, 0, .3, 0, 1.7, 1.5, 1.7)], ...[0, 1, 2, 3, 4].map(i => [okta(.3), i % 2 ? '#e8f8ff' : '#7cc8f4', at(Math.cos(i * 1.257) * .75, .32 + i % 2 * .22, Math.sin(i * 1.257) * .75, Math.sin(i * 1.257) * .5, i, -Math.cos(i * 1.257) * .5, .8, 1.9, .8)])], true), elMatE, 20),
-  flamme: elIM(merge([[cone(.2, .62, 5), '#ff7a2a', at(0, .3, 0)], [cone(.12, .4, 5), '#ffd257', at(0, .24, .07)]], true), elMatH, 150),
+  flamme: elIM(merge([[cone(.2, .62, 5), '#ff7a2a', at(0, .3, 0)], [cone(.23, .3, 5), '#ffd257', at(0, .14, 0, 0, .6)]], true), elMatH, 150),
   tropfen: elIM(merge([[okta(.07), '#7fd0ff', at(0, 0, 0, 0, 0, 0, .8, 1.9, .8)]], true), elMatH, 60),
   blase: elIM(merge([[ico(.1, 0), '#a6ec4a'], [ico(.045, 0), '#e8ffb8', at(.05, .06, .05)]], true), elMatH, 60),
   stern: elIM(merge([[okta(.13), '#ffe27a', at(0, 0, 0, 0, 0, 0, 1, 1.4, .5)], [okta(.13), '#fff6d0', at(0, 0, 0, 0, 0, PI / 2, 1, 1.4, .5)]], true), elMatH, 48),
