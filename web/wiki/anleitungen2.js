@@ -1,7 +1,7 @@
 // Anleitungen, zweiter Teil: Elemente, Spielstile, Techniken, Bosse. Spoiler mit ??Titel|Text??
 { const T = (k, r) => `<table><tr>${k.map(x => `<th>${x}</th>`).join('')}</tr>${r.map(z => `<tr>${z.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</table>`, SP = L => L.map(([a, b]) => `??${a}|${b}??`).join('\n');
 Object.assign(window.ANL, {
-  elemente: ['Elemente', 'w:donner', `
+  elemente: ['Elemente', 'i:funken', `
 <p>Gegner können brennen, vereist, vergiftet, nass, betäubt oder markiert sein. Man sieht es ihnen an. Treffen zwei Zustände aufeinander, passiert etwas Neues. <b>Legt einer an und der andere löst aus, wirkt es stärker</b>, und ihr bekommt beide Energie zurück.</p>
 <h3>Reaktionen</h3>${T(['Name', 'Aus', 'Was passiert'], [['Zersplittert', 'vereist und ein wuchtiger Schlag', 'Schaden an allen ringsum'], ['Verpuffung', 'Gift und Feuer', 'Explosion, die weitere Vergiftete ansteckt'], ['Überschlag', 'nass und Blitz', 'springt auf bis zu vier Nasse über, zu zweit auf sieben, und betäubt'], ['Blitzeis', 'nass und Frost', 'friert sofort ein'], ['Dampf', 'nass und Feuer', 'eine Wolke, in der Monster euch nicht sehen'], ['Geschmolzen', 'vereist und Feuer', 'viel Schaden, danach nass'], ['Ausgelöst', 'markiert und die andere Hand', '65 Prozent mehr Schaden, zu zweit 110']])}
 <h3>Woher die Elemente kommen</h3>${T(['Element', 'Quellen'], [['Feuer', 'Fackel, Feuerschaden, Bomben, die Kraft Glutherz'], ['Frost', 'alles, was verlangsamt. Viermal hintereinander friert auch trocken'], ['Blitz', 'Donnerkuss und Irrlichtgeschosse'], ['Gift', 'Giftschaden'], ['Nässe', 'Regen, Wasser, Brandung, oder Frost auf etwas Brennendes'], ['Marke', 'Spielstil Falkenauge']])}
