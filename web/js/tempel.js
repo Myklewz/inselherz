@@ -95,7 +95,7 @@ function tpSchrein(K) {
   K.ding(0, 7.5, T.gabe[0], () => { if (tpHat(T.i)) return UI.rede('', [T.gabe[1]]); gl('tp.b' + T.i, 1); Net.send({ k: 'tpgabe', i: T.i }); tpGabe(T.i); }, 3.7, .3); K.tafel(-3.6, 12.2, T.schluss, PI); K.step = () => { K.aus.auf = false; K.herz.rotation.y = G.t * .9; K.herz.position.y = 2.1 + Math.sin(G.t * 1.8) * .1; leuchte(TPX, TPY + K.herz.position.y, K.herz.position.z + TPZ + K.z0, '#ff7a90', 5, .5); };
 }
 tpSchrein.L = 14;
-function tpGabe(i) { const g = TEMPEL[i].gabe; UI.gross(g[0], g[1]); Klang.play('sieg'); heartsAt(me.x, me.y + 1.6, me.z, 14); G.saveIn = .4; if (Net.isHost()) { addXp(120 * mult().xp); muenzen(150 + 120 * i); } if (tpAlle()) setTimeout(() => { UI.gross(TPALLE[0], TPALLE[1]); Klang.play('sieg'); heartsAt(me.x, me.y + 1.6, me.z, 22); }, 5200); }
+function tpGabe(i) { const g = TEMPEL[i].gabe; UI.gross(g[0], g[1]); Klang.play('sieg'); heartsAt(me.x, me.y + 1.6, me.z, 14); G.saveIn = .4; if (Net.isHost()) { addXp(120 * mult().xp); muenzen(150 + 120 * i); } setTimeout(() => { if (!tpAlle()) return; UI.gross(TPALLE[0], TPALLE[1]); Klang.play('sieg'); heartsAt(me.x, me.y + 1.6, me.z, 22); }, 5200); }
 Net.on('tpgabe', m => { if (TEMPEL[m.i]) tpGabe(m.i | 0); });
 const TPALLE = ['Herzband', 'Zwischen euch leuchtet, was euch verbindet'];
 
