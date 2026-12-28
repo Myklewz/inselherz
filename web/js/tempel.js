@@ -129,7 +129,7 @@ function wandZw2(ax, az, bx, bz) { let w = false; boxesNear((ax + bx) / 2, (az +
 function tpZwilling(dt) {
   if (ZW.an && (!tpAllein() || !tpDrin() || me.down || me.dead)) { ZW.an = false; burst(ZW.x, ZW.y + 1, ZW.z, 20, ['#a5a2b4', '#8f8ca0'], 2.4, 1); if (tpDrin()) Klang.play('stein'); } if (!ZW.h) return; ZW.h.root.visible = ZW.an; if (!ZW.an) return;
   const dx = me.x - ZW.lx, dz = me.z - ZW.lz; ZW.lx = me.x; ZW.lz = me.z; let vx = 0, vz = 0; if (ZW.folgt && Math.hypot(dx, dz) < 1.2) { vx = dx / dt; vz = dz / dt; if (me.vy > 3 && ZW.ground && !me.ground) ZW.vy = me.vy; }
-  ZW.vy = Math.max(-20, ZW.vy - 19 * dt); const b = ZW; b.h1 = b.h; b.h = 1.6; const ox = b.x, oz = b.z; moveBody(b, vx, vz, dt); b.h = b.h1; b.v = lerp(b.v, Math.hypot(b.x - ox, b.z - oz) / dt, .3); if (b.y < TPY - 6) { ZW.an = false; Klang.play('stein'); return; } if (Math.hypot(vx, vz) > .6) b.yaw = turn(b.yaw, Math.atan2(vx, vz), dt * 11);
+  ZW.vy = Math.max(-20, ZW.vy - 19 * dt); const b = ZW; b.h1 = b.h; b.h = 1.6; const ox = b.x, oz = b.z, KZ = tpRaumVon(b); if (KZ.traegt) KZ.traegt(ZW); moveBody(b, vx, vz, dt); if (KZ.traegt) KZ.traegt(me); b.h = b.h1; b.v = lerp(b.v, Math.hypot(b.x - ox, b.z - oz) / dt, .3); if (b.y < TPY - 6) { ZW.an = false; Klang.play('stein'); return; } if (Math.hypot(vx, vz) > .6) b.yaw = turn(b.yaw, Math.atan2(vx, vz), dt * 11);
   b.sw = ZW.folgt && me.sw > 0 ? me.sw : 0; animHero(b.h, { v: b.v < .3 ? 0 : b.v, pitch: 0, sw: b.sw, slot: '', air: !b.ground && b.vy > 0 }, dt, ZW.folgt ? G.t : 0); b.h.root.position.set(b.x, b.y, b.z); b.h.root.rotation.y = b.yaw;
 }
 
@@ -256,3 +256,6 @@ function tpBand(dt) {
 function tpBrennt(q, L) { // nur der Rechner, alle .35 s
   const dx = q.x - me.x, dz = q.z - me.z, LL = dx * dx + dz * dz || 1, g = me.eq.waffe, d0 = (g ? itemDmg(g) : 5) * .32 * (1.5 - L / TPBL); for (const m of [...G.mobs.values()]) { const M = MOB[m.type]; if (!M.foe || m.st === 6) continue; const k = clamp(((m.x - me.x) * dx + (m.z - me.z) * dz) / LL, 0, 1), a = Math.hypot(m.x - me.x - dx * k, m.z - me.z - dz * k); if (a > M.r + .35 || Math.abs(m.y + M.h * .5 - (me.y + (q.y - me.y) * k) - 1) > 1.4 + M.h * .5) continue; mobHit(m, { d: Math.max(1, Math.round(d0)), slow: .6 }, 0, 0, Net.me); burst(m.x, m.y + M.h * .5, m.z, 5, ['#ff5d78', '#ffb3c4', '#fff'], 2, .8); }
 }
+
+// ---- Blinder Fleck: Wer ein Monster von hinten trifft, trifft härter. Zu zweit lenkt einer ab, allein muss man herumkommen
+const tpRuecken = m => { if (!tpHat(3)) return 1; const dx = me.x - m.x, dz = me.z - m.z, L = Math.hypot(dx, dz) || 1; if ((dx * Math.sin(m.yaw) + dz * Math.cos(m.yaw)) / L > -.35) return 1; burst(m.x, m.y + MOB[m.type].h * .6, m.z, 6, ['#d9b8ff', '#b9ff9a'], 3, .8); return 1.4; };
