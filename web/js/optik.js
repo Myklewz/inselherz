@@ -135,6 +135,7 @@ const ferne = (() => {
 
 // ---- Licht und Farbe für diesen Augenblick (wird pro Bild aufgerufen, legt nichts an)
 function updateSky(t, focus, cam, open) {
+  if (G.state === 'titel') t = .57; // Titelbild: goldene Stunde, der Weg führt den Blick hinauf zum Herzbaum
   const tief = W.isl === 5, F = FARBWELT[tief ? 0 : W.isl], u = skyMat.uniforms; let i = 0; while (i < F.length - 2 && F[i + 1][0] < t) i++; const a = F[i], b = F[i + 1], k = smooth(0, 1, clamp((t - a[0]) / (b[0] - a[0]), 0, 1)), w = W.wx * (W.isl === 4 ? .35 : .8), wc = WETTERC[tief ? 0 : W.isl], pur = (W.pur || 0);
   const n = u.night.value = oNacht = smooth(.685, .74, t) * (1 - smooth(.94, .99, t)), tag = t < .705 || t > .975, ph = tag ? (t > .9 ? t - 1 : t) / DAYEND : (t - .705) / .27, el = Math.max(.14, Math.sin(clamp(ph, .03, .97) * PI)), az = ph * PI; sunDir.set(Math.cos(az), Math.max(.4, el * 1.1), .45).normalize(); u.sd.value.set(Math.cos(az), el * 1.1, .45).normalize();
   u.top.value.copy(a[1]).lerp(b[1], k).lerp(_o1.copy(wc[0]).multiplyScalar(1 - n * .72), w); u.mid.value.copy(a[2]).lerp(b[2], k).lerp(_o1.copy(wc[0]).lerp(wc[1], .5).multiplyScalar(1 - n * .68), w); u.hor.value.copy(a[3]).lerp(b[3], k).lerp(_o1.copy(wc[1]).multiplyScalar(1 - n * .62), w); u.warm.value.copy(a[4]).lerp(b[4], k).lerp(u.hor.value, w); u.truebe.value = w;
