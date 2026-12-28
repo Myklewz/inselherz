@@ -191,7 +191,7 @@ function useF() {
 }
 function weckeBoss() { const c = ISL[G.isl].weck; if (!bereit(G.isl)) return UI.nein(['', 'funken', 'b_feuer', 'mond', 'schuppe'][G.isl]); if (!has(c)) return UI.fehlt(c); if (Net.others().length && G.heroes.size && !nahP(25)) return UI.nein('partner'); pay(c); if (Net.isHost()) spawnBoss(); else Net.send({ k: 'wake' }); }
 function altarF() {
-  if (G.isl !== 0 || !Gl.herz[0]) return weckeBoss(); const L = [], alle = [0, 1, 2, 3, 4].every(i => Gl.herz[i]); if (alle && !Gl.ganz) L.push({ ic: 'herz', t: 'Weltenherz zusammensetzen', s: '', f: ganzVersuch });
+  if (G.isl !== 0 || !Gl.herz[0]) return weckeBoss(); const L = dlTreppe(), alle = [0, 1, 2, 3, 4].every(i => Gl.herz[i]); if (alle && !Gl.ganz) L.push({ ic: 'herz', t: 'Weltenherz zusammensetzen', s: '', f: ganzVersuch });
   const t = Math.max(1, Math.floor((Gl.tief || 0) / 5) * 5 + 1), auf = Gl.ganz || Gl.tief; if (auf) L.push({ ic: 'rune', t: 'Die Tiefe, Ebene 1', s: Gl.tief ? `Tiefste: ${Gl.tief}` : '', f: () => reise(5, 1) }); if (auf && t > 1) L.push({ ic: 'rune', t: `Die Tiefe, Ebene ${t}`, s: '', f: () => reise(5, t) }); L.push({ ic: 'kristall', t: 'Erinnerung an den Steinkönig', s: '5 Kristalle', f: weckeBoss });
   if (Gl.ganz) for (let a = 0; a <= Gl.albmax; a++) if (a !== Gl.alb) L.push({ ic: 'mond', t: a ? `Albtraum ${a} beginnen` : 'Zurück zur normalen Welt', s: '', f: () => { gl('alb', a); for (const m of [...G.mobs.values()]) if (MOB[m.type].foe && Net.isHost()) killMob(m, false); Klang.play('boss'); UI.gross(a ? `Albtraum ${a}` : 'Die Welt atmet auf', ''); Net.send({ k: 'gross', a: a ? `Albtraum ${a}` : 'Die Welt atmet auf', b: '' }); } }); UI.wahl('Der alte Altar', L);
 }

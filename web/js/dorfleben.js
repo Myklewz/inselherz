@@ -68,8 +68,8 @@ function dlSatzWahl(a) { const S = a.S, l = DL('f', 'satzwer'); if (dlDuo() && l
 const dlSatzText = (id, A) => A[clamp(DL('f', 'satz_' + id) | 0, 0, A.length - 1)];
 // Kennt ihr euch? Beide antworten für sich, dann wird verglichen
 function dlPaar(a, fertig) {
-  const S = a.S, V = () => (Gl.dl && Gl.dl.v || {})[S.id] || {}, aus = () => { const v = V(), m = v[dlIch()], o = dlAndere().map(p => v[dlKey(p.presence.n)]); if (!m || o.some(q => !q)) return false; fertig(!o.length ? S.allein(S.A[m - 1]) : o.every(q => q === m) ? S.gleich(S.A[m - 1]) : S.anders(S.A[m - 1], S.A[o[0] - 1])); return true; };
-  if (aus()) return; if (V()[dlIch()]) return UI.toast(`${dlWer2()} überlegt noch.`); UI.wahl(S.frage, S.A.map((t, i) => ({ ic: S.ic[i], t, s: '', f: () => { gl(`dl.v.${S.id}.${dlIch()}`, i + 1); Klang.play('blatt'); if (!aus()) UI.blase([['herz']]); } })));
+  const S = a.S, A = typeof S.A === 'function' ? S.A() : S.A, V = () => (Gl.dl && Gl.dl.v || {})[S.id] || {}, aus = () => { const v = V(), m = v[dlIch()], o = dlAndere().map(p => v[dlKey(p.presence.n)]); if (!m || o.some(q => !q)) return false; fertig(!o.length ? S.allein(A[m - 1]) : o.every(q => q === m) ? S.gleich(A[m - 1]) : S.anders(A[m - 1], A[o[0] - 1])); return true; };
+  if (aus()) return; if (V()[dlIch()]) return UI.toast(`${dlWer2()} überlegt noch.`); UI.wahl(typeof S.frage === 'function' ? S.frage() : S.frage, A.map((t, i) => ({ ic: S.ic[i], t, s: '', f: () => { gl(`dl.v.${S.id}.${dlIch()}`, i + 1); Klang.play('blatt'); if (!aus()) UI.blase([['herz']]); } })));
 }
 
 // ---- Lieder und Takte: vorhören, nachspielen. Zu zweit abwechselnd, jeder einen Ton
@@ -115,7 +115,7 @@ function dlZiel(k) {
   return dlBauZiel(k);
 }
 function dlMinis() { // die stillen Mitbewohner
-  for (const m of minis) { if (m.ox === undefined) { m.ox = m.ax; m.oz = m.az; m.of = m.fest; } let o = null; for (const a of dlOffen) if (a.o && a.S.tr && a.S.tr.includes(m.k) && dlZeit(a.S.zeit)) o = a.o; const zx = o ? o.x + 1.8 : m.ox, zz = o ? o.z - 1.6 : m.oz; if (o ? !m.dlo : m.dlo) { m.dlo = !!o; m.ax = zx; m.az = zz; if (!m.of && dist2(m, me) > 14 || o && Math.hypot(m.x - zx, m.z - zz) > 30) { m.x = zx; m.z = zz; m.y = surfaceY(zx, zz); } } if (o && Math.hypot(m.x - zx, m.z - zz) > 2.5) { if (!m.of) { m.t = 1; m.v = 1.6; m.wa = Math.atan2(zx - m.x, zz - m.z); if (dist2(m, me) > 24 || (m.dlz = (m.dlz || 0) + 1) > 24) { m.dlz = 0; m.x = zx; m.z = zz; } } } else if (o) { m.t = 1; m.v = 0; m.dlz = 0; } }
+  for (const m of minis) { if (m.k === 'boss1' && dlWahl('sarrak') === 'b' && dlKap('pip') > 2 && tagNr() % 3) { if (m.x > -400) { m.ax = m.x = -500; m.dlw = 1; } continue; } if (m.dlw) { m.dlw = 0; m.ax = m.x = m.ox; m.az = m.z = m.oz; m.y = surfaceY(m.x, m.z); } if (m.ox === undefined) { m.ox = m.ax; m.oz = m.az; m.of = m.fest; } let o = null; for (const a of dlOffen) if (a.o && a.S.tr && a.S.tr.includes(m.k) && dlZeit(a.S.zeit)) o = a.o; const zx = o ? o.x + 1.8 : m.ox, zz = o ? o.z - 1.6 : m.oz; if (o ? !m.dlo : m.dlo) { m.dlo = !!o; m.ax = zx; m.az = zz; if (!m.of && dist2(m, me) > 14 || o && Math.hypot(m.x - zx, m.z - zz) > 30) { m.x = zx; m.z = zz; m.y = surfaceY(zx, zz); } } if (o && Math.hypot(m.x - zx, m.z - zz) > 2.5) { if (!m.of) { m.t = 1; m.v = 1.6; m.wa = Math.atan2(zx - m.x, zz - m.z); if (dist2(m, me) > 24 || (m.dlz = (m.dlz || 0) + 1) > 24) { m.dlz = 0; m.x = zx; m.z = zz; } } } else if (o) { m.t = 1; m.v = 0; m.dlz = 0; } }
 }
 
 // ---- Belohnung für fertige Kapitel und einmaliges Aufräumen: nur der Gastgeber
@@ -127,9 +127,9 @@ function dlLohn() {
 // ---- Zeichen: ein Herz über dem, dessen Geschichte weitergeht, und am Ort, der wartet
 const dlMark = new THREE.InstancedMesh(heartGeo(.2), instMat(new THREE.MeshLambertMaterial({ color: '#ff8fb0', emissive: '#a02c50' })), 12); dlMark.count = 0; dlMark.frustumCulled = false; scene.add(dlMark); const dlMm = new THREE.Matrix4(), dlMp = new THREE.Vector3(), dlMq = new THREE.Quaternion(), dlMs = new THREE.Vector3(1, 1, 1), dlMy = new THREE.Vector3(0, 1, 0);
 function dlZeichen() {
-  let n = 0; if (G.isl < 5 && !UI.rd && !UI.panel && !G.kino && !G.fmod) for (const a of dlOffen) { if (n > 11) break; let x, y, z, w = null; if (a.S.t === 'tu') continue; if (a.o && DLAUTO[a.S.t]) { x = a.o.x; z = a.o.z; if (a.oy === undefined) a.oy = surfaceY(x, z); y = a.oy + 1.5; const da = dlZeit(a.S.zeit); if (dist2(a.o, me) < 70) leuchte(x, y, z, '#ff8fb0', da ? 3.4 : 1.6, da ? .5 : .22); if (!da) continue; } else { if (G.isl) continue; w = wen(a.an); if (!w || dist2(w, me) > 60) continue; x = w.x; z = w.z; y = w.y + (w.o && WAECHTER[a.an] ? MOB[a.an].h * w.o.s0 + .7 : 2.42); } dlMq.setFromAxisAngle(dlMy, G.t * 1.8); dlMs.setScalar(1 + Math.sin(G.t * 3 + n) * .08); dlMm.compose(dlMp.set(x, y + Math.sin(G.t * 2 + n) * .07, z), dlMq, dlMs); dlMark.setMatrixAt(n++, dlMm); } if (n) dlMark.instanceMatrix.needsUpdate = true; dlMark.count = n; dlMark.visible = n > 0;
+  let n = 0; if (G.isl < 5 && !UI.rd && !UI.panel && !G.kino && !G.fmod) for (const a of dlOffen) { if (n > 11) break; let x, y, z, w = null; if (a.S.t === 'tu' && !a.S.an) continue; if (a.o && DLAUTO[a.S.t]) { x = a.o.x; z = a.o.z; if (a.oy === undefined) a.oy = surfaceY(x, z); y = a.oy + 1.5; const da = dlZeit(a.S.zeit); if (dist2(a.o, me) < 70) leuchte(x, y, z, '#ff8fb0', da ? 3.4 : 1.6, da ? .5 : .22); if (!da) continue; } else { if (G.isl) continue; w = wen(a.an); if (!w || dist2(w, me) > 60) continue; x = w.x; z = w.z; y = w.y + (w.o && WAECHTER[a.an] ? MOB[a.an].h * w.o.s0 + .7 : 2.42); } dlMq.setFromAxisAngle(dlMy, G.t * 1.8); dlMs.setScalar(1 + Math.sin(G.t * 3 + n) * .08); dlMm.compose(dlMp.set(x, y + Math.sin(G.t * 2 + n) * .07, z), dlMq, dlMs); dlMark.setMatrixAt(n++, dlMm); } if (n) dlMark.instanceMatrix.needsUpdate = true; dlMark.count = n; dlMark.visible = n > 0;
 }
-function dlWeg() { let b = null, bd = 1e9; for (const a of dlOffen) { const S = a.S; if (S.t === 'tu') continue; const o = DLAUTO[S.t] ? a.o : !G.isl && wen(a.an); if (!o || !dlZeit(S.zeit)) continue; const d = dist2(o, me); if (d < bd) { bd = d; b = o; } } return b ? { x: b.x, y: surfaceY(b.x, b.z), z: b.z, wer: 1 } : null; }
+function dlWeg() { let b = null, bd = 1e9; for (const a of dlOffen) { const S = a.S; if (S.t === 'tu' && !S.an) continue; const o = DLAUTO[S.t] ? a.o : !G.isl && wen(a.an); if (!o || !dlZeit(S.zeit)) continue; const d = dist2(o, me); if (d < bd) { bd = d; b = o; } } return b ? { x: b.x, y: surfaceY(b.x, b.z), z: b.z, wer: 1 } : null; }
 
 // ---- Sätze mit Gedächtnis: was neu ist, zuerst. Nichts kommt vor zwölf Tagen noch einmal
 function dlSatz(k) {
@@ -151,13 +151,13 @@ function stepBlasen(dt) {
 
 // ---- Buch und Gespräch: wo jede Geschichte steht
 const dlKnopf = { gib: 'Kosten lassen', lied: 'Mitmachen', wahl: 'Entscheiden', satz: 'Vorsagen', paar: 'Antworten' };
-function dlEintrag(k) { dlSammeln(); return dlOffen.filter(a => a.an === k && dlKnopf[a.S.t] && dlZeit(a.S.zeit)).map(a => { const e = el('div', 'auftrag haupt'), t = el('div'); t.append(el('b', '', a.C.n), el('small', '', a.S.z || '')); e.append(UI.img('herz'), t, knopf(a.S.kn || dlKnopf[a.S.t], () => { UI.close(); dlTun(a); }, 'knopf')); return e; }); }
+function dlEintrag(k) { dlSammeln(); return dlVomMeer(k).concat(dlOffen.filter(a => a.an === k && dlKnopf[a.S.t] && dlZeit(a.S.zeit)).map(a => { const e = el('div', 'auftrag haupt'), t = el('div'); t.append(el('b', '', a.C.n), el('small', '', a.S.z || '')); e.append(UI.img('herz'), t, knopf(a.S.kn || dlKnopf[a.S.t], () => { UI.close(); dlTun(a); }, 'knopf')); return e; })); }
 function dlZeile(k) { const B = BOGEN[k]; if (!B) return []; const a = dlAkt(k), n = dlKap(k), e = el('div', 'dlk'); B.forEach((C, i) => { if (i < n || a && a.c === i) e.append(el('span', i < n ? 'fertig' : 'an', C.n)); }); if (a && a.S.z) e.append(el('small', '', typeof a.S.z === 'function' ? a.S.z() : a.S.z)); return e.childNodes.length ? [e] : []; }
 
 // ---- Pro Bild
 let dlT = 0; function stepDorfleben(dt) {
-  if (G.state !== 'spiel') return; stepLied(dt); if ((dlOffenT -= dt) <= 0) { dlOffenT = .5; dlSammeln(); dlMerken(); if (!G.isl) dlMinis(); dlBauPruefen(); if (PET.drache) PET.drache[0] = { a: 'Ilva', b: 'Morgen' }[dlWahl('name')] || 'Minidrache'; } if ((dlT -= dt) <= 0) { dlT = 1; dlLohn(); }
+  if (G.state !== 'spiel') return; stepLied(dt); if ((dlOffenT -= dt) <= 0) { dlOffenT = .5; dlSammeln(); dlMerken(); dlMut(); if (!G.isl) dlMinis(); dlBauPruefen(); if (PET.drache) PET.drache[0] = { a: 'Ilva', b: 'Morgen' }[dlWahl('name')] || 'Minidrache'; } if ((dlT -= dt) <= 0) { dlT = 1; dlLohn(); }
   dlWarten(dt); dlZeichen(); stepBlasen(dt); stepDlBau(dt);
 }
 // Was die Entscheidungen am Ende der Geschichte zeigen
-function dlEnde() { const a = W.altar, L = []; for (const id in DLENDE) { const w = dlWahl(id); if (w) L.push(DLENDE[id][w]); } return L.slice(0, 3).map((txt, i) => ({ v: [a.x + 10 - i * 7, a.y + 5, a.z + 11], n: [a.x + 6 - i * 6, a.y + 3.4, a.z + 8], z: [a.x, a.y + 1.6, a.z], t: 5.5, txt })); }
+function dlEnde() { const a = W.altar, L = []; for (const id in DLENDE) { const w = dlWahl(id); if (w) L.push(DLENDE[id][w]); } return L.slice(-4).map((txt, i) => ({ v: [a.x + 10 - i * 7, a.y + 5, a.z + 11], n: [a.x + 6 - i * 6, a.y + 3.4, a.z + 8], z: [a.x, a.y + 1.6, a.z], t: 5.5, txt })); }

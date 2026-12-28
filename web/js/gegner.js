@@ -136,7 +136,7 @@ function stepMobs(dt) {
     if (m.slow > 0) m.slow -= dt; if (m.wut > 0) m.wut -= dt; if (m.fest > 0) m.fest -= dt; if (m.flucht > 0) m.flucht -= dt; m.cd -= dt * (!d.boss && E === 'flink' ? 1.5 : 1); m.tm -= dt; gx = gz = 0; zK = (m.slow > 0 ? .55 : 1) * (E === 'flink' ? 1.45 : 1);
     let T = null, L = 1e9; for (const p of P) { const l = dist2(p, m) + Math.abs(p.y - m.y) * .7; if (l < L) { L = l; T = p; } } zielen(m, T);
     if (d.foe && !d.boss && belagern(m, d, T, dt)) zielen(m, null);
-    if (!d.foe) { if (m.flee > 0) { m.flee -= dt; geh(m, m.wa, d.sp * 2.6); } else { if (m.tm <= 0) { m.tm = 2 + Math.random() * 4; m.walk = Math.random() < .5; m.wa = Math.random() * TAU; if (m.type === 'hase' && zL < 5 && T) { m.wa = zF + PI; m.walk = true; } } if (d.selten && T && zL < 9) { m.flee = 1.2; m.wa = zF + PI + Math.sin(G.t) * .5; } if (m.walk) geh(m, m.wa, d.sp); } if (H0(m.x + Math.sin(m.wa), m.z + Math.cos(m.wa)) < SEA + .6) m.wa += PI; }
+    if (!d.foe || m.hp >= m.max && dlFreund(m.type)) { if (m.flee > 0) { m.flee -= dt; geh(m, m.wa, d.sp * 2.6); } else { if (m.tm <= 0) { m.tm = 2 + Math.random() * 4; m.walk = Math.random() < .5; m.wa = Math.random() * TAU; if (m.type === 'hase' && zL < 5 && T) { m.wa = zF + PI; m.walk = true; } } if (d.selten && T && zL < 9) { m.flee = 1.2; m.wa = zF + PI + Math.sin(G.t) * .5; } if (m.walk) geh(m, m.wa, d.sp); } if (H0(m.x + Math.sin(m.wa), m.z + Math.cos(m.wa)) < SEA + .6) m.wa += PI; }
     else if (d.boss) stepBoss(m, d, dt);
     else { wesen(m, d, dt, E === 'wild' ? 1.4 : 1); if (m.weg) { killMob(m, m.weg > 1); continue; } }
     m.kx *= Math.exp(-5 * dt); m.kz *= Math.exp(-5 * dt); m.v = Math.hypot(gx, gz);
