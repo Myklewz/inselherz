@@ -9,7 +9,7 @@
 
 // ---- Material: Farben über 1 leuchten von selbst, nachts stärker
 const DKU = { uDkN: skyMat.uniforms.night, uDkA: { value: 0 } };
-const dkSchein = s => { Object.assign(s.uniforms, DKU); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uDkN;').replace('#include <emissivemap_fragment>', '{ float oG=max(vColor.r,max(vColor.g,vColor.b)); totalEmissiveRadiance+=vColor*smoothstep(1.02,1.35,oG)*(.42+.4*uDkN); }'); };
+const dkSchein = s => { Object.assign(s.uniforms, DKU); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uDkN;').replace('#include <emissivemap_fragment>', '{ float oG=max(vColor.r,max(vColor.g,vColor.b)); float oK=max(1.,oG); diffuseColor.rgb/=oK; totalEmissiveRadiance+=vColor/oK*smoothstep(1.02,1.2,oG)*(.5+.42*uDkN); }'); };
 const dekoMat = new THREE.MeshLambertMaterial({ vertexColors: true }), markMat = new THREE.MeshLambertMaterial({ vertexColors: true });
 dekoMat.onBeforeCompile = dkSchein; markMat.onBeforeCompile = s => { dkSchein(s); s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse*=1.42;'); }; // Große Formen stehen oft im Gegenlicht: etwas heller im Schatten markMat.defines = { OFERN: '' }; markMat.customProgramCacheKey = () => 'dkmark'; dekoMat.customProgramCacheKey = () => 'dkdeko';
 const dkGlut = (c, k = 1.8) => C(c).multiplyScalar(k); // leuchtende Farbe für merge()
@@ -17,7 +17,7 @@ const dkGlut = (c, k = 1.8) => C(c).multiplyScalar(k); // leuchtende Farbe für 
 // ===============================================================
 // Boden: Wege vom Steg zum Altar und zu den Lagern, Laub und Blüten unter den Bäumen, Felsbänder
 // ===============================================================
-const DKB = { weg: new Uint8Array(LAYER), laub: new Uint8Array(LAYER), art: new Uint8Array(LAYER), da: false };
+const DKB = { weg: new Uint8Array(LAYER), laub: new Uint8Array(LAYER), art: new Uint8Array(LAYER), da: false, gras: false };
 const DKLAUB = ['kirsche', 'eiche', 'herbst', 'tanne', 'schneetanne', 'riesenpilz', 'totbaum', 'kohlebaum', 'palme'], DKLAUBC = ['#f4b2c8', '#5c9a48', '#d98a45', '#77874a', '#b4c8ea', '#8a72ae', '#5b6a40', '#372c36', '#ecc98a'].map(C), DKLAUBK = [.78, .5, .8, .75, .7, .6, .6, .75, .6];
 const DKPAL = [
   { weg: '#d3ae79', rand: '#a3a457', band: ['#b7aca6', '#98909a', '#c7bbab', '#8a8593', '#aaa2a6'], fleck: ['#a8d468', '#5fa84c'] },
@@ -48,7 +48,7 @@ function dekoFels(x, y, z, n) { const B = DKPAL[W.isl].band, b = (y + noise(x * 
 function dekoFarbe(x, y, z, n, ny, out) {
   if (!DKB.da) return; const P = DKPAL[W.isl], i = clamp(Math.round(x), 0, S) + clamp(Math.round(z), 0, S) * NX; if (y < SEA + .5) return;
   const g = noise(x * .043 + 11, z * .043 - 7) + n * .25, land = smooth(SEA + .9, SEA + 2, y) * smooth(.7, .85, ny); if (g > .08) out.lerp(P.fleck[0], smooth(.08, .5, g) * .55 * land); else if (g < -.08) out.lerp(P.fleck[1], smooth(.08, .5, -g) * .5 * land);
-  const l = DKB.laub[i]; if (l) { const a = DKB.art[i]; out.lerp(DKLAUBC[a], DKLAUBK[a] * land * smooth(.42, .62, l / 255 * .8 + n * .9 + .08) * .85); }
+  const l = DKB.gras ? 0 : DKB.laub[i]; if (l) { const a = DKB.art[i]; out.lerp(DKLAUBC[a], DKLAUBK[a] * land * smooth(.42, .62, l / 255 * .8 + n * .9 + .08) * .85); }
   const w = DKB.weg[i] / 255; if (w > 0 && ny > .6) { out.lerp(P.rand, smooth(.05, .45, w) * .75); out.lerp(P.weg, smooth(.35, .8, w + n * .2) * .92); }
 }
 
@@ -141,7 +141,7 @@ function dkNimm(g, mat, x, y, z, r = 0, schatten = true) { const m = new THREE.M
 // Fundstücke am Wegrand: Laternen, Totholz, Ruinenreste, Blütenteppiche, leuchtende Nester in den Höhlen.
 // Je Sorte ein Schwarm. Wo gegraben oder gebaut wird, verschwinden sie.
 // ===============================================================
-const dkBlume = (x, z, h, c, m, i) => [[cyl(.012, .02, h, 3), '#5da04c', at(x, h / 2, z)], [cone(.085 + i % 3 * .012, .075, 5), c, at(x, h + .01, z, PI + (i % 5 - 2) * .14, i, 0)], [ico(.03, 0), m, at(x, h + .06, z)]];
+const dkBlume = (x, z, h, c, m, i) => [[new THREE.ConeGeometry(.022, h, 3, 1, true), '#5da04c', at(x, h / 2, z)], [new THREE.CircleGeometry(.095 + i % 3 * .014, 5), c, at(x, h, z, -PI / 2 + (i % 5 - 2) * .16, (i % 3 - 1) * .2, 0)], [new THREE.CircleGeometry(.036, 4), m, at(x, h + .012, z, -PI / 2 + (i % 5 - 2) * .16, (i % 3 - 1) * .2, 0)]];
 const dkTeppich = (F, m, h0 = .26) => merge([...Array(17)].flatMap((_, i) => { const a = i * 2.4, d = .28 + Math.sqrt(i) * .36; return dkBlume(Math.cos(a) * d, Math.sin(a) * d, h0 + i * 7 % 5 * .045, F[(i * 5 >> 1) % F.length], m, i); }), true);
 const dkStamm = (c, c2, ex = []) => merge([[lumpy(cyl(.24, .3, 2.5, 7), .14, 3), c, at(0, .22, 0, 0, .1, PI / 2)], [cyl(.215, .215, .04, 7), c2, at(1.26, .22, -.12, 0, .1, PI / 2)], [cyl(.05, .09, .8, 5), c, at(-.4, .55, .1, .3, 0, .5)], [lumpy(cyl(.34, .42, .45, 8), .1, 5), c, at(2.1, .16, .5)], [cyl(.3, .3, .04, 8), c2, at(2.1, .4, .5)], ...ex], true);
 const dkPilzchen = (x, y, z, s, c) => [[cyl(.035 * s, .05 * s, .2 * s, 5), '#fff0dc', at(x, y + .08 * s, z)], [cone(.14 * s, .13 * s, 7), c, at(x, y + .22 * s, z)]];
@@ -162,14 +162,14 @@ function dekoFunde() {
   dkFund = []; const T = G.isl, F = dkGeo[T] || (dkGeo[T] = { ...DKFUND[T](), lat: dkLaterne(...DKLAT[T]), nest: dkNest(DKHS[T], ['#a8fff2', '#ffd98a', '#c4e8ff', '#d9b8ff', '#ffb04a'][T]) }), r = rng(W.seed * 29 + T * 11 + 4);
   const frei = (x, z, R0, ab = R0 + 1.6) => { let ok = true; nodesNear(x, z, R0 + 1.4, n => { if (n.alive && Math.hypot(n.x - x, n.z - z) < R0 + NODE[n.t].r * n.s && Math.abs(n.y - H0(x, z)) < 3) ok = false; }); if (ok) boxesNear(x, z, ab, () => ok = false); return ok && !orte.some(o => Math.hypot(o.x - x, o.z - z) < R0 + 2.4) && !W.camps.some(c => Math.hypot(c.x - x, c.z - z) < R0 + 4.6) && !dkGebaut(x, z, R0 + 2); };
   const platz = (x, z, eben, h0 = 1.2) => { const h = H0(x, z); if (h < SEA + h0 || D(x, h - .7, z) <= 0 || D(x, h + .4, z) > 0) return null; normalAt(x, h, z, _n); return _n.y < eben ? null : h; };
-  const streue = (geo, n, art, mat, wohin, schatten = false) => { const L = []; for (let i = 0; i < n * 14 && L.length < n; i++) { const p = wohin(i); if (p) L.push(p); } if (!L.length) return; const im = new Schwarm({ geo, mat, n: L.length, art, schatten }), q = { im, l: L.map(p => [p[0], p[1], p[2]]) }; L.forEach((p, i) => { _e.set(p[6] || 0, p[3], p[5] || 0); im.setze(i, _m.compose(_v.set(p[0], p[1], p[2]), _q.setFromEuler(_e), _s.setScalar(p[4]))); }); W.tufts.push(q); dkFund.push(q); return L; };
+  const streue = (geo, n, art, mat, wohin, schatten = false) => { const L = []; for (let i = 0; i < n * 14 && L.length < n; i++) { const p = wohin(i); if (p) L.push(p); } if (!L.length) return []; const im = new Schwarm({ geo, mat, n: L.length, art, schatten, grob: geo === F.teppich || geo === F.nest ? grob(geo) : null }), q = { im, l: L.map(p => [p[0], p[1], p[2]]) }; L.forEach((p, i) => { _e.set(p[6] || 0, p[3], p[5] || 0); im.setze(i, _m.compose(_v.set(p[0], p[1], p[2]), _q.setFromEuler(_e), _s.setScalar(p[4]))); }); q.innen = geo === F.lat || geo === F.nest; W.tufts.push(q); dkFund.push(q); return L; };
   const irgend = (R0, eben, sink, s0, s1, nah) => () => { let x = 10 + r() * 236, z = 10 + r() * 236; const a = r() * TAU, s = s0 + r() * (s1 - s0), h = platz(x, z, eben); if (h === null || nah && !nah(x, z, h) || Math.hypot(x - W.spawn.x, z - W.spawn.z) < 5 || Math.hypot(x - W.altar.x, z - W.altar.z) < 16 || DKB.weg[Math.round(x) + Math.round(z) * NX] > 70 || !frei(x, z, R0)) return null; const k = .7, nx = H0(x - k, z) - H0(x + k, z), nz = H0(x, z - k) - H0(x, z + k); return [x, h - sink, z, a, s, -Math.atan2(nx, 2 * k) * 0, 0]; };
-  streue(F.holz, F.n[0], 1, instMat(dekoMat), irgend(1.9, .93, .06, .8, 1.15)); const ru = streue(F.ruine, F.n[1], 1, instMat(dekoMat), irgend(2.6, .94, .1, .9, 1.35), true); if (ru) for (const p of ru) dkKiste(p[0], p[2], .42 * p[4], p[1] - 1, p[1] + 2.7 * p[4]);
+  streue(F.holz, F.n[0], 0, schrumpfMat(dekoMat), irgend(1.9, .93, .06, .8, 1.15)); const ru = streue(F.ruine, F.n[1], 1, instMat(dekoMat), irgend(2.6, .94, .1, .9, 1.35), true); if (ru) for (const p of ru) dkKiste(p[0], p[2], .42 * p[4], p[1] - 1, p[1] + 2.7 * p[4]);
   streue(F.teppich, F.n[2], 0, schrumpfMat(T === 2 || T === 4 ? dekoMat : grassMat), irgend(1, .86, .05, .8, 1.3, (x, z) => noise(x * .06 + 40, z * .06) > -.06));
   // Laternen: alle paar Schritte am Weg, abwechselnd links und rechts, und ums Dorf. Dazu die Lampen in den Höhlen.
   const L = [], P = W.wegP || []; for (let i = 7, s = 1; i < P.length - 14; i += 15, s = -s) { const a = P[i], b = P[i + 3], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = a[0] - (b[1] - a[1]) / l * 1.9 * s, z = a[1] + (b[0] - a[0]) / l * 1.9 * s, h = platz(x, z, .8, .9); if (h !== null && frei(x, z, .35, .8)) L.push([x, h - .05, z, Math.atan2((a[0] - x), (a[1] - z)) - PI / 2, 1.05, 0]); }
-  for (const q of W.hl) if (q.warm) L.push([q.x, q.y - .05, q.z, q.a + PI / 2, .98, 0]); let i = 0; W.lat = streue(F.lat, L.length, 1, instMat(dekoMat), () => L[i++]) || []; for (const p of W.lat) { p.lx = p[0] + Math.cos(p[3]) * .42 * p[4]; p.lz = p[2] - Math.sin(p[3]) * .42 * p[4]; p.ly = p[1] + 1.5 * p[4]; p.oben = H0(p[0], p[2]) - p[1] < 2; }
-  const N1 = W.hl.filter(q => !q.warm); let j = 0; streue(F.nest, N1.length, 1, instMat(dekoMat), () => { const q = N1[j++]; return q && [q.x, q.y - .05, q.z, q.a, .8 + q.s * .4, 0]; }); dkStand = St.pieces.size + '_' + haeuser.length;
+  for (const q of W.hl) if (q.warm) L.push([q.x, q.y - .05, q.z, q.a + PI / 2, .98, 0]); let i = 0; W.lat = streue(F.lat, L.length, 0, schrumpfMat(dekoMat), () => L[i++]) || []; for (const p of W.lat) { p.lx = p[0] + Math.cos(p[3]) * .42 * p[4]; p.lz = p[2] - Math.sin(p[3]) * .42 * p[4]; p.ly = p[1] + 1.5 * p[4]; p.oben = H0(p[0], p[2]) - p[1] < 2; }
+  const N1 = W.hl.filter(q => !q.warm); let j = 0; streue(F.nest, N1.length, 0, schrumpfMat(dekoMat), () => { const q = N1[j++]; return q && [q.x, q.y - .05, q.z, q.a, .8 + q.s * .4, 0]; }); dkStand = St.pieces.size + '_' + haeuser.length;
 }
 // Neu gebaut? Dann macht der Kleinkram Platz.
 function dkRaeum() { const k = St.pieces.size + '_' + haeuser.length; if (k === dkStand) return; dkStand = k; for (const q of dkFund) q.l.forEach((p, i) => { if (p.fort) return; let zu = false; boxesNear(p[0], p[2], 1.3, b => { if (b.p.id !== 'fest' && b.p.id !== 'ort' && b.y1 > p[1] - 1 && b.y0 < p[1] + 3 && p[0] > b.x0 - 1.3 && p[0] < b.x1 + 1.3 && p[2] > b.z0 - 1.3 && p[2] < b.z1 + 1.3) zu = true; }); if (zu) { p.fort = 1; q.im.setze(i, _m.makeScale(0, 0, 0)); } }); }
@@ -178,7 +178,7 @@ function dekoNach() {
   for (const m of dkTeile) { scene.remove(m); if (m.eigen) m.geometry.dispose(); } dkTeile.length = 0; dkMark = null; dkWegS.length = 0; if (G.isl > 4) return;
   const o = dkMarkOrt(); if (o) { const c = Math.cos(o.r), s = Math.sin(o.r), f = o.s || 1, K = o.k.map(e => e.map(q => q * f)).map(([x, z, r, h]) => ({ x: o.x + x * c + z * s, z: o.z - x * s + z * c, r, h })), T = G.isl; if (!K.some(k => dkGebaut(k.x, k.z, k.r + 2.2))) {
     dkMark = dkNimm(dkMarkGeo[T] || (dkMarkGeo[T] = T ? DKMARK[T]() : hohl(DKMARK[T]())), markMat, o.x, o.y, o.z, o.r); dkMark.ort = o; dkMark.scale.setScalar(f); dkMark.updateMatrix(); for (const k of K) { dkKiste(k.x, k.z, k.r * .86, o.y - 2, o.y + k.h); dkWegS.push({ ...k, y0: o.y - 2, y1: o.y + k.h - .5 }); for (const n of W.nodes) if (Math.hypot(n.x - k.x, n.z - k.z) < k.r + (T === 0 || T === 3 ? 2 : .8) && n.y > o.y - 3 && !NODE[n.t].zu && !n.up) { n.alive = false; n.weg = 1; setNodeMatrix(n, 0); } } } }
-  dekoFunde(); dekoKette();
+  dekoFunde(); dekoKette(); dkTief = false;
 }
 
 // ---- Abends im Dorf: Fenster leuchten warm (nur die Farbe der Scheiben), über dem Platz hängt eine Lichterkette
@@ -229,11 +229,14 @@ function dekoWerk(gericht) { let b = null, bd = 4.5; for (const p of St.pieces.v
 let dkHp = 0, dkHeil = 0;
 function dekoHeilung(dt) { dkHeil -= dt; if (me.hp - dkHp > Sx.max * .1 && dkHp > 0 && dkHeil < 0 && G.t - (G.dkSt || -9) > 1 && !me.sleep) { dkHeil = .8; dekoFx(0, me.x, me.y, me.z, '#7dffb0', 1.9, .7); dekoFx(1, me.x, me.y, me.z, '#5fe89a', .55, .8); burst(me.x, me.y + .6, me.z, 8, ['#9dffc0', '#e6ffe8'], .9, .8, 1.8, -.8); } dkHp = me.hp; }
 
-let dkT = 0;
+// wie leuchte(), nur ohne neue Felder je Bild. Farben einmal umgerechnet.
+const dkFarbe = new Map(); function dkLeuchte(x, y, z, c, gr, st) { if (glN >= GLN) return; let q = dkFarbe.get(c); if (!q) dkFarbe.set(c, q = C(c)); const i = glN * 3; glP[i] = x; glP[i + 1] = y; glP[i + 2] = z; glC[i] = q.r * st; glC[i + 1] = q.g * st; glC[i + 2] = q.b * st; glS[glN++] = gr; }
+let dkT = 0, dkTief = false;
 function stepDeko(dt) {
   dekoVieh(); dekoHeilung(dt); dfM.visible = G.t < dfBis; const ta = G.abs % 1, abend = smooth(.55, .67, ta) * (1 - smooth(.95, .995, ta)); DKU.uDkA.value = abend; { const u = dkTropf.material.uniforms, a = G.isl < 5 ? smooth(.45, .15, me.open) : 0; dkTropf.visible = a > .02; u.a.value = a; u.cp.value.copy(cam.position); u.col.value.set(DKHS[Math.min(G.isl, 4)]).lerp(_c2dk.set('#ffffff'), .45); }
-  if (dkKette && abend > .02 && Math.abs(W.spawn.x - me.x) + Math.abs(W.spawn.z - 9 - me.z) < 70) for (const q of dkKette) leuchte(q[0], q[1], q[2], q[3], 1.5, abend * .5);
+  { const c = cam.position, tief = G.isl < 5 && H0(c.x, c.z) - c.y > 9; if (tief !== dkTief) { dkTief = tief; for (const t of W.tufts) if (!t.innen) { t.im.zu = tief; t.im.schmutz = true; } } } // tief im Berg muss niemand Blumen zeichnen
+  if (dkKette && abend > .02 && Math.abs(W.spawn.x - me.x) + Math.abs(W.spawn.z - 9 - me.z) < 70) for (const q of dkKette) dkLeuchte(q[0], q[1], q[2], q[3], 1.5, abend * .5);
   if (G.isl > 4) return; if ((dkT -= dt) < 0) { dkT = 1.5; dkRaeum(); }
-  const an = Math.max(smooth(.56, .66, G.abs % 1) * (1 - smooth(.95, .995, G.abs % 1)), W.wx > .5 ? .5 : 0); if (an > .02 && me.open > .3) for (const p of W.lat) if (p.oben && Math.abs(p.lx - cam.position.x) + Math.abs(p.lz - cam.position.z) < 75 && !p.fort) leuchte(p.lx, p.ly, p.lz, DKLAT[G.isl][2], 3.6, an * .5); for (const k of dkWegS) { const dx = me.x - k.x, dz = me.z - k.z, r = k.r * .8; if (dx * dx + dz * dz < r * r && me.y > k.y0 && me.y < k.y1) { const l = Math.hypot(dx, dz) || .01; me.x = k.x + dx / l * (k.r + .5); me.z = k.z + dz / l * (k.r + .5); } }
-  const nah = me.open < .92; for (const q of W.hl) { const d = Math.abs(q.x - me.x) + Math.abs(q.z - me.z); if (nah && d < 44) leuchte(q.x + (q.warm ? Math.sin(q.a + PI) * .4 : 0), q.y + (q.warm ? 1.42 : .5), q.z + (q.warm ? Math.cos(q.a + PI) * .4 : 0), q.warm ? '#ffb45e' : DKHS[G.isl], q.warm ? 3.4 : 2.6, (q.warm ? .5 : .34) * (.94 + Math.sin(G.t * (q.warm ? 7 : 1.7) + q.x) * .1)); }
+  const an = Math.max(smooth(.56, .66, G.abs % 1) * (1 - smooth(.95, .995, G.abs % 1)), W.wx > .5 ? .5 : 0); if (an > .02 && me.open > .3) for (const p of W.lat) if (p.oben && Math.abs(p.lx - cam.position.x) + Math.abs(p.lz - cam.position.z) < 75 && !p.fort) dkLeuchte(p.lx, p.ly, p.lz, DKLAT[G.isl][2], 3.6, an * .5); for (const k of dkWegS) { const dx = me.x - k.x, dz = me.z - k.z, r = k.r * .8; if (dx * dx + dz * dz < r * r && me.y > k.y0 && me.y < k.y1) { const l = Math.hypot(dx, dz) || .01; me.x = k.x + dx / l * (k.r + .5); me.z = k.z + dz / l * (k.r + .5); } }
+  const nah = me.open < .92; for (const q of W.hl) { const d = Math.abs(q.x - me.x) + Math.abs(q.z - me.z); if (nah && d < 44) dkLeuchte(q.x + (q.warm ? Math.sin(q.a + PI) * .4 : 0), q.y + (q.warm ? 1.42 : .5), q.z + (q.warm ? Math.cos(q.a + PI) * .4 : 0), q.warm ? '#ffb45e' : DKHS[G.isl], q.warm ? 3.4 : 2.6, (q.warm ? .5 : .34) * (.94 + Math.sin(G.t * (q.warm ? 7 : 1.7) + q.x) * .1)); }
 }
