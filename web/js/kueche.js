@@ -89,7 +89,7 @@ function werkMal() { const A = WERKART[WERK.art], c = $('wki'), fo = [...c.query
 const werkKey = () => JSON.stringify([Gl.st, Gl.kb, Gl.m, WERK.p && WERK.p.c]);
 function stepWerk(dt) {
   stepSpucke(dt); kuecheUmzug(); stepZucht(dt); if (UI.panel !== 'werk') { if (WERK.art) { const A = WERKART[WERK.art]; WERK.art = null; WERK.c = null; if (A.zu) A.zu(); } return; }
-  const A = WERKART[WERK.art], p = WERK.p; if (p && p.id && !St.pieces.has(p.id) || p && dist(p, me) > 6 || me.down || me.dead) return UI.close(); if ((WERK.t -= dt) < 0) { WERK.t = .4; if (!A.fest || !A.fest()) { if (werkKey() !== WERK.key) werkMal(); } } if (A.bild) A.bild(dt);
+  const A = WERKART[WERK.art], p = WERK.p; if (p && p.id && !p.fest && !St.pieces.has(p.id) || p && dist(p, me) > 6 || me.down || me.dead) return UI.close(); if ((WERK.t -= dt) < 0) { WERK.t = .4; if (!A.fest || !A.fest()) { if (werkKey() !== WERK.key) werkMal(); } } if (A.bild) A.bild(dt);
 }
 const wkKnopf = (ic, t, f, an) => { const b = el('button', 'wkr' + (an ? ' an' : '')); b.title = t; b.append(UI.img(ic)); b.onclick = f; return b; };
 const gsBild = (g, c = '') => { const s = el('span', 'gs ' + c); s.title = GS[g][0]; s.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${GS[g][2]}" fill="${GS[g][1]}"/><path d="${GS[g][2]}" fill="#fff" opacity=".28" clip-path="polygon(0 0,52% 0,40% 100%,0 100%)"/></svg>`; return s; };
