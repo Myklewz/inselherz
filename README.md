@@ -55,6 +55,8 @@ Der Browser öffnet sich von selbst. Auf dem Titelbild steht die Adresse für de
 | `web/js/sinn.js` | Höhlen, Schreine, Gemütlichkeit, Rezepte entdecken |
 | `web/js/leben.js` | Gesten, Fotos, Tagesablauf im Dorf, Tiere, Nordlicht, Umgebungsklang |
 | `web/js/wir.js` | Gemeinsamer Fortschritt, Vorratslager, Abgleich, Grafikstufen |
+| `web/js/waende.js` | Wände und Dächer schützen, Türen fallen zu |
+| `web/js/wegweiser.js` | Zeigt, wo die Hauptaufgabe weitergeht |
 | `web/js/gegner.js` | Verhalten von Monstern und Bossen |
 | `web/js/menue.js`, `komfort.js` | Vorrat, Ausrüstung, Herstellen, Karte; Einstellungen, Tasten, Pause, Zeigen, Bauhelfer |
 | `web/js/start.js`, `ui.js` | Hauptschleife und Reisen, Menüs |

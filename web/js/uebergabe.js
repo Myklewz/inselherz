@@ -60,7 +60,7 @@ Net.h.wieder = async () => {
         if (I.rechner) await sichern(); else { let da = false; for (let i = 0; i < 14 && !da; i++) { await warte(500); const m = await Save.meta(); da = !!m && m.nach === start; } if (!da) await sichern(); }
       } else { await warte(400); if (I.allein && !andere()) await sichern(); else if (andere()) { Net.outs.length && Net.flush(G.wk); Net.room.emit('m', { k: 'nach', alt: I.ich, L: [...Net.sent].slice(-60).map(([n, [l, w]]) => [n, l, w]) }); await warte(400); } }
     }
-    await savePl();
+    Save.pb = false; Save.pn = null; await savePl(); // ein im Funkloch hängengebliebenes Speichern darf dieses nicht aufhalten
   } catch (e) { console.warn(e); }
   Save.zu = true; location.reload(); // nichts Veraltetes mehr hinterherschicken
 };
