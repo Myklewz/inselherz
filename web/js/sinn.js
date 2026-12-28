@@ -20,7 +20,7 @@ function gemuet(b = me.bed) { if (!b || b.i !== G.isl) return 0; const da = new 
 const gemName = n => GEMN.filter(q => n >= q[0]).pop()[1];
 function ausgeruht() { const zu2 = [...G.heroes.values()].some(h => dist(h, me) < 7), n = gemuet() + (zu2 ? 4 : 0); me.buff = me.buff.filter(b => b.k !== 'ruhe'); if (n > 0) { me.buff.push({ n: 'Ausgeruht', b: { xp: Math.min(30, n), leben: n * 2, regen: n * 2, sammel: Math.min(35, n) }, t: 200 + n * 12, m: 200 + n * 12, k: 'ruhe', ic: 'b_bett' }); me.stat.gem = Math.max(st('gem'), n); } calc(); return gemName(n); }
 // ---- Rezepte: man kennt nur, wofür man alle Zutaten schon einmal in der Hand hatte
-const kenn = k => k === 'fisch' ? Object.keys(me.fisch).length > 0 : st(k) > 0 || (me.inv[k] || 0) > 0, rezeptOffen = r => Object.keys(r.c).every(kenn) && (!r.aus || r.aus.every(k => Gl.uni[k]));
+const kenn = k => k === 'fisch' ? Object.keys(me.fisch).length > 0 : st(k) > 0 || (me.inv[k] || 0) > 0, rezeptOffen = r => Object.keys(r.c).every(kenn) && (!r.aus || r.aus.every(k => Gl.uni[k])) && gerichtKennt(r.i);
 let rzN = -1; function rezeptNeu() { const n = REC.filter(r => (r.i || r.a || r.q || r.s) && rezeptOffen(r)).length; if (rzN >= 0 && n > rzN) { UI.toast(n - rzN === 1 ? 'Ein neues Rezept' : `${n - rzN} neue Rezepte`); Klang.play('blatt'); } rzN = n; }
 // ---- Ein Lied, das jemand auf einer Flöte spielt
 let melo = ''; function melodie(n) { melo = (melo + n).slice(-6); if (melo === '024542'.replace(/./g, c => ({ 0: 0, 2: 2, 4: 3, 5: 4 }[c])) && !Gl.done.floete) { gl('done.floete', 1); heartsAt(me.x, me.y + 2, me.z, 20); setTimeout(() => { Klang.play('sieg'); belohnung({ perle: 5, hut: 'blumen' }); UI.gross('Pips Lied', 'Irgendwo hat gerade jemand gelächelt'); }, 900); } }
