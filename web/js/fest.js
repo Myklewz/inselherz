@@ -8,7 +8,7 @@
 ITEMS.fmarke = { n: 'Festmarke', v: 0 }; SYMBOL.fmarke = () => [[cyl(.42, .42, .1, 10), '#ff7d9c', at(0, 0, 0, PI / 2)], [cyl(.33, .33, .13, 10), '#fff1c9', at(0, 0, 0, PI / 2)], [heartGeo(.17), '#ff5d78', at(0, 0, .08)]];
 HUT.papier = 'Papierkrone'; HUTGEO.papier = () => [[cyl(.27, .25, .14, 12), '#ffd23c', at(0, .42, 0)], ...[...Array(6)].map((_, i) => [cone(.08, .2, 4), ['#ff7a6b', '#6fd0c8', '#ffd23c'][i % 3], at(Math.cos(i * 1.047) * .24, .56, Math.sin(i * 1.047) * .24)]), ...[...Array(6)].map((_, i) => [ico(.035, 0), '#fff', at(Math.cos(i * 1.047) * .24, .68, Math.sin(i * 1.047) * .24)])];
 HUT.lampionh = 'Lampionhut'; HUTGEO.lampionh = () => [[cyl(.2, .24, .06, 10), '#7a3b2e', at(0, .4, 0)], [ball(.24, 10, 7), '#ff7a5a', at(0, .6, 0, 0, 0, 0, 1, .85, 1)], [new THREE.TorusGeometry(.235, .014, 4, 12), '#ffd166', at(0, .6, 0, PI / 2)], [new THREE.TorusGeometry(.2, .014, 4, 12), '#ffd166', at(0, .7, 0, PI / 2)], [cyl(.1, .12, .06, 8), '#7a3b2e', at(0, .82, 0)], [cyl(.012, .012, .16, 4), '#ffd166', at(0, .92, 0)], [ico(.04, 0), '#fff1a8', at(0, 1, 0)]];
-ACC.ansteck = ['Ansteckherz', 'blume', '#ff5d78', '#ffd166', { band: 6, glueck: 8, lauf: 4 }, [], 'fest']; FUND.fest = [['acc', 'ansteck']];
+ACC.ansteck = ['Ansteckherz', 'herz', '#ff5d78', '#ffd166', { band: 6, glueck: 8, lauf: 4 }, [], 'fest']; SYMBOL.acc_ansteck = () => ACCFORM.herz('#ff5d78', '#ffd166'); FUND.fest = [['acc', 'ansteck']];
 const FPREIS = [['hut_papier', 8], ['hut_lampionh', 20], ['b_fkette', 10], ['b_fkiste', 18], ['b_flukas', 25], ['b_fschuss', 32], ['uni:acc:ansteck', 40]];
 
 // ---- Wann und wo. Tag 3, 6, 9 ...: nie am Purpurmond, nie bei Knut
@@ -20,8 +20,9 @@ let FEST = null, fUhr = 0, fT = 0, fKlick = 0, FS = null, fSag = null; // FEST: 
 const FR = 10, FSICHER = 27; // Der Platz ist ein Quadrat von 20 mal 20 Metern
 const festNah = (x, z, r = FSICHER) => !!FEST && FEST.st === 3 && Math.hypot(x - FEST.x, z - FEST.z) < r; // hierher kommen keine Monster
 const festSperrt = s => !!FEST && Math.abs(s.x - FEST.x) < FR + 1 && Math.abs(s.z - FEST.z) < FR + 1;
+const festRunde = () => !!FS && FS.ich && !FS.fertig && !FS.ort.haus && FS.uhr < 240;
 // Beim Fest vergeht die Zeit langsamer, und mitten in der Runde ist nie Schluss
-function festZeit() { if (!FEST || FEST.st !== 3 || G.isl !== 0) return 1; if (G.abs % 1 > FBIS - .0065 && FS && !FS.fertig && !FS.ort.haus && FS.uhr < 150) return 0; for (const h of G.heroes.values()) if (festNah(h.x, h.z, 24)) return .3; return dist2(me, FEST) < 24 ? .3 : 1; }
+function festZeit() { if (!FEST || FEST.st !== 3 || G.isl !== 0) return 1; if (G.abs % 1 > FBIS - .0065) { if (festRunde()) return 0; for (const h of G.heroes.values()) if (h.pres.fe && h.pres.fe[3]) return 0; } for (const h of G.heroes.values()) if (festNah(h.x, h.z, 24)) return .3; return dist2(me, FEST) < 24 ? .3 : 1; }
 
 // Der Platz muss eben und frei sein: keine Häuser, Bauten, Lager, Schreine. Bäume treten für die zwei Tage beiseite
 function festFrei(x, z) {
@@ -162,7 +163,7 @@ function stepFeuerwerk(dt) {
 // Die Spiele. me.fe: ich stehe an einer Bude { o: Ort, i: Platz, stufe }. Der Partner sieht das in meiner Anwesenheit.
 // Wer gleich nochmal spielt und gut war, bekommt die nächste Stufe: schneller, schwerer, mehr Punkte.
 // ===============================================================
-const FSP = {}, FTEIL = {}, heimO = new WeakMap(), festPres = () => me.fe ? [me.fe.o, me.fe.i, me.fe.stufe] : null;
+const FSP = {}, FTEIL = {}, heimO = new WeakMap(), festPres = () => me.fe ? [me.fe.o, me.fe.i, me.fe.stufe, festRunde() ? 1 : 0] : null;
 function heimOrt(p) { let o = heimO.get(p); if (!o) heimO.set(p, o = { id: 'h' + p.id, sp: FTEIL[p.t], x: p.x, y: p.y, z: p.z, r: p.r, haus: 1 }); return o; }
 function festOrt(id) { if (FEST) for (const o of FEST.orte) if (o.id === id) return o; if (id[0] === 'h') { const p = St.pieces.get(id.slice(1)); if (p && FTEIL[p.t]) return heimOrt(p); } return null; }
 const festBei = (h, id) => !!h.pres && Array.isArray(h.pres.fe) && h.pres.fe[0] === id, festHier = o => !!FS && FS.ort.id === o.id, festLaeuft = o => festHier(o) && !FS.fertig;
