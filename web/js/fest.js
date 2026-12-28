@@ -21,7 +21,7 @@ const FR = 10, FSICHER = 27; // Der Platz ist ein Quadrat von 20 mal 20 Metern
 const festNah = (x, z, r = FSICHER) => !!FEST && FEST.st === 3 && Math.hypot(x - FEST.x, z - FEST.z) < r; // hierher kommen keine Monster
 const festSperrt = s => !!FEST && Math.abs(s.x - FEST.x) < FR + 1 && Math.abs(s.z - FEST.z) < FR + 1;
 // Beim Fest vergeht die Zeit langsamer, und mitten in der Runde ist nie Schluss
-function festZeit() { if (!FEST || FEST.st !== 3 || G.isl !== 0) return 1; if (G.abs % 1 > FBIS - .004 && FS && !FS.fertig && !FS.ort.haus && FS.uhr < 150) return 0; for (const h of G.heroes.values()) if (festNah(h.x, h.z, 24)) return .3; return dist2(me, FEST) < 24 ? .3 : 1; }
+function festZeit() { if (!FEST || FEST.st !== 3 || G.isl !== 0) return 1; if (G.abs % 1 > FBIS - .0065 && FS && !FS.fertig && !FS.ort.haus && FS.uhr < 150) return 0; for (const h of G.heroes.values()) if (festNah(h.x, h.z, 24)) return .3; return dist2(me, FEST) < 24 ? .3 : 1; }
 
 // Der Platz muss eben und frei sein: keine Häuser, Bauten, Lager, Schreine. Bäume treten für die zwei Tage beiseite
 function festFrei(x, z) {
@@ -65,11 +65,16 @@ const FBUDE = {
     auf: [...[...Array(12)].flatMap((_, i) => [-.36, .36].map(x => [ico(.075, 0), '#5a4a5e', at(x, .75 + i * .36, .14)])), [heartGeo(.62), '#ff5d78', at(0, 5.75, -.02)], [new THREE.SphereGeometry(.27, 12, 7, 0, TAU, 0, PI * .55), '#ffc84a', at(0, 5.1, .28)], [ball(.06, 7, 5), '#a5713f', at(0, 5.02, .3)], ...[...Array(5)].map((_, i) => [box(.3, .035, .08), ['#6fd0c8', '#8fe07a', FGELB, '#ff9a4a', FROT][i], at(0, 1 + i * .95, .13)]), ...[-.62, .62].flatMap(x => [...Array(6)].map((_, i) => [ico(.11, 0), [FGELB, '#fff', FROT][i % 3], at(x, .9 + i * .85, .12)]))],
     box: [[-.65, -1, -.3, .65, 5.6, .25], [-.36, -1, .62, .36, .38, 1.38]], licht: [[-.75, 5.6, .1, FGELB], [.75, 5.6, .1, FGELB], [0, 6.5, 0, '#ff9db0']], tafel: [2.1, 1.35, -.1, 0], spiel: 'lukas', wirt: ['bruno', 'theo', 'fina', 'emil'], steht: [-2.2, .6, .5]
   }),
+  quiz: () => ({
+    fix: [[cyl(2.3, 2.4, 1.1, 12), PL[1], at(0, -.47, 0)], [cyl(2.1, 2.1, .04, 12), PL[2], at(0, .09, 0)], ...[-1, 1].flatMap(q => [[cyl(.27, .2, .4, 8), BEAM, at(1.1 * q, .3, 0)], [cyl(.3, .3, .07, 10), FROT, at(1.1 * q, .52, 0)]]), [cyl(.1, .22, .75, 7), BEAM, at(0, .45, 0)], [cyl(.62, .62, .06, 12), '#fff4e8', at(0, .84, 0)], ...[-1.45, 1.45].map(x => fPfahl(x, -1.3, 1.5, .09))],
+    auf: [...[...Array(26)].map((_, i) => { const w = i / 26 * TAU, x = Math.sin(w) ** 3 * 1.7, y = (13 * Math.cos(w) - 5 * Math.cos(2 * w) - 2 * Math.cos(3 * w) - Math.cos(4 * w)) * .106; return [ico(.2, 0), ['#ff8fb0', '#ff5d78', '#ffd1dc', '#ff7a90', '#fff'][i % 5], at(x, 2.55 + y, -1.3)]; }), [cyl(.2, .2, .13, 10), '#fff0dc', at(.18, .93, .12)], [cyl(.21, .21, .05, 10), '#ff8fb0', at(.18, 1, .12)], [ball(.05, 7, 5), FROT, at(.18, 1.06, .12)], [cyl(.04, .045, .16, 6), '#fff6e2', at(-.2, .95, -.1)], [cone(.025, .08, 5), '#ffb347', at(-.2, 1.07, -.1)], ...[-.28, .3].map((x, i) => [cyl(.055, .045, .1, 8), i ? FTUERK : FGELB, at(x, .92, -.25 + i * .02)])],
+    box: [[-2.1, -1, -1.8, 2.1, .11, 1.8], [-.4, 0, -.4, .4, .87, .4], [-1.6, 0, -1.4, -1.3, 2, -1.2], [1.3, 0, -1.4, 1.6, 2, -1.2]], licht: [...[...Array(9)].map((_, i) => { const w = (i + .5) / 9 * TAU; return [Math.sin(w) ** 3 * 1.45, 2.55 + (13 * Math.cos(w) - 5 * Math.cos(2 * w) - 2 * Math.cos(3 * w) - Math.cos(4 * w)) * .09, -1.2, '#ffb3c4']; }), [-.2, 1.1, -.1, '#ffb060']], tafel: [2.55, 1.35, -1.1, -.3], spiel: 'quiz', wirt: ['rosa', 'emil', 'mira'], steht: [0, -1.05, 0]
+  }),
   baum: () => ({ fix: [fPfahl(0, 0, 6.6, .14), [cyl(.9, 1.1, 1.3, 9), ST[1], at(0, -.4, 0)], [cyl(.75, .85, .2, 9), ST[2], at(0, .33, 0)]], auf: [...[...Array(14)].map((_, i) => [box(.2, .5, .06), i % 2 ? FROT : FCREM, at(Math.sin(i * .9) * .13, .6 + i * .43, Math.cos(i * .9) * .13, 0, i * .9, .5)]), [heartGeo(.42), '#ff5d78', at(0, 7, 0)], [new THREE.TorusGeometry(.75, .07, 5, 14), '#6fbf5a', at(0, 5.7, 0, PI / 2)], ...[...Array(10)].map((_, i) => [ico(.11, 0), [FROT, FGELB, '#fff', FLILA][i % 4], at(Math.cos(i * .628) * .75, 5.72, Math.sin(i * .628) * .75)])], box: [[-.85, -1, -.85, .85, .42, .85], [-.16, 0, -.16, .16, 6, .16]], licht: [] }),
   bogen: () => ({ fix: [fPfahl(-1.7, 0, 3.4, .12), fPfahl(1.7, 0, 3.4, .12), [box(3.9, .2, .2), BEAM, at(0, 3.35, 0)]], auf: [...[-1.7, 1.7].flatMap(x => [...Array(7)].map((_, i) => [ico(.13, 0), ['#6fbf5a', '#ff8fb0', '#5da04c', '#fff'][i % 4], at(x + Math.sin(i * 2.1) * .15, .5 + i * .45, Math.cos(i * 2.1) * .15)])), ...fWimpel(-1.7, 3.3, .12, 1.7, 3.3, .12, 9, .1)], box: [[-1.85, -1, -.15, -1.55, 3.4, .15], [1.55, -1, -.15, 1.85, 3.4, .15]], licht: [[-1.7, 3.55, 0, '#ffb3c4'], [1.7, 3.55, 0, '#ffb3c4']], tafel: [0, 3.85, .1, 0] })
 };
 // [Bude, x, z, Drehung] auf dem Platz. Der Eingang zeigt zum Dorf
-const FPLATZ = [['baum', 0, 0, 0], ['bogen', 0, 8.9, 0], ['schuss', -6.7, -1.6, 1], ['tausch', -6.6, 5, 1], ['lukas', 0, -7.4, 0]];
+const FPLATZ = [['baum', 0, 0, 0], ['bogen', 0, 8.9, 0], ['schuss', -6.7, -1.6, 1], ['tausch', -6.6, 5, 1], ['lukas', 0, -7.4, 0], ['quiz', 6.9, .9, 3]];
 const FNAME = { schuss: 'Schießbude' };
 const fWelt = (o, lx, lz) => { const c = Math.cos(o.r * PI / 2), s = Math.sin(o.r * PI / 2); return [o.x + lx * c + lz * s, o.z - lx * s + lz * c]; };
 
@@ -171,7 +176,7 @@ function festHin(o) {
   me.fe = { o: o.id, i, sp: o.sp, stufe: 0, los: 0, weg: 0, warte: 0, zoom: G.zoom }; G.build = -1; me.em = 0; me.hk = null; festSetz(o, d, i); if (d.zoom !== undefined) G.zoom = d.zoom; Klang.play('plopp'); sendPres();
   if (festLaeuft(o)) return; if (da) return festStart(); if (nahe) { me.fe.warte = 7; Net.send({ k: 'fruf', o: o.id }); festSagt(festWirt(o), festWahl(o, 'zwei')); } else festStart();
 }
-function festSetz(o, d, i) { const [lx, lz, dr] = d.platz[i], [x, z] = fWelt(o, lx, lz); me.x = x; me.z = z; me.y = d.hoch !== undefined ? o.y + d.hoch : surfaceY(x, z) + .02; me.yaw = me.face = o.r * PI / 2 + dr; me.pitch = d.pitch || 0; me.vx = me.vz = me.vy = me.kx = me.kz = 0; me.fall = me.y; me.fe.x = x; me.fe.z = z; }
+function festSetz(o, d, i) { const [lx, lz, dr] = d.platz[i], [x, z] = fWelt(o, lx, lz); me.x = x; me.z = z; me.y = d.hoch !== undefined ? o.y + d.hoch : surfaceY(x, z) + .02; me.yaw = me.face = o.r * PI / 2 + dr; me.pitch = d.pitch || 0; me.vx = me.vz = me.vy = me.kx = me.kz = 0; me.fall = me.y; me.fe.x = x; me.fe.z = z; if (d.sitz) { me.em = 6; me.emt = 1e9; } }
 function festGeh() { const f = me.fe; me.fe = null; if (!f) return; G.zoom = f.zoom; if (me.em === 6) me.em = 0; mouse.l = false; if (UI.panel === 'wahl' && f.sp === 'quiz') UI.close(); festZahl(); sendPres(); }
 Net.on('fruf', (m, from) => { const o = festOrt(String(m.o)), h = G.heroes.get(from); if (!o || !h || me.fe || dist2(o, me) > 20) return; Klang.play('herz'); heartsAt(h.x, h.y + 2, h.z, 6); UI.blase([['herz']]); });
 // Anpfiff: alle, die gerade an der Bude stehen, spielen mit. Drücken beide gleichzeitig, gilt der kleinere Startwert
@@ -320,6 +325,125 @@ FNAME.lukas = 'Hau den Lukas'; FSP.lukas = {
   ende: S => S.rest[0] <= 0 && S.rest[1] <= 0 && S.pause < .3 || S.uhr > 200, aus() { },
   pose(o, pitch, wer, ort) { const S = FS && FS.ort === ort ? FS : null, t = S ? S.uhr + S.nach : 0, id = wer, h = S && S.hieb[id] !== undefined ? t - S.hieb[id] : 9, a = S && S.hoch[id] ? Math.min(1, Math.max(0, t - S.hoch[id]) * 5) : 0; let x = lerp(-.55, -2.85, a); if (h < .1) x = lerp(-2.85, -.75, h / .1); else if (h < .45) x = -.75; o.aR.rotation.set(x, 0, -.28); o.aL.rotation.set(x - .05, 0, .34); o.aR.f.rotation.x = o.aL.f.rotation.x = a || h < .1 ? -.35 : -.25; o.body.rotation.x = h < .45 ? .38 : -.16 * a; }
 };
+// ===============================================================
+// Herzfragen. Beide bekommen dieselbe Frage im selben Augenblick: Einer sagt, wie es bei ihm ist, der andere, was der wohl sagt.
+// Bei „Wer von euch“ zählt, ob ihr euch einig seid. Treffer hintereinander zählen mehr. Antworten bleiben:
+// Später kommt manches noch einmal, und wer sich umentschieden hat, wird daran erinnert.
+// ===============================================================
+const FFRAGEN = `Dein liebstes Frühstück|Süß|Herzhaft|Nur Kaffee oder Tee|Frühstück ist Schlafenszeit
+Dein perfekter Sonntag|Bett und Serie|Raus in die Natur|Freunde treffen|Endlich mal was schaffen
+Deine größte Angst unter diesen|Spinnen|Höhe|Leerer Akku|Menschen, die anrufen
+Dein Platz im Bett|Links|Rechts|Die Mitte. Immer die Mitte|Quer
+Dein erster Griff am Morgen|Handy|Wasserglas|Der andere|Schlummertaste
+Dein liebstes Eis|Schokolade|Frucht|Vanille|Etwas mit Keksen drin
+Deine Superkraft, wenn du wählen dürftest|Fliegen|Unsichtbar sein|Zeit anhalten|Gedanken lesen
+Dein Verhalten bei Hunger|Schweigen|Knurren|Dem anderen das Essen wegessen|Ganz normal, angeblich
+Dein Traumurlaub|Strand|Berge|Große Stadt|Balkon
+Deine liebste Jahreszeit|Frühling|Sommer|Herbst|Winter
+Deine Rolle beim Kochen|Küchenchef|Schnippelhilfe|Vorkoster|Lieferdienst anrufen
+Dein Haustier, wenn alles ginge|Hund|Katze|Etwas mit Federn|Ein kleiner Drache
+Deine Art zu packen|Drei Tage vorher, mit Liste|Am Abend davor|In den letzten zehn Minuten|Der andere packt
+Dein liebster Snack im Kino|Popcorn süß|Popcorn salzig|Nachos|Heimlich mitgebrachtes
+Dein größter Zeitfresser|Handy|Spiele|Tagträumen|Etwas suchen, das man in der Hand hat
+Deine Ausrede fürs Zuspätkommen|Verkehr|Ich war doch schon fast da|Uhr falsch|Ich komme nie zu spät
+Dein Lieblingsgeräusch|Regen am Fenster|Meer|Kaffeemaschine|Stille
+Deine Laune vor dem ersten Schluck Kaffee oder Tee|Sonnig|Neblig|Gewitter|Nicht ansprechbar
+Dein bestes Talent beim Aufräumen|Alles in eine Schublade|Gründlich bis in die Ecken|Mit Musik und Tanz|Den Staub würdevoll ignorieren
+Dein liebster Bewohner im Dorf|Oma Rosa|Bruno|Pip|Einer der anderen
+Deine Reaktion auf eine Spinne|Glas und Papier|Schreien|Den anderen holen|Ihr einen Namen geben
+Dein Lieblingsessen aus diesen|Pizza|Nudeln|Etwas Scharfes|Kartoffeln in jeder Form
+Deine liebste Tageszeit|Früher Morgen|Mittag|Abend|Tief in der Nacht
+Dein Gang ins kalte Wasser|Rein mit Anlauf|Zeh für Zeh|Bis zum Bauch, dann Ende|Ich passe auf die Handtücher auf
+Dein Umgang mit Anleitungen|Erst lesen|Bilder anschauen|Später, wenn es schiefging|Welche Anleitung?
+Dein schönstes Geschenk|Etwas Selbstgemachtes|Gemeinsame Zeit|Etwas, das ich wirklich brauche|Eine Überraschung
+Deine Stelle auf der Tanzfläche|Mittendrin|Am Rand, wippend|Beim Essen|Ich bin die Tanzfläche
+Dein Gepäck für eine einsame Insel|Buch|Musik|Messer|Dich natürlich
+Dein liebstes Wetter|Knallsonne|Sommergewitter|Nebel|Dicke Schneeflocken
+Deine Reaktion auf eine Überraschungsfeier|Freudentränen|Fluchtplan|Kuchen suchen|Ich hab es gewusst
+Dein Orientierungssinn|Wie eine Brieftaube|Geht so|Nur mit Karte|Einmal im Kreis, bitte
+Deine schlimmste Hausarbeit|Abwasch|Bügeln|Bad putzen|Müll rausbringen
+Dein Stil beim Einkaufen|Streng nach Liste|Freestyle|Nur kurz rein, eine Stunde später|Schicken wir jemand anderen
+Dein liebster Teil vom Kuchen|Boden|Füllung|Glasur|Das Stück vom anderen
+Deine Reaktion auf einen schlechten Witz|Lauter lachen|Augen rollen|Einen schlechteren erzählen|Aufschreiben
+Dein Verhalten beim Brettspiel|Regelhüter|Schlechter Verlierer|Schummeln mit Charme|Hauptsache Snacks
+Deine liebste Farbe unter diesen|Blau|Grün|Rot|Gelb
+Dein Traumhaus|Hütte im Wald|Haus am Meer|Dachwohnung in der Stadt|Hausboot
+Deine Musik beim Putzen|Laut und peinlich|Etwas Ruhiges|Ein Podcast|Ich putze nicht
+Dein erster Gedanke bei einer Mahlzeit|Wo ist der Nachtisch?|Foto machen|Reicht das?|Danke fürs Kochen
+Dein Schlafstil|Wie ein Stein|Wie ein Seestern|Wie ein Deckendieb|Wie eine Burg aus Kissen
+Dein geheimes Vergnügen|Kitschfilme|Unter der Dusche singen|Käse direkt aus der Packung|Fremde Hunde grüßen
+Deine Rolle in einer Räuberbande|Kopf der Bande|Fluchtfahrer|Schmiere stehen|Beute zählen
+Dein liebster Feiertag|Weihnachten|Silvester|Geburtstag|Jeder Tag ohne Wecker
+Deine Art, dich zu entschuldigen|Mit Worten|Mit Essen|Mit einer Umarmung|Mit einem Witz
+Dein größtes Können|Zuhören|Organisieren|Leute zum Lachen bringen|Überall einschlafen
+Dein liebstes Gericht zum Selbermachen|Nudeln mit irgendwas|Etwas Gebackenes|Eintopf|Belegtes Brot de luxe
+Deine Zeit im Bad|Zwei Minuten|Zehn Minuten|Halbe Stunde|Es klopft schon jemand
+Dein Lieblingsmonster hier|Wolli, zählt das?|Irrlicht|Yeti|Der Drache
+Deine Taktik im Kampf|Mittenrein|Aus der Ferne|Hinter dem anderen|Schreiend im Kreis laufen
+Dein Wunsch bei einer Sternschnuppe|Reisen|Gesundheit|Mehr Zeit zu zweit|Verrate ich nicht, sonst geht er nicht in Erfüllung
+Deine Reaktion auf Regen ohne Schirm|Rennen|Tanzen|Schimpfen|Unterstellen und Leute gucken
+Dein Handyakku gerade|Randvoll|Halb|Unter zwanzig|Er lebt von Hoffnung
+Dein liebstes Obst|Beeren|Apfel|Mango und so|Wein ist auch Obst
+Dein erster Eindruck auf andere|Still|Lustig|Streng|Ein bisschen verpeilt
+Dein Tempo beim Spazierengehen|Marschieren|Schlendern|Alle zehn Meter stehen bleiben|Trägt mich jemand?
+Deine beste Eigenschaft im Streit|Ruhig bleiben|Schnell verzeihen|Recht haben|Vergessen, worum es ging
+Dein Umgang mit dem letzten Stück Pizza|Teilen|Höflich anbieten und hoffen|Weg ist es|Welches letzte Stück?
+Dein Lieblingsort auf der Insel|Am Steg|Am Feuer|In der Höhle|Im eigenen Bett
+Deine Zukunft im Alter|Garten voller Tomaten|Mit dem Wohnmobil unterwegs|Schaukelstuhl und Katze|Immer noch Monster hauen`.split('\n').map(z => z.split('|'));
+const FWER = `schläft zuerst ein?|lacht öfter über eigene Witze?|hat öfter recht? Also wirklich?|verläuft sich schneller?|würde allein im Wald länger durchhalten?|isst heimlich die Süßigkeiten?|braucht länger zum Fertigmachen?|singt lauter unter der Dusche?|hat zuerst „Ich mag dich“ gesagt?|fängt eher ein Gespräch mit Fremden an?|weint eher bei Filmen?|ist der bessere Koch?|vergisst mehr Geburtstage?|hat den besseren Musikgeschmack?|klaut nachts die Decke?|würde eher ein Huhn adoptieren?|gibt mehr Geld für Quatsch aus?|ist morgens schlechter gelaunt?|hat mehr Tabs offen?|würde einen Drachen eher streicheln als bekämpfen?|sagt öfter „nur noch fünf Minuten“?|ist hier öfter umgekippt?|tanzt besser?|verliert öfter die Schlüssel?|ist kitzliger?|würde auf einer einsamen Insel zuerst mit einer Kokosnuss reden?`.split('|');
+// Allein fragt Rosa nach dem Dorf. [wer, Frage, richtig, falsch, falsch, falsch]
+const FDORF = `rosa|liebster Tag im Jahr|Der Tag, an dem Emil zurückkam|Kuchentag|Aussaat|Der Tag nach dem Fest
+rosa|Rezept gegen alles|Suppe|Schlaf|Eisen|Tanzen
+rosa|Meinung zu Emils Orientierung|Rührend|Ausgezeichnet|Kenne ich nicht|Besser als ein Kompass
+bruno|häufigstes Wort|Hrm|Danke|Vielleicht|Hurra
+bruno|Lieblingsessen|Braten|Salat|Fischsuppe|Erdbeeren
+bruno|Meinung über Eisen|Es lügt nicht|Es rostet zu schnell|Zu laut|Holz ist besser
+bruno|heimliches Hobby|Hühnern Namen geben|Harfe|Tiefseetauchen|Schminken
+pip|beste Freundin von früher|Sarrak, die Sandkönigin|Eine Wolke|Bruno|Ein Karpfen
+pip|liebster Beruf|Tiersprecher|Bäcker|Pirat|Finanzbeamter
+pip|größtes Problem mit Hühnern|Sie behalten die Schleifen nicht|Sie singen falsch|Sie sind zu klug|Keins, Hühner sind perfekt
+pip|Flüsterwort|Pssst!|Hallo!|Achtung!|Mahlzeit!
+fina|liebste Zuhörer|Fische|Kinder|Möwen|Ihre Socken
+fina|seltenster Fang|Der Herzfisch|Ein Stiefel|Ein Kapitän|Eine zweite Angel
+fina|Rat fürs Leben|Leise sein|Laut sein|Mehr Zucker|Früh aufstehen
+fina|Schuhgeschichte|Ein Stiefel am Haken, und er passte|Sie besitzt keine|Aus Fischhaut|Von Rosa gehäkelt
+mira|Quelle für Wetterberichte|Sie hat nachgefragt|Ein Buch|Bruno|Ihr Knie
+mira|Lehrerin|Grimma, die Moorhexe|Oma Rosa|Niemand|Die Frostriesin
+mira|Umgang mit Gewinnern|In einen Frosch verwandeln, nur kurz|Applaus|Ignorieren|Ein Stück Kuchen
+theo|bester Freund|Ignar, der Drache|Ein Pferd|Sein Schwert|Knut
+theo|größte Schwäche|Singen|Schwimmen|Suppe|Ehrlichkeit
+theo|Lieblingsthema|Lieder über Niederlagen|Tomaten|Zinsen|Das Wetter
+emil|Weg nach Hause|Links. Oder rechts|Immer geradeaus|Mit dem Schiff|Gar nicht
+emil|Zeit unter der Erde|Zwanzig Jahre|Zwei Wochen|Ein Nachmittag|Hundert Jahre
+emil|Proviant in der Tiefe|Kuchen|Zwieback|Pilze|Hoffnung`.split('\n').map(z => z.split('|'));
+const wessen = n => /[sxzß]$/i.test(n) ? n + '’' : n + 's', fMisch = (n, r) => { const L = [...Array(n).keys()]; for (let i = n; i-- > 1;) { const j = r() * (i + 1) | 0; [L[i], L[j]] = [L[j], L[i]]; } return L; };
+FNAME.quiz = 'Herzfragen'; FSP.quiz = {
+  dauer: 400, n: 8, sitz: 1, platz: [[-1.1, 0, PI / 2], [1.1, 0, -PI / 2]], hoch: .56, blick: 0, cam: [0, 1.95, 5.2, 0, 1.75, -.4, 48], gut: S => S.gutN >= 5, uhr: S => `${Math.min(8, S.i + 1)}/8`,
+  // Neue Fragen zuerst. Bekanntes kommt ab der zweiten Runde wieder dazu
+  vorab(L) { const X = [], A = (Gl.fest || {}).a || {}, W1 = ((Gl.fest || {}).w) || {}; if (L.length < 2) { const m = (Gl.fest || {}).dk || {}; return fMisch(FDORF.length, Math.random).sort((a, b) => (m[a] || 0) - (m[b] || 0)).slice(0, this.n); } const Q = L.map(([, n]) => { const a = A[festWer(n)] || {}, M = fMisch(FFRAGEN.length, Math.random); return [M.filter(i => a[i] === undefined), M.filter(i => a[i] !== undefined)]; }), w = fMisch(FWER.length, Math.random).sort((a, b) => (W1[a] || 0) - (W1[b] || 0)); for (let i = 0, k = 0; i < this.n; i++) if (i % 3 === 2) X.push(-1 - w.shift()); else { const j = k++ % 2, [neu, alt] = Q[j]; X.push((k > 4 && me.fe.stufe && alt.length ? alt : neu.length ? neu : alt).shift()); } return X; },
+  start(S) { S.X = Array.isArray(S.x) && S.x.length === this.n ? S.x.map(v => v | 0) : [...Array(this.n).keys()]; S.i = 0; S.A = S.X.map(() => ({})); S.offen = -1; S.auf = 0; S.serie = 0; S.gutN = 0; S.tq = 0; S.pn = 0; S.karte = null; },
+  // Worum geht es? { titel, opt, wer: wessen Antwort gilt (null: beide müssen sich einig sein) }
+  frage(S, i) { const v = S.X[i]; if (!S.duo) { const [k, t, ...o] = FDORF[clamp(v, 0, FDORF.length - 1)], r = rng(S.saat + i * 77), M = fMisch(4, r); return { titel: `${wessen(NPC[k].n)} ${t}`, opt: M.map(j => o[j]), richtig: M.indexOf(0) }; } if (v < 0) return { titel: 'Wer von euch ' + FWER[clamp(-1 - v, 0, FWER.length - 1)], opt: S.L.slice().sort((a, b) => a.i - b.i).map(q => q.n), wer: null }; let k = 0; for (let j = 0; j < i; j++) if (S.X[j] >= 0) k++; const q = S.L.find(q => q.i === k % 2) || S.L[k % 2], [t, ...o] = FFRAGEN[clamp(v, 0, FFRAGEN.length - 1)]; return { titel: q.id === Net.me ? t : t.replace(/^Deine?/, wessen(q.n)), opt: o, wer: q, v }; },
+  step(S, raw) {
+    if (!S.ich || S.uhr < 0) return; if (S.fertig) { if (UI.panel !== 'wahl' && S.karte && me.fe && S.nach > .5) festGeh(); return; } if (S.karte && UI.panel !== 'wahl') return festGeh(); const b = festDer(S); if (S.duo && festFort(b)) { S.i = this.n; return; }
+    if (S.offen !== S.i && S.i < this.n) { S.offen = S.i; S.tq = 0; const f = S.f = this.frage(S, S.i); quizKarte(S, f.titel, f.opt, i => { this.setz(S, Net.me, i); festMelde(S, { i: S.i, a: i }); }); Klang.play('blatt'); }
+    if (S.auf > 0) { if ((S.auf -= raw) <= 0) S.i++; return; } S.tq += raw; const A = S.A[S.i]; if (!A) return; if (A[Net.me] === undefined && S.tq > 30) { this.setz(S, Net.me, -1); festMelde(S, { i: S.i, a: -1 }); } if (A[Net.me] !== undefined && (!S.duo || A[b.id] !== undefined)) this.aufloesen(S, A, b);
+  },
+  setz(S, wer, a) { const A = S.A[S.i]; if (A && A[wer] === undefined) A[wer] = a; },
+  aufloesen(S, A, b) {
+    const f = S.f, ich = A[Net.me], er = A[b.id], B = [...$('wl').children]; let gut, soll; if (!S.duo) { soll = f.richtig; gut = ich === soll; } else if (!f.wer) { soll = ich; gut = ich >= 0 && ich === er; } else { soll = A[f.wer.id]; gut = ich >= 0 && ich === er; } S.auf = 2.3; const treffer = !S.duo || !f.wer ? gut : gut && f.wer.id !== Net.me; if (gut) { S.gutN++; S.serie++; } else S.serie = 0;
+    B.forEach((e, i) => { e.disabled = true; if (i === soll && (S.duo ? f.wer || gut : 1)) e.classList.add('ja'); else if (i === ich || i === er) e.classList.add(!f.wer && S.duo ? 'halb' : 'nein'); }); if (treffer) festPunkte(S, S.P[Net.me] + 10 + 5 * Math.min(4, S.serie - 1)); if (!S.duo && S.r() < .55) S.P.npc += 10 + 5 * Math.min(2, S.pn++); Klang.play(gut ? 'perfekt' : 'plopp'); if (gut) heartsAt(S.ort.x, S.ort.y + 1.7, S.ort.z, S.duo ? 7 : 3);
+    if (S.duo && f.wer && f.wer.id === Net.me && ich >= 0) { const k = `fest.a.${festWer(me.name)}.${f.v}`, alt = (((Gl.fest || {}).a || {})[festWer(me.name)] || {})[f.v]; if (alt !== ich) gl(k, ich); } if (S.duo && f.wer && f.wer.id !== Net.me && soll >= 0) { const alt = (((Gl.fest || {}).a || {})[festWer(f.wer.n)] || {})[f.v]; if (alt !== undefined && alt !== soll && f.opt[alt]) $('wt').append(el('small', 'frueher', `Früher: ${f.opt[alt]}`)); }
+    if (S.duo && S.L[0].id === Net.me) { gl('fest.t.n', 1, 1); if (gut) gl('fest.t.g', 1, 1); if (!f.wer) gl('fest.w.' + (-1 - S.X[S.i]), 1, 1); } if (!S.duo) gl('fest.dk.' + S.X[S.i], gut ? 2 : 1, 1);
+  },
+  msg(S, m, wer) { if (m.i >= 0 && m.i < this.n && S.A[m.i][wer] === undefined) S.A[m.i][wer] = m.a | 0; }, ende(S) { return S.i >= this.n; },
+  titel(S) { const n = S.gutN, t = (Gl.fest || {}).t || {}; if (!S.duo) return [n >= 7 ? 'Dorfchronist' : n >= 4 ? 'Gut zugehört' : 'Neu hier?', `${n} von 8`]; return [n >= 8 ? 'Zwei Köpfe, ein Gedanke' : n >= 6 ? 'Ihr kennt euch' : n >= 4 ? 'Da geht noch was' : n >= 2 ? 'Ihr habt heute Abend viel zu bereden' : 'Freut mich, euch vorzustellen', `${n} von 8` + (t.n > 15 ? `, insgesamt ${Math.round((t.g || 0) / t.n * 100)} Prozent` : '')]; },
+  schluss(S) { if (S.ich && me.fe) quizKarte(S, S.duo ? 'Noch eine Runde?' : 'Noch acht Fragen?', ['Ja', 'Aufstehen'], i => i ? festGeh() : festStart(), 1); }, aus(S) { if (S.karte && UI.panel === 'wahl') { S.karte = null; UI.close(); } }
+};
+function quizKarte(S, titel, opt, f, mehr) {
+  if (UI.panel !== 'wahl') { UI.closeAll(); UI.panel = 'wahl'; $('wahl').hidden = $('fl2').hidden = $('zu').hidden = false; unlock(); } S.karte = titel; $('wt').textContent = titel; let da = false;
+  $('wl').replaceChildren(...opt.map((t, i) => { const b = el('button', 'wahlk frage'); b.append(el('b', '', t)); b.onclick = () => { if (da) return; da = true; Klang.play('plopp'); b.classList.add('an'); if (!mehr) for (const e of $('wl').children) e.disabled = true; f(i); }; return b; }));
+}
 function lukasDemo() { if (fLuk && fLuk.t !== G.t) fLuk.g.visible = false; if (FS && FS.sp === 'lukas') return; const o = festNaechst('lukas', 26); if (o) lukasMal(o, (Math.sin(G.t * 1.4) * .5 + .5) ** 1.5, 0, false); }
 function festNaechst(sp, bd) { let o = null; if (FEST && FEST.st > 1) for (const q of FEST.orte) if (q.sp === sp && dist2(q, me) < bd) { bd = dist2(q, me); o = q; } for (const p of fHeim) if (FTEIL[p.t] === sp && dist2(p, me) < bd && Math.abs(p.y - me.y) < 8) { bd = dist2(p, me); o = heimOrt(p); } return o; }
 // Eigene Kamera an der Bude: d.cam = [x, y, z, Ziel x, y, z, Öffnung] von der Bude aus
