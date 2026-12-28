@@ -35,9 +35,98 @@ var webFS embed.FS
 // ---------- Spielstand ----------
 type store struct {
 	sync.Mutex
-	docs  map[string]json.RawMessage
-	file  string
-	dirty bool
+	docs      map[string]json.RawMessage
+	file      string
+	dirty     bool
+	platte    sync.Mutex // immer nur einer schreibt
+	gesichert time.Time
+}
+
+// Erst daneben schreiben, wirklich auf die Platte bringen, dann umbenennen: Ein Absturz mittendrin lässt die alte Datei heil.
+func sicherSchreiben(ziel string, b []byte) error {
+	tmp := ziel + ".neu"
+	f, err := os.Create(tmp)
+	if err != nil {
+		return err
+	}
+	_, err = f.Write(b)
+	if err == nil {
+		err = f.Sync()
+	}
+	if e := f.Close(); err == nil {
+		err = e
+	}
+	if err == nil {
+		err = os.Rename(tmp, ziel)
+	}
+	return err
+}
+
+// Zu welcher Welt gehört der Eintrag? Nur "w<saat>_..." und "spieler/<saat>_..." hängen an einer Welt.
+func saatVon(p string) string {
+	for _, vor := range []string{"spieler/", "w"} {
+		if r, ok := strings.CutPrefix(p, vor); ok {
+			if s, _, ok := strings.Cut(r, "_"); ok {
+				if _, err := strconv.Atoi(s); err == nil {
+					return s
+				}
+			}
+		}
+	}
+	return ""
+}
+
+func saatAus(meta json.RawMessage) string {
+	var m struct {
+		Seed json.Number `json:"seed"`
+	}
+	if json.Unmarshal(meta, &m) != nil {
+		return ""
+	}
+	return m.Seed.String()
+}
+
+// Reste früherer Welten kann niemand mehr erreichen, sie machen die Datei nur groß.
+func (s *store) aufraeumen() {
+	jetzt := saatAus(s.docs["meta/welt"])
+	if jetzt == "" {
+		return
+	}
+	for k := range s.docs {
+		if a := saatVon(k); a != "" && a != jetzt {
+			delete(s.docs, k)
+			s.dirty = true
+		}
+	}
+}
+
+// Gehört das noch zu einer früheren Welt?
+func (s *store) veraltet(p string, d json.RawMessage) bool {
+	jetzt, a := saatAus(s.docs["meta/welt"]), saatVon(p)
+	return jetzt != "" && (a != "" && a != jetzt || p == "meta/welt" && saatAus(d) != jetzt)
+}
+
+// Neue Welt: die alte bleibt als Datei liegen (die letzten drei), im Spiel ist sie ganz weg.
+func (s *store) neueWelt(meta json.RawMessage) bool {
+	if saatAus(meta) == "" {
+		return false
+	}
+	s.Lock()
+	if b, err := json.Marshal(s.docs); err == nil && len(s.docs) > 0 {
+		vor := filepath.Join(filepath.Dir(s.file), "alte-welt-")
+		_ = sicherSchreiben(vor+time.Now().Format("2006-01-02-150405")+".json", b)
+		alte, _ := filepath.Glob(vor + "*.json")
+		sort.Strings(alte)
+		for len(alte) > 3 {
+			_ = os.Remove(alte[0])
+			alte = alte[1:]
+		}
+	}
+	s.docs = map[string]json.RawMessage{"meta/welt": meta}
+	s.dirty = true
+	s.Unlock()
+	s.flush()
+	return true
 }
 
 func saveDir() string {
@@ -73,20 +162,60 @@ func openStore() *store {
 			continue
 		}
 		m := map[string]json.RawMessage{}
-		if json.Unmarshal(b, &m) == nil {
+		if json.Unmarshal(b, &m) == nil && m != nil {
 			s.docs = m
 			if f == s.file {
-				_ = os.WriteFile(s.file+".sicherung", b, 0o644)
+				_ = sicherSchreiben(s.file+".sicherung", b)
 			} else {
-				fmt.Println("  Hinweis: Der Spielstand war beschädigt, die Sicherung wurde geladen.")
+				fmt.Println("  Hinweis: Der Spielstand war beschädigt oder fehlte, die Sicherung wurde geladen.")
 			}
 			break
 		}
+		_ = os.Rename(f, f+".kaputt") // nie überschreiben, vielleicht ist noch etwas zu retten
 	}
+	s.gesichert = time.Now()
+	s.aufraeumen()
 	return s
 }
 
+// Letzter Gruß eines Fensters, das gerade zugeht: {Pfad: Inhalt}. Kommt auch an, wenn der Tab schon weg ist.
+func (s *store) sichern(w http.ResponseWriter, r *http.Request) {
+	if u, err := url.Parse(r.Header.Get("Origin")); r.Method != "POST" || err != nil || u.Host != r.Host {
+		http.Error(w, "nein", http.StatusForbidden)
+		return
+	}
+	m := map[string]json.RawMessage{}
+	if json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&m) != nil {
+		http.Error(w, "unlesbar", http.StatusBadRequest)
+		return
+	}
+	s.Lock()
+	for p, d := range m {
+		if p == "" || len(p) > 300 || len(d) < 2 || s.veraltet(p, d) {
+			continue
+		}
+		if strings.HasPrefix(p, "spieler/") { // Fotos fehlen hier, die alten behalten
+			alt, neu := map[string]json.RawMessage{}, map[string]json.RawMessage{}
+			if json.Unmarshal(s.docs[p], &alt) == nil && json.Unmarshal(d, &neu) == nil {
+				for k, v := range neu {
+					alt[k] = v
+				}
+				if b, err := json.Marshal(alt); err == nil {
+					d = b
+				}
+			}
+		}
+		s.docs[p] = d
+	}
+	s.dirty = true
+	s.Unlock()
+	s.flush()
+	w.WriteHeader(http.StatusNoContent)
+}
+
 func (s *store) flush() {
+	s.platte.Lock()
+	defer s.platte.Unlock()
 	s.Lock()
 	if !s.dirty {
 		s.Unlock()
@@ -96,9 +225,9 @@ func (s *store) flush() {
 	s.dirty = false
 	s.Unlock()
 	if err == nil {
-		tmp := s.file + ".neu"
-		if err = os.WriteFile(tmp, b, 0o644); err == nil {
-			err = os.Rename(tmp, s.file)
+		if err = sicherSchreiben(s.file, b); err == nil && time.Since(s.gesichert) > 10*time.Minute {
+			s.gesichert = time.Now()
+			_ = sicherSchreiben(s.file+".sicherung", b)
 		}
 	}
 	if err != nil {
@@ -118,6 +247,8 @@ type client struct {
 	out  chan []byte
 	pres json.RawMessage
 	once sync.Once
+	tab  string    // welcher Browser-Tab
+	da   time.Time // zuletzt etwas gehört
 }
 
 func (c *client) close() { c.once.Do(func() { _ = c.conn.Close() }) }
@@ -191,10 +322,11 @@ func readMsg(r *bufio.Reader) (byte, []byte, error) {
 
 type hub struct {
 	sync.Mutex
-	cs   map[string]*client
-	next int
-	st   *store
-	port int
+	cs    map[string]*client
+	next  int
+	st    *store
+	port  int
+	start string // Kennung dieses Programmlaufs
 }
 
 type wire struct {
@@ -247,17 +379,30 @@ func (h *hub) ws(w http.ResponseWriter, r *http.Request) {
 	h.Lock()
 	h.next++
 	c := &client{id: "s" + strconv.FormatInt(time.Now().UnixMilli()%1e6, 36) + strconv.Itoa(h.next), conn: conn, out: make(chan []byte, 1024), pres: json.RawMessage("{}")}
+	c.tab, c.da = r.URL.Query().Get("t"), time.Now()
+	// Derselbe Tab kommt nach einem Funkloch zurück: seine alte, stumme Verbindung sofort vergessen
+	var geister []string
+	for id, o := range h.cs {
+		if c.tab != "" && o.tab == c.tab && time.Since(o.da) > 7*time.Second {
+			delete(h.cs, id)
+			o.close()
+			geister = append(geister, id)
+		}
+	}
 	peers := map[string]json.RawMessage{}
 	for id, o := range h.cs {
 		peers[id] = o.pres
 	}
-	c.out <- enc(map[string]any{"a": "hallo", "id": c.id, "peers": peers, "adressen": addresses(h.port)})
+	c.out <- enc(map[string]any{"a": "hallo", "id": c.id, "peers": peers, "adressen": addresses(h.port), "start": h.start})
 	h.cs[c.id] = c
 	n := len(h.cs)
 	h.Unlock()
+	for _, id := range geister {
+		h.cast(c.id, enc(wire{A: "bye", P: id}), false)
+	}
 	fmt.Printf("  %s  Ein Laptop ist verbunden (%d gesamt)\n", time.Now().Format("15:04"), n)
 	go func() {
-		t := time.NewTicker(15 * time.Second)
+		t := time.NewTicker(4 * time.Second)
 		defer t.Stop()
 		defer c.close()
 		for {
@@ -270,7 +415,9 @@ func (h *hub) ws(w http.ResponseWriter, r *http.Request) {
 				}
 				err = writeFrame(conn, 1, b)
 			case <-t.C:
-				err = writeFrame(conn, 9, nil)
+				if err = writeFrame(conn, 9, nil); err == nil {
+					err = writeFrame(conn, 1, []byte(`{"a":"lebt"}`)) // daran merkt der Browser, dass die Leitung steht
+				}
 			}
 			if err != nil {
 				return
@@ -285,11 +432,14 @@ func (h *hub) ws(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	for {
-		_ = conn.SetReadDeadline(time.Now().Add(70 * time.Second))
+		_ = conn.SetReadDeadline(time.Now().Add(25 * time.Second))
 		op, p, err := readMsg(rw.Reader)
 		if err != nil || op == 8 {
 			break
 		}
+		h.Lock()
+		c.da = time.Now()
+		h.Unlock()
 		if op != 1 {
 			continue
 		}
@@ -328,6 +478,12 @@ func (h *hub) ws(w http.ResponseWriter, r *http.Request) {
 				continue
 			}
 			h.st.Lock()
+			// Wer noch in der alten Welt steckt, darf die neue nicht überschreiben
+			if m.A == "set" && h.st.veraltet(m.P, m.D) {
+				h.st.Unlock()
+				reply(m.I, false)
+				continue
+			}
 			if m.A == "del" {
 				for k := range h.st.docs {
 					if k == m.P || strings.HasPrefix(k, m.P+"/") {
@@ -340,14 +496,19 @@ func (h *hub) ws(w http.ResponseWriter, r *http.Request) {
 			h.st.dirty = true
 			h.st.Unlock()
 			reply(m.I, true)
+		case "neu":
+			reply(m.I, h.st.neueWelt(m.D))
 		}
 	}
 	h.Lock()
+	_, da := h.cs[c.id]
 	delete(h.cs, c.id)
 	n = len(h.cs)
 	h.Unlock()
 	c.close()
-	h.cast(c.id, enc(wire{A: "bye", P: c.id}), false)
+	if da {
+		h.cast(c.id, enc(wire{A: "bye", P: c.id}), false)
+	}
 	h.st.flush()
 	fmt.Printf("  %s  Ein Laptop hat das Spiel verlassen (%d übrig)\n", time.Now().Format("15:04"), n)
 }
@@ -447,11 +608,12 @@ func main() {
 		os.Exit(1)
 	}
 	st := openStore()
-	h := &hub{cs: map[string]*client{}, st: st, port: port}
+	h := &hub{cs: map[string]*client{}, st: st, port: port, start: strconv.FormatInt(time.Now().UnixNano(), 36)}
 	sub, _ := fs.Sub(webFS, "web")
 	files := http.FileServer(http.FS(sub))
 	mux := http.NewServeMux()
 	mux.HandleFunc("/ws", h.ws)
+	mux.HandleFunc("/sichern", st.sichern)
 	mux.HandleFunc("/inselherz", func(w http.ResponseWriter, r *http.Request) { io.WriteString(w, "inselherz") })
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-cache")

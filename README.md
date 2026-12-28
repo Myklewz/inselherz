@@ -27,6 +27,7 @@ Der Browser öffnet sich von selbst. Auf dem Titelbild steht die Adresse für de
 
 - Das Startfenster offen lassen, solange ihr spielt.
 - Gespeichert wird automatisch im Ordner `Spielstand` auf dem Laptop, der das Spiel startet. Ordner kopieren = Sicherung.
+- „Neue Welt“ legt die bisherige als `alte-welt-….json` in denselben Ordner (die letzten drei). Zum Zurückholen das Spiel beenden und sie in `welt.json` umbenennen.
 - Vorrat, Level, Talente, Werkzeug und Ausrüstungsschrank gehören euch beiden. Am Namen hängt nur, was die eigene Figur gerade trägt, also immer denselben nehmen.
 - Ruckelt es, stellt sich die Grafik von selbst herunter. Im Pausenmenü lässt sie sich fest wählen. Unter `chrome://gpu` sollte „Hardware accelerated“ stehen.
 - Wer im selben WLAN die Adresse kennt, kann mitspielen.
@@ -41,9 +42,11 @@ Der Browser öffnet sich von selbst. Auf dem Titelbild steht die Adresse für de
 | `main.go` | Spielserver: liefert das Spiel aus, verbindet die Spieler, speichert |
 | `web/js/daten.js` | Alle Inhalte: Rohstoffe, Rezepte, Waffen, Monster, Inseln, Dorf |
 | `web/js/welt.js` | Gelände, Höhlen, Pflanzen, Meer, Himmel |
+| `web/js/optik.js` | Farbwelten der Inseln, Licht, Dunst, Himmel, Wolken, Wasser |
 | `web/js/figuren.js` | 3D-Modelle für Figuren, Monster, Hüte, Begleiter |
 | `web/js/bauen.js` | Hausbau und Felder |
 | `web/js/netz.js` | Verbindung und Speichern |
+| `web/js/uebergabe.js` | Wer rechnet die Welt, Übernahme, Funkloch, gleiche Namen, neue Welt |
 | `web/js/spiel.js` | Spieler, Abbauen, Kämpfen |
 | `web/js/rpg.js` | Level, Beute, Aufträge, Angeln |
 | `web/js/geschichte.js` | Hauptgeschichte, Gespräche, Briefe, besondere Orte, Dorfhäuser, Zwischenszenen |
@@ -52,8 +55,12 @@ Der Browser öffnet sich von selbst. Auf dem Titelbild steht die Adresse für de
 | `web/js/sinn.js` | Höhlen, Schreine, Gemütlichkeit, Rezepte entdecken |
 | `web/js/leben.js` | Gesten, Fotos, Tagesablauf im Dorf, Tiere, Nordlicht, Umgebungsklang |
 | `web/js/wir.js` | Gemeinsamer Fortschritt, Vorratslager, Abgleich, Grafikstufen |
+| `web/js/waende.js` | Wände und Dächer schützen, Türen fallen zu |
+| `web/js/wegweiser.js` | Zeigt, wo die Hauptaufgabe weitergeht |
 | `web/js/gegner.js` | Verhalten von Monstern und Bossen |
-| `web/js/start.js`, `ui.js`, `klang.js` | Hauptschleife und Reisen, Menüs, Töne |
+| `web/js/menue.js`, `komfort.js` | Vorrat, Ausrüstung, Herstellen, Karte; Einstellungen, Tasten, Pause, Zeigen, Bauhelfer |
+| `web/js/start.js`, `ui.js` | Hauptschleife und Reisen, Menüs |
+| `web/js/synth.js`, `musik.js`, `klang.js` | Klangerzeuger, Partituren und Spieler, Mischpult und Geräusche |
 
 Nach Änderungen baut `bash bauen.sh` beide Programme neu (braucht Go). Haben sich Inhalte geändert, danach `node werkzeug/wiki.js` (braucht Node und Playwright) und noch einmal `bash bauen.sh`, dann stimmt auch das Wiki wieder.
 
