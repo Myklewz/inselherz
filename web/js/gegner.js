@@ -150,7 +150,7 @@ function hindernis(m, d, ox, oz, dt) { if (m.blocked && m.ground) { const q = m.
 
 function mobVisual(dt) {
   const gast = !Net.isHost(), k = 1 - Math.exp(-11 * dt); for (const m of G.mobs.values()) {
-    m.flash -= dt; if (gast && m.tx !== undefined) { m.x = lerp(m.x, m.tx, k); m.y = lerp(m.y, m.ty, k); m.z = lerp(m.z, m.tz, k); m.yaw = turn(m.yaw, m.tyaw, k); }
+    m.flash -= dt; if (gast && m.tx !== undefined) if (m.fl && G.gastT) FLUSS.lies(m.fl, G.gastT, m); else { m.x = lerp(m.x, m.tx, k); m.y = lerp(m.y, m.ty, k); m.z = lerp(m.z, m.tz, k); m.yaw = turn(m.yaw, m.tyaw, k); }
     m.o.root.position.set(m.x, m.y, m.z); m.o.root.rotation.y = m.yaw; animMob(m.o, m, dt, G.t); if (m.aura) m.aura.rotation.y = G.t * 2; const d = MOB[m.type]; if (d.foe && !d.boss) wesenBild(m, d, dt);
   } stepSterbende(dt);
 }

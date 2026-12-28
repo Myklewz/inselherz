@@ -92,3 +92,27 @@ const SYM = {
   }
 };
 SYM.start();
+
+// ===============================================================
+// Weiche Bewegung übers Netz: Die Post vom anderen Laptop kommt mal früher, mal später. Jede trägt ihre
+// Uhrzeit, und gezeigt wird immer der Augenblick vor gut einem Zehntel, zwischen zwei Nachrichten gemittelt.
+// ===============================================================
+const FLUSS = {
+  N: 6,
+  neu() { return { n: 0, off: 0, zit: 40, T: new Float64Array(6), X: new Float32Array(6), Y: new Float32Array(6), Z: new Float32Array(6), W: new Float32Array(6) }; },
+  // Uhr eines Laptops: kürzeste Laufzeit und wie sehr sie schwankt
+  uhr(u, ts, jetzt) { const o = jetzt - ts; if (!u.an || Math.abs(o - u.off) > 1500) { u.an = 1; u.off = o; u.zit = 30; return; } u.off = o < u.off ? o : u.off + (o - u.off) * .004; u.zit = Math.max(o - u.off, u.zit * .985); },
+  // Welcher Augenblick wird gerade gezeigt? Läuft gleichmäßig weiter und holt nur sanft auf
+  zeit(u, jetzt) { const soll = jetzt - u.off - clamp(80 + u.zit, 95, 210); const dt = jetzt - (u.lj || jetzt); u.lj = jetzt; if (u.z === undefined || Math.abs(soll - u.z) > 400) u.z = soll; else { u.z += dt; u.z += (soll - u.z) * Math.min(1, dt * .003); } return u.z; },
+  dazu(p, t, x, y, z, w, sprung) {
+    const N = this.N; if (p.n) { const i = p.n - 1; if (t <= p.T[i]) return; if (Math.hypot(x - p.X[i], z - p.Z[i]) > sprung) p.n = 0; }
+    if (p.n === N) { p.T.copyWithin(0, 1); p.X.copyWithin(0, 1); p.Y.copyWithin(0, 1); p.Z.copyWithin(0, 1); p.W.copyWithin(0, 1); p.n--; }
+    const i = p.n++; p.T[i] = t; p.X[i] = x; p.Y[i] = y; p.Z[i] = z; p.W[i] = w;
+  },
+  // Schreibt x, y, z, yaw nach o. Fehlt Nachschub, geht es ein Zehntel geradeaus weiter
+  lies(p, t, o) {
+    const n = p.n; if (!n) return; let i = n - 1; while (i > 0 && p.T[i - 1] > t) i--; // T[i-1] <= t
+    if (n === 1 || t <= p.T[0]) { const j = n === 1 ? 0 : 0; o.x = p.X[j]; o.y = p.Y[j]; o.z = p.Z[j]; o.yaw = p.W[j]; return; }
+    const a = i - 1, d = p.T[i] - p.T[a], k = Math.min((t - p.T[a]) / d, 1 + 100 / d); o.x = p.X[a] + (p.X[i] - p.X[a]) * k; o.y = p.Y[a] + (p.Y[i] - p.Y[a]) * Math.min(k, 1); o.z = p.Z[a] + (p.Z[i] - p.Z[a]) * k; o.yaw = turn(p.W[a], p.W[i], Math.min(k, 1));
+  }
+};
