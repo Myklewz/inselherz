@@ -88,8 +88,15 @@ function setDoor(id, o) { const p = St.pieces.get(id); if (!p || !p.leaf) return
 function clearPieces() { for (const id of [...St.pieces.keys()]) delPiece(id); bgrid.clear(); St.ops.length = 0; St.gone.clear(); }
 
 // Strahl gegen Quader
-function rayBox(o, d, b, max) { let t0 = 0, t1 = max; for (const [p, v, a, c] of [[o.x, d.x, b.x0, b.x1], [o.y, d.y, b.y0, b.y1], [o.z, d.z, b.z0, b.z1]]) { if (Math.abs(v) < 1e-7) { if (p < a || p > c) return Infinity; continue; } let u = (a - p) / v, w = (c - p) / v; if (u > w) [u, w] = [w, u]; if (u > t0) t0 = u; if (w < t1) t1 = w; if (t0 > t1) return Infinity; } return t0; }
-function rayPieces(o, d, max, any) { let best = max, hit = null; const mx = o.x + d.x * max / 2, mz = o.z + d.z * max / 2; boxesNear(mx, mz, max / 2 + 1, b => { const t = rayBox(o, d, b, best); if (t < best) { best = t; hit = b.p; } }); if (any) for (const p of St.pieces.values()) if (!PIECE[p.t].b.length && Math.hypot(p.x - mx, p.z - mz) < max) { const t = rayBox(o, d, { x0: p.x - .3, x1: p.x + .3, z0: p.z - .3, z1: p.z + .3, y0: p.y, y1: p.y + (flachT(p.t) ? .1 : 1.2) }, best); if (t < best) { best = t; hit = p; } } return hit ? { t: best, p: hit } : null; }
+function rayBox(o, d, b, max) {
+  let t0 = 0, t1 = max, u, w;
+  if (Math.abs(d.x) < 1e-7) { if (o.x < b.x0 || o.x > b.x1) return Infinity; } else { u = (b.x0 - o.x) / d.x; w = (b.x1 - o.x) / d.x; if (u > w) { const q = u; u = w; w = q; } if (u > t0) t0 = u; if (w < t1) t1 = w; if (t0 > t1) return Infinity; }
+  if (Math.abs(d.y) < 1e-7) { if (o.y < b.y0 || o.y > b.y1) return Infinity; } else { u = (b.y0 - o.y) / d.y; w = (b.y1 - o.y) / d.y; if (u > w) { const q = u; u = w; w = q; } if (u > t0) t0 = u; if (w < t1) t1 = w; if (t0 > t1) return Infinity; }
+  if (Math.abs(d.z) < 1e-7) { if (o.z < b.z0 || o.z > b.z1) return Infinity; } else { u = (b.z0 - o.z) / d.z; w = (b.z1 - o.z) / d.z; if (u > w) { const q = u; u = w; w = q; } if (u > t0) t0 = u; if (w < t1) t1 = w; if (t0 > t1) return Infinity; }
+  return t0;
+}
+let _rO = null, _rD = null, _rB = 0, _rHit = null; const _rBox = b => { const t = rayBox(_rO, _rD, b, _rB); if (t < _rB) { _rB = t; _rHit = b.p; } };
+function rayPieces(o, d, max, any) { _rO = o; _rD = d; _rB = max; _rHit = null; const mx = o.x + d.x * max / 2, mz = o.z + d.z * max / 2; boxesNear(mx, mz, max / 2 + 1, _rBox); let best = _rB, hit = _rHit; if (any) for (const p of St.pieces.values()) if (!PIECE[p.t].b.length && Math.hypot(p.x - mx, p.z - mz) < max) { const t = rayBox(o, d, { x0: p.x - .3, x1: p.x + .3, z0: p.z - .3, z1: p.z + .3, y0: p.y, y1: p.y + (flachT(p.t) ? .1 : 1.2) }, best); if (t < best) { best = t; hit = p; } } return hit ? { t: best, p: hit } : null; }
 function rayTerrain(o, d, max) { let p = 0; for (let t = 0; t < max; t += .15) { if (D(o.x + d.x * t, o.y + d.y * t, o.z + d.z * t) > 0) { let a = p, b = t; for (let i = 0; i < 6; i++) { const m = (a + b) / 2; D(o.x + d.x * m, o.y + d.y * m, o.z + d.z * m) > 0 ? b = m : a = m; } return b; } p = t; } return Infinity; }
 
 const flachT = t => t === 'teppich' || t === 'weg';

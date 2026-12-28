@@ -610,15 +610,12 @@ func main() {
 	st := openStore()
 	h := &hub{cs: map[string]*client{}, st: st, port: port, start: strconv.FormatInt(time.Now().UnixNano(), 36)}
 	sub, _ := fs.Sub(webFS, "web")
-	files := http.FileServer(http.FS(sub))
+	files := neueAuslage(sub)
 	mux := http.NewServeMux()
 	mux.HandleFunc("/ws", h.ws)
 	mux.HandleFunc("/sichern", st.sichern)
 	mux.HandleFunc("/inselherz", func(w http.ResponseWriter, r *http.Request) { io.WriteString(w, "inselherz") })
-	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Cache-Control", "no-cache")
-		files.ServeHTTP(w, r)
-	})
+	mux.Handle("/", files)
 	go func() {
 		for range time.Tick(3 * time.Second) {
 			st.flush()

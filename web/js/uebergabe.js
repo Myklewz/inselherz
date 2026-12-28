@@ -21,7 +21,7 @@ function abschriftLesen(a) { const L = G.isl === 5 ? W.rooms : W.camps; if (Arra
 // ---- Neu bestimmt: Monster mit ihren echten Werten, ihrem Lager und ihrem Raum übernehmen
 function uebernehmen() {
   for (const m of G.mobs.values()) {
-    if (m.tx === undefined) continue; const d = MOB[m.type], f = m.hp / m.max; m.max = m.max0 || d.hp; m.hp = Math.max(1, f * m.max); m.tx = undefined; if (G.ev && d.foe) m.wut = 90;
+    if (m.tx === undefined) continue; const d = MOB[m.type], f = m.hp / m.max; m.max = m.max0 || d.hp; m.hp = Math.max(1, f * m.max); m.tx = m.fl = undefined; if (G.ev && d.foe) m.wut = 90;
     if (d.boss) { const a = G.isl === 5 ? W.ende : d.neben ? m : W.altar; if (a) { m.ax = a.x; m.az = a.z; } if (G.isl === 5 && W.ende) m.raum = W.ende.i; bmUebernehmen(m); continue; }
     if (!d.foe) continue;
     if (G.isl === 5) { let b = null, bd = 1e9; for (const q of W.rooms) { const e = dist2(q, m) - q.r; if (e < bd) { bd = e; b = q; } } if (b) m.raum = b.i; continue; }
