@@ -85,7 +85,7 @@ Net.on('rk', o => { if (G.state === 'spiel') rkFx(o); });
 function elMob(m, d, dt) {
   if (m.mark > 0) m.mark -= dt; if (m.markZu > 0) m.markZu -= dt; if (m.nass > 0) m.nass -= dt; if (m.nassZu > 0) m.nassZu -= dt; if (m.sproed > 0) m.sproed -= dt; if (m.frostZu > 0) m.frostZu -= dt; if (m.taub > 0) m.taub -= dt; if (m.taubZu > 0) m.taubZu -= dt; if (m.blind > 0) m.blind -= dt; if (m.puffZu > 0) m.puffZu -= dt; if (m.funkZu > 0) m.funkZu -= dt; if (m.kaltT > 0 && (m.kaltT -= dt) <= 0) m.kalt = 0;
   if (!d.foe) return false; if ((m.nT = (m.nT ?? (m.id % 10) * .05) - dt) <= 0) { m.nT = .5; if (inWater(m.x, m.y + .3, m.z) || imRegen(m.x, m.y, m.z)) { if (m.brand > 0) m.brand = 0; elNass(m, 3, 0); } }
-  if (m.brand > 0) { m.brand -= dt; m.bT = (m.bT || 0) + dt; if (m.bT > .7) { m.bT = 0; const q = Math.max(1, Math.round(m.brandD)); UI.zahl(m.x, m.y + m.h, m.z, q, 'feuer'); mobHit(m, { d: q, tick: 1 }, 0, 0, m.wF || Net.me); return m.hp <= 0 || !G.mobs.has(m.id); } } return false;
+  if (m.brand > 0) { m.brand -= dt; m.bT = (m.bT || 0) + dt; if (m.bT > .7) { m.bT = 0; const q = Math.max(1, Math.round(m.brandD)); UI.zahl(m.x, m.y + m.h, m.z, q, 'feuer'); mobHit(m, { d: q, tick: 1, still: 1 }, 0, 0, m.wF || Net.me); return m.hp <= 0 || !G.mobs.has(m.id); } } return false;
 }
 // Wer im Dampf steht, sieht nichts und wird nicht gesehen
 function elBlind(m, T) { if (MOB[m.type].boss || !T) return false; if (m.blind > 0) return true; for (const f of elF) if (f.t === 'dampf' && Math.hypot(T.x - f.x, T.z - f.z) < f.r * .8 && Math.abs(T.y - f.y) < 3 && Math.hypot(m.x - f.x, m.z - f.z) > f.r + 1.5) return true; return false; }
