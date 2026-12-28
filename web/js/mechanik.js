@@ -29,6 +29,7 @@ const bmKreis = (m, n, r, a = 0) => Array.from({ length: n }, (_, i) => bmDing(m
 // ---- Ablauf beim rechnenden Laptop. Liefert true, wenn die Mechanik den Boss gerade selbst führt
 function bmTakt(m, d, dt) {
   const B = BM[m.type]; if (!B) return false; if (BZ.id && BZ.id !== m.id && G.mobs.has(BZ.id)) return false; if (BZ.id !== m.id) bmNeu(m, B);
+  if (G.isl === 5 && W.ende && m.ax !== undefined && (Math.abs(m.y - W.ende.y) > 9 || Math.hypot(m.x - m.ax, m.z - m.az) > W.ende.r + 5)) { m.x = m.ax; m.z = m.az; m.y = W.ende.y + .3; m.vy = 0; } // nie in den Fels verirrt
   m.gvx = m.gvz = 0; m.mh = 0; m.mcd = (m.mcd ?? 6) - dt; m.hsz = (m.hsz || 0) - dt; if (BZ.t > 0) BZ.t -= dt; for (const q of BZ.D) if (q.t > 0) q.t = Math.max(0, q.t - dt); for (const w of BZ.W) if (w.t > 0) w.t -= dt;
   if (m.st === 8) { if (m.tm <= 0) m.st = 0; return true; }
   if (BZ.s === 2) { m.st = 7; if (B.offen) B.offen(m, d, dt); if (BZ.t <= 0) bmZu(m, B); return true; }
@@ -108,7 +109,7 @@ BM.boss1 = {
 };
 // Isra: friert ein, was wehtut. Feuer aus den Schalen zu ihr tragen, bis sie weint. Im Schneesturm ist nur am Feuer Leben
 BM.boss2 = {
-  neu(m) { BZ.D = bmKreis(m, 4, 9, 1); this.zu(); }, halb() { this.zu(); }, zu() { BZ.p = 2 + (bmZwei() ? BZ.ph : 0); },
+  neu(m) { BZ.D = bmKreis(m, 4, 9, 1); this.zu(); }, halb() { this.zu(); }, zu() { BZ.p = 2 + (bmZwei() ? 1 + BZ.ph : 0); },
   takt(m, d, dt) {
     for (const q of BZ.D) if (q.a === 0 && q.t <= 0) q.a = 1; BZ.W = BZ.W.filter(w => w.t > 0 && bmWer(w.id));
     for (const p of wache()) {
@@ -132,7 +133,7 @@ BM.boss3 = {
   takt(m, d, dt) {
     if (BZ.z === 1) {
       const q = BZ.D[BZ.p]; m.st = 0; m.kx = m.kz = 0; if (q) { m.x = q.x; m.z = q.z; } if (zuT) m.yaw = turn(m.yaw, zF, dt * 6);
-      if ((m.sal -= dt) <= 0) { m.sal = 3.2; const P = wache(); if (P.length) BZ.D.forEach((q, i) => { if (q.a) return; const p = P[i % P.length], a = Math.atan2(p.x - q.x, p.z - q.z), L = Math.hypot(p.x - q.x, p.z - q.z) || 1, y = q.y + 1.9, v = 8; if (!wandZw(q.x, y, q.z, q.x + Math.sin(a), y, q.z + Math.cos(a))) shoot('gift', q.x + Math.sin(a), y, q.z + Math.cos(a), Math.sin(a) * v, (p.y + .9 - y) / L * v, Math.cos(a) * v, 'mob', +(d.dmg * .45 * mult().dmg).toFixed(1)); }); }
+      if ((m.sal -= dt) <= 0) { m.sal = 3.2; const P = wache(); m.sag = !m.sag; if (P.length) BZ.D.forEach((q, i) => { if (q.a || i % 2 == m.sag) return; const p = P[i % P.length], a = Math.atan2(p.x - q.x, p.z - q.z), L = Math.hypot(p.x - q.x, p.z - q.z) || 1, y = q.y + 1.9, v = 8; if (!wandZw(q.x, y, q.z, q.x + Math.sin(a), y, q.z + Math.cos(a))) shoot('gift', q.x + Math.sin(a), y, q.z + Math.cos(a), Math.sin(a) * v, (p.y + .9 - y) / L * v, Math.cos(a) * v, 'mob', +(d.dmg * .4 * mult().dmg).toFixed(1)); }); }
       if (BZ.t <= 0) { BZ.z = 0; BZ.D = []; m.mcd = 9; m.cd = 1.2; rundum(m, d, 14, 8); } return true;
     }
     if (m.mcd <= 0 && zuT && m.st === 0) { this.start(m); return true; } return false;
@@ -147,7 +148,7 @@ BM.boss4 = {
   takt(m, d, dt) {
     const S = BZ.D[4]; BZ.W = BZ.W.filter(w => w.t > 0 && bmWer(w.id)); BZ.D.forEach((q, i) => { if (i < 4 && !q.a && q.t <= 0) q.a = 1; });
     if (S && S.a === 1) for (const p of wache()) if (Math.hypot(p.x - S.x, p.z - S.z) < 1.7) { S.a = 0; BZ.W = [{ id: p.id, t: 14, a: 0 }]; break; }
-    if (BZ.z === 1) { m.st = 5; m.dur = m.tm = 1; m.mh = 4.4; const A = bmA(m), r = bmRad(11), a = m.flw; bmGeh(m, A.x + Math.sin(a) * r, A.z + Math.cos(a) * r, 9); const p = bmWer(BZ.W[0] && BZ.W[0].id) || zuT; if (p) m.yaw = turn(m.yaw, Math.atan2(p.x - m.x, p.z - m.z), dt * 9); if (BZ.t > 0 || !p) return true; this.feuer(m, d, p); return true; }
+    if (BZ.z === 1) { m.st = 5; m.dur = m.tm = 1; m.mh = 4.4; const A = bmA(m), r = G.isl === 5 ? 6.5 : 11, a = m.flw; bmGeh(m, A.x + Math.sin(a) * r, A.z + Math.cos(a) * r, 9); const p = bmWer(BZ.W[0] && BZ.W[0].id) || zuT; if (p) m.yaw = turn(m.yaw, Math.atan2(p.x - m.x, p.z - m.z), dt * 9); if (BZ.t > 0 || !p) return true; this.feuer(m, d, p); return true; }
     if (BZ.z === 2) {
       m.mh = 4.4; m.st = 4; if (BZ.t > 0) return true; const w = BZ.W[0], p = w && bmWer(w.id), a = m.yaw, imF = q => { let k = Math.atan2(q.x - m.x, q.z - m.z) - m.fa; k = Math.atan2(Math.sin(k), Math.cos(k)); return Math.abs(k) < .68; };
       if (p && imF(p)) { BZ.W = []; m.mcd = 13; BZ.p = 0; bmAuf(m, 8.5); return true; }
@@ -322,7 +323,7 @@ function bmLicht() { if (!BZ.id) return; for (let i = 0; i < bmO.length; i++) { 
 // ---- Eigene Angriffe und Kraft je Boss, passend zur Mechanik
 const BOSSWERTE = {
   boss0: { hp: 9500, pat: ['slam', 'throw', 'leap'], pat2: ['ring'] }, boss1: { hp: 5400, pat: ['charge', 'fan', 'burrow'], pat2: ['rain'] }, boss2: { hp: 4200, pat: ['slam', 'fan', 'rain'], pat2: ['nova'] },
-  boss3: { hp: 4100, dmg: 22, pat: ['tele', 'fan', 'pool'], pat2: ['rain'] }, boss4: { hp: 3000, dmg: 23, pat: ['breath', 'leap', 'slam'], pat2: ['fan', 'charge'] },
+  boss3: { hp: 4100, dmg: 18, pat: ['tele', 'fan', 'pool'], pat2: ['rain'] }, boss4: { hp: 3000, dmg: 23, pat: ['breath', 'leap', 'slam'], pat2: ['fan', 'charge'] },
   nb_glibber: { hp: 6800, pat: ['leap', 'slam'], pat2: ['nova'] }, nb_pilz: { hp: 7000, pat: ['pool', 'fan', 'slam'], pat2: ['summon'] }, nb_mumie: { hp: 3500, pat: ['throw', 'fan', 'tele'], pat2: ['summon'] }, nb_wolf: { hp: 3100, pat: ['leap', 'slam'], pat2: ['nova'] },
-  nb_frosch: { hp: 3700, dmg: 21, pat: ['leap', 'fan'], pat2: ['pool', 'rain'] }, nb_golem: { hp: 3700, dmg: 25, pat: ['slam', 'throw', 'breath'], pat2: ['rain'] }, nb_stern: { pat: ['nova', 'fan', 'rain'], pat2: ['ring'] }
+  nb_frosch: { hp: 3700, dmg: 21, pat: ['leap', 'fan'], pat2: ['pool', 'rain'] }, nb_golem: { hp: 4000, dmg: 25, pat: ['slam', 'throw', 'breath'], pat2: ['rain'] }, nb_stern: { pat: ['nova', 'fan', 'rain'], pat2: ['ring'] }
 }; for (const k in BOSSWERTE) Object.assign(MOB[k], BOSSWERTE[k]);
