@@ -59,11 +59,16 @@ const FBUDE = {
     auf: [...fMarkise(3.9, 2.7, 2.85, 0, FTUERK, FCREM, 7, .16), ...HUTGEO.papier().map(([g, c, m]) => [g, c, at(-.9, .62, .85).multiply(m)]), ...HUTGEO.lampionh().map(([g, c, m]) => [g, c, at(-.25, .62, .85).multiply(m)]), [box(.42, .3, .34), '#a5663c', at(.5, 1.15, .85)], ...[-.1, .06, .16].map((x, i) => [cone(.05, .34, 5), [FROT, FGELB, FLILA][i], at(.5 + x, 1.42, .85)]), [heartGeo(.13), '#ff5d78', at(1.15, 1.16, .9)], [box(.3, .04, .22), '#fff', at(1.15, 1.02, .85)], ...[...Array(6)].map((_, i) => [i % 2 ? ball(.17, 8, 6) : box(.28, .28, .28), [FROT, FGELB, FLILA, FTUERK][i % 4], at(-1.3 + i * .52, 2.05, -.95)])],
     box: [[-1.8, -1, .55, 1.8, 1, 1.15], [-1.8, -1, -1.25, 1.8, 2.6, -1.05]], licht: [[-1.7, 2.55, 1.35, '#8ff0dc'], [1.7, 2.55, 1.35, '#8ff0dc'], [0, 2.5, 1.4, '#ffd98a']], wirt: ['mira', 'emil', 'fina', 'theo', 'pip'], steht: [0, -.1, 0], tu: () => festTausch(), n: 'Tauschbude', vorn: [0, 1.6]
   }),
+  lukas: () => ({
+    fix: [[cyl(1.5, 1.6, 1.1, 10), ST[1], at(0, -.48, .5)], [box(1.05, 5.6, .22), '#7a3f52', at(0, 2.7, 0)], [box(.3, 4.7, .06), '#3b2b3a', at(0, 2.75, .12)], ...[-.56, .56].map(x => [box(.12, 5.7, .3), BEAM, at(x, 2.75, 0)]), [cyl(.34, .4, .26, 10), '#8a5638', at(0, .18, 1)], [cyl(.3, .3, .07, 10), FROT, at(0, .34, 1)], [box(.16, .1, .9), '#8b8896', at(0, .12, .5)], ...[-1, 1].map(q => [cyl(.05, .06, 3.4, 5), BEAM, at(.95 * q, 1.4, -.75, .42, 0, .28 * q)])],
+    auf: [...[...Array(12)].flatMap((_, i) => [-.36, .36].map(x => [ico(.075, 0), '#5a4a5e', at(x, .75 + i * .36, .14)])), [heartGeo(.62), '#ff5d78', at(0, 5.75, -.02)], [new THREE.SphereGeometry(.27, 12, 7, 0, TAU, 0, PI * .55), '#ffc84a', at(0, 5.1, .28)], [ball(.06, 7, 5), '#a5713f', at(0, 5.02, .3)], ...[...Array(5)].map((_, i) => [box(.3, .035, .08), ['#6fd0c8', '#8fe07a', FGELB, '#ff9a4a', FROT][i], at(0, 1 + i * .95, .13)]), ...[-.62, .62].flatMap(x => [...Array(6)].map((_, i) => [ico(.11, 0), [FGELB, '#fff', FROT][i % 3], at(x, .9 + i * .85, .12)]))],
+    box: [[-.65, -1, -.3, .65, 5.6, .25], [-.36, -1, .62, .36, .38, 1.38]], licht: [[-.75, 5.6, .1, FGELB], [.75, 5.6, .1, FGELB], [0, 6.5, 0, '#ff9db0']], tafel: [2.1, 1.35, -.1, 0], spiel: 'lukas', wirt: ['bruno', 'theo', 'fina', 'emil'], steht: [-2.2, .6, .5]
+  }),
   baum: () => ({ fix: [fPfahl(0, 0, 6.6, .14), [cyl(.9, 1.1, 1.3, 9), ST[1], at(0, -.4, 0)], [cyl(.75, .85, .2, 9), ST[2], at(0, .33, 0)]], auf: [...[...Array(14)].map((_, i) => [box(.2, .5, .06), i % 2 ? FROT : FCREM, at(Math.sin(i * .9) * .13, .6 + i * .43, Math.cos(i * .9) * .13, 0, i * .9, .5)]), [heartGeo(.42), '#ff5d78', at(0, 7, 0)], [new THREE.TorusGeometry(.75, .07, 5, 14), '#6fbf5a', at(0, 5.7, 0, PI / 2)], ...[...Array(10)].map((_, i) => [ico(.11, 0), [FROT, FGELB, '#fff', FLILA][i % 4], at(Math.cos(i * .628) * .75, 5.72, Math.sin(i * .628) * .75)])], box: [[-.85, -1, -.85, .85, .42, .85], [-.16, 0, -.16, .16, 6, .16]], licht: [] }),
   bogen: () => ({ fix: [fPfahl(-1.7, 0, 3.4, .12), fPfahl(1.7, 0, 3.4, .12), [box(3.9, .2, .2), BEAM, at(0, 3.35, 0)]], auf: [...[-1.7, 1.7].flatMap(x => [...Array(7)].map((_, i) => [ico(.13, 0), ['#6fbf5a', '#ff8fb0', '#5da04c', '#fff'][i % 4], at(x + Math.sin(i * 2.1) * .15, .5 + i * .45, Math.cos(i * 2.1) * .15)])), ...fWimpel(-1.7, 3.3, .12, 1.7, 3.3, .12, 9, .1)], box: [[-1.85, -1, -.15, -1.55, 3.4, .15], [1.55, -1, -.15, 1.85, 3.4, .15]], licht: [[-1.7, 3.55, 0, '#ffb3c4'], [1.7, 3.55, 0, '#ffb3c4']], tafel: [0, 3.85, .1, 0] })
 };
 // [Bude, x, z, Drehung] auf dem Platz. Der Eingang zeigt zum Dorf
-const FPLATZ = [['baum', 0, 0, 0], ['bogen', 0, 8.9, 0], ['schuss', -6.7, -1.6, 1], ['tausch', -6.6, 5, 1]];
+const FPLATZ = [['baum', 0, 0, 0], ['bogen', 0, 8.9, 0], ['schuss', -6.7, -1.6, 1], ['tausch', -6.6, 5, 1], ['lukas', 0, -7.4, 0]];
 const FNAME = { schuss: 'Schießbude' };
 const fWelt = (o, lx, lz) => { const c = Math.cos(o.r * PI / 2), s = Math.sin(o.r * PI / 2); return [o.x + lx * c + lz * s, o.z - lx * s + lz * c]; };
 
@@ -119,8 +124,8 @@ function tafelMalen() {
 // ---- Das Dorf feiert mit: jeder hat seine Bude, der Rest tanzt. Wen die Geschichte braucht, den lässt das Fest in Ruhe
 function festWirte() { const B = FEST; if (!B) return; const q = quest(), da = new Set(dorf.filter(n => n.geht && !(q && q.wer === n.k)).map(n => n.k)); B.wirt = {}; if (B.st === 3) for (const b of B.buden) { const k = (b.b.wirt || []).find(k => da.has(k)); if (k) { da.delete(k); B.wirt[k] = b; } } B.rest = [...da]; B.wkey = [B.st, q && q.wer, dorf.length].join(); for (const n of dorf) n.zt = 0; }
 function festZiel(k) { // für npcZiel in leben.js: [x, z, blick, 0, haltung]
-  const B = FEST; if (!B || !B.rest) return null; const q = quest(); if (q && q.wer === k) return null; const T = G.abs % 1; if (B.st < 3) { if (T > .66 || T < .06) return null; const i = B.rest.indexOf(k); if (i < 0 || i > 2 || i > 1 && B.st < 2) return null; const e = B.buden[2 + i % (B.buden.length - 2)], [x, z] = fWelt(e, 1.2, (e.b.vorn ? e.b.vorn[1] : 2.6) + .3); return [x, z, e.r * PI / 2 + PI, 0, i ? 3 : 0]; }
-  const b = B.wirt[k]; if (b) { const [lx, lz, d] = b.b.steht, [x, z] = fWelt(b, lx, lz); return [x, z, b.r * PI / 2 + d, 0, 0]; } const i = B.rest.indexOf(k); if (i < 0) return null; const a = i * 1.35 + 2.4, [x, z] = fWelt(B, Math.sin(a) * 2.9, Math.cos(a) * 2.9); return [x, z, Math.atan2(B.x - x, B.z - z), 0, 2];
+  const B = FEST; if (!B || !B.rest) return null; const q = quest(); if (q && q.wer === k) return null; const T = G.abs % 1; if (B.st < 3) { if (T > .66 || T < .06) return null; const i = B.rest.indexOf(k); if (i < 0 || i > 2 || i > 1 && B.st < 2) return null; const e = B.buden[2 + (i + tagNr()) % (B.buden.length - 2)], [x, z] = fWelt(e, 1.2, (e.b.vorn ? e.b.vorn[1] : 2.6) + .3); return [x, z, e.r * PI / 2 + PI, 0, i ? 3 : 0]; }
+  const b = B.wirt[k]; if (b) { const [lx, lz, d] = b.b.steht, [x, z] = fWelt(b, lx, lz); return [x, z, b.r * PI / 2 + d, 0, 0]; } const i = B.rest.indexOf(k); if (i < 0) return null; const a = i * .7 - 1.2, [x, z] = fWelt(B, Math.sin(a) * 2.9, Math.cos(a) * 2.9); return [x, z, Math.atan2(B.x - x, B.z - z), 0, 2];
 }
 const festWirt = o => { if (FEST && o && o.bude) for (const k in FEST.wirt) if (FEST.wirt[k] === o.bude) return k; const n = dorf.find(n => n.geht && dist2(n, me) < 30); return n ? n.k : null; };
 const festSagt = (k, t) => { if (k && t && !UI.rd && !G.kino && !UI.panel) UI.rede(k, [t], null, true); };
@@ -279,8 +284,48 @@ FNAME.schuss = 'Schießbude'; FSP.schuss = {
   pose(o, pitch) { o.aR.rotation.set(-1.42 - pitch, 0, -.05); o.aR.f.rotation.x = -.05; o.aL.rotation.set(-1.25 - pitch, 0, -.55); o.aL.f.rotation.x = -.3; o.body.rotation.y = -.12; }
 };
 // Spielt keiner, ziehen die Enten trotzdem ihre Runden
-const fDemo = { L: null }; function schussDemo() { if (fZiel && fZiel.t !== G.t) fZiel.g.visible = false; if (FS && FS.sp === 'schuss') return; let o = null, bd = 26; if (FEST && FEST.st > 1) for (const q of FEST.orte) if (q.sp === 'schuss' && dist2(q, me) < bd) { bd = dist2(q, me); o = q; } if (!o && FEST === null || !o) for (const p of fHeim) if (FTEIL[p.t] === 'schuss' && dist2(p, me) < bd && Math.abs(p.y - me.y) < 8) { bd = dist2(p, me); o = heimOrt(p); } if (!o) return; if (!fDemo.L) fDemo.L = schussPlan(7, 0).filter(q => q.k === 'ente' || q.k === 'hase' || q.k === 'stern'); schussMal(o, fDemo.L, G.t % 43, null); }
+const fDemo = { L: null }; function schussDemo() { if (fZiel && fZiel.t !== G.t) fZiel.g.visible = false; if (FS && FS.sp === 'schuss') return; const o = festNaechst('schuss', 26); if (!o) return; if (!fDemo.L) fDemo.L = schussPlan(7, 0).filter(q => q.k === 'ente' || q.k === 'hase' || q.k === 'stern'); schussMal(o, fDemo.L, G.t % 43, null); }
 const fHeim = []; // eigene Spielgeräte in der Welt, alle halbe Sekunde neu gesucht
+
+// ===============================================================
+// Hau den Lukas. Das Licht läuft den Turm hinauf und herunter, wer loslässt, schlägt. Ganz oben hängt die Glocke:
+// Wer sie trifft, darf gleich nochmal, nur läuft das Licht dann schneller und jede Glocke der Kette zählt mehr.
+// Wer lange ausholt, schlägt mit voller Wucht: trifft doppelt, verfehlt kläglich. Drei Patzer hat jeder.
+// ===============================================================
+const lukasLicht = (saat, k, f, t) => { const T = 1.55 * .89 ** k * .95 ** f, n = Math.floor(t / T), u = 1 - Math.abs(t / T % 1 * 2 - 1), falsch = n > 0 && k + f > 1 && (Math.imul(saat + n * 7919, 2654435761) >>> 0) % 100 < 22 + 4 * f; return u ** 1.7 * (falsch ? .72 : 1); }; // ab der zweiten Glocke dreht es manchmal zu früh um
+let fLuk = null; function lukasNetz() { if (fLuk) return fLuk; const g = new THREE.Group(), l = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.1, 0), new THREE.MeshBasicMaterial(), 24), p = new THREE.Mesh(merge([[cyl(.13, .13, .16, 8), '#ffce4a', at(0, 0, 0, PI / 2)], [heartGeo(.07), '#ff5d78', at(0, 0, .1)]], true), toolMat); l.frustumCulled = false; for (let i = 0; i < 24; i++) { l.setMatrixAt(i, _m.makeTranslation(i % 2 ? .36 : -.36, .75 + (i >> 1) * .36, .14)); l.setColorAt(i, C('#fff')); } p.position.z = .2; g.add(l, p); g.visible = false; scene.add(g); return fLuk = { g, l, p, ort: null, t: -1 }; }
+const LUKF = ['#6fd0c8', '#7fd89a', '#8fe07a', '#c4dc5a', '#ffd23c', '#ffc23c', '#ffa93c', '#ff943c', '#ff7a4a', '#ff6158', '#ff5070', '#ff3f88']; function lukasMal(o, h, puck, voll) { const F = lukasNetz(); if (F.ort !== o) { F.ort = o; F.g.position.set(o.x, o.y, o.z); F.g.rotation.y = o.r * PI / 2; } F.g.visible = true; F.t = G.t; const n = h * 12; for (let i = 0; i < 24; i++) { const e = i >> 1, k = voll ? .35 + .65 * (Math.sin(G.t * 18 + e) > 0) : e < n ? e > n - 2 ? 1 : .5 : .16; _fc.set(LUKF[e]).multiplyScalar(k); F.l.setColorAt(i, _fc); } F.l.instanceColor.needsUpdate = true; F.p.position.y = .72 + puck * 4.15; if (h > .05 && !voll) { const [x, z] = fWelt(o, 0, .3); leuchte(x, o.y + .75 + Math.min(11, n) * .36, z, LUKF[Math.min(11, n | 0)], 2.4, .55); } }
+FNAME.lukas = 'Hau den Lukas'; FSP.lukas = {
+  dauer: 200, platz: [[-1.05, 1.1, PI / 2], [1.05, 1.1, -PI / 2]], hoch: .08, blick: 0, hand: 'hammer', gut: S => S.P[Net.me] >= 210 + S.stufe * 45, cam: [2.5, 2.1, 6.2, .1, 2.75, 0, 52], zeig: (S, q) => S.P[q.id], uhr: S => S.fertig ? '' : 'I'.repeat(Math.max(0, S.rest[S.dran])) || '·',
+  start(S) { S.dran = S.L[0].id === Net.me || !S.duo ? 0 : S.L.findIndex(q => q.id === S.L[0].id); S.rest = [3, 3]; S.kette = 0; S.nr = 0; S.tz = 0; S.pause = 0; S.halt0 = 0; S.puck = null; S.hieb = {}; S.hoch = {}; S.b = festBest('lukas', me.name); },
+  step(S, raw) {
+    const q = S.L[S.dran], ich = q.id === Net.me, da = S.uhr > 0 && !S.fertig; let puck = 0, h = 0; if (S.puck) { const t = S.uhr + S.nach - S.puck.t, v = S.puck.v / 100, a = .16 + v * .34; puck = t < .1 ? 0 : t < .1 + a ? v * Math.sin((t - .1) / a * PI / 2) : Math.max(0, v * (1 - ((t - .1 - a) / (.3 + v * .3)) ** 2)); if (S.puck.g && !S.puck.k && t > .1 + a) { S.puck.k = 1; this.glocke(S); } }
+    if (da && S.pause > 0 && (S.pause -= raw) <= 0) { S.tz = 0; S.halt0 = 0; }
+    if (da && S.pause <= 0) {
+      S.tz += raw; h = lukasLicht(S.saat + S.nr * 31, S.kette, S.stufe, S.tz); if (festFort(q)) { S.rest[S.dran] = 0; return this.weiter(S); }
+      if (ich && !UI.panel) { const u = mouse.l; if ((u || fKlick) && !S.halt0) { S.halt0 = S.tz || .001; festMelde(S, { h: 1 }); S.hoch[Net.me] = S.uhr; } if (S.halt0 && (!u || S.tz > 9) || S.tz > 9) this.schlag(S, Net.me, h, S.halt0 && S.tz - S.halt0 > .75 ? 1 : 0, true); }
+      if (q.id === 'npc') { if (S.npcT === undefined || S.npcN !== S.nr) { S.npcN = S.nr; S.npcT = 1 + S.r() * 1.1; const g = clamp(.4 + S.b / 1400 - S.kette * .17, .06, .72); S.npcV = S.r() < g ? .9 + S.r() * .1 : .45 + S.r() * .42; S.hoch.npc = S.uhr + S.npcT - .5; } if (S.tz > S.npcT) this.schlag(S, 'npc', S.npcV, 0, false); }
+    }
+    lukasMal(S.ort, h, puck, S.puck && S.puck.g && S.uhr + S.nach - S.puck.t < 1.3); if (da && ich && S.halt0 && S.tz - S.halt0 > .75) { burst(me.x, me.y + 2.1, me.z, 1, ['#ff7a3a', '#ffd166'], .8, .7, 1, 0); if (!S.wz) { S.wz = 1; Klang.play('glut', 9); G.shake = .12; } }
+  },
+  schlag(S, wer, h, wucht, melden) {
+    let v = Math.round(clamp(h, 0, 1) * 100); const g = v >= (wucht ? 93 : 88); let p = g ? (100 + S.kette * 25) * (wucht ? 2 : 1) : Math.round(v * (wucht ? .35 : .6)); if (melden) festMelde(S, { v, w: wucht, n: S.nr }); if (wucht && !g) v = Math.round(v * .5);
+    S.P[wer] += p; S.hieb[wer] = S.uhr; S.hoch[wer] = 0; S.wz = 0; S.puck = { t: S.uhr, v: g ? 100 : v, g, k: 0, p, w: wucht }; S.nr++; S.pause = g ? 1.35 : 1.5; S.halt0 = 0; const [x, z] = fWelt(S.ort, 0, 1.1); setTimeout(() => { if (FS !== S) return; Klang.play(wucht ? 'bumm' : 'holz', wucht ? 6 : 1); burst(x, S.ort.y + .5, z, wucht ? 22 : 10, ['#e8d3b0', '#ffd166'], wucht ? 4 : 2.4, .9); G.shake = Math.max(G.shake, wucht ? .3 : .14); UI.zahl(x, S.ort.y + 1.7, z, '+' + p, g ? 'krit' : ''); }, 100);
+    if (g) S.kette++; else { S.kette = 0; S.rest[S.dran]--; if (S.rest[S.dran ^ 1] > 0) S.dran ^= 1; }
+  },
+  weiter(S) { S.kette = 0; S.nr++; if (S.rest[S.dran ^ 1] > 0) { S.dran ^= 1; S.pause = .5; } },
+  glocke(S) { const [x, z] = fWelt(S.ort, 0, .4), y = S.ort.y + 5.1; for (let i = 0; i < 3; i++) Klang.tone(1318 * [1, 2.01, 2.76][i], 1.6 - i * .4, .16 / (i + 1), 'sine', undefined, 0); Klang.play('stern', 3); burst(x, y, z, 26, ['#ffd23c', '#fff6c0', '#ff8fb0'], 4, 1.1, 1, 4); if (S.kette > 2) rakete(S.ort.x, y, S.ort.z, S.kette, S.kette > 3 ? 1 : 0, 12); },
+  msg(S, m, wer) { if (m.h) { S.hoch[wer] = S.uhr; return; } if (m.n !== S.nr) { if (m.n < S.nr) return; S.nr = m.n; S.dran = S.L.findIndex(q => q.id === wer); } this.schlag(S, wer, m.v / 100, m.w ? 1 : 0, false); },
+  ende: S => S.rest[0] <= 0 && S.rest[1] <= 0 && S.pause < .3 || S.uhr > 200, aus() { },
+  pose(o, pitch, wer, ort) { const S = FS && FS.ort === ort ? FS : null, t = S ? S.uhr + S.nach : 0, id = wer, h = S && S.hieb[id] !== undefined ? t - S.hieb[id] : 9, a = S && S.hoch[id] ? Math.min(1, Math.max(0, t - S.hoch[id]) * 5) : 0; let x = lerp(-.55, -2.85, a); if (h < .1) x = lerp(-2.85, -.75, h / .1); else if (h < .45) x = -.75; o.aR.rotation.set(x, 0, -.28); o.aL.rotation.set(x - .05, 0, .34); o.aR.f.rotation.x = o.aL.f.rotation.x = a || h < .1 ? -.35 : -.25; o.body.rotation.x = h < .45 ? .38 : -.16 * a; }
+};
+function lukasDemo() { if (fLuk && fLuk.t !== G.t) fLuk.g.visible = false; if (FS && FS.sp === 'lukas') return; const o = festNaechst('lukas', 26); if (o) lukasMal(o, (Math.sin(G.t * 1.4) * .5 + .5) ** 1.5, 0, false); }
+function festNaechst(sp, bd) { let o = null; if (FEST && FEST.st > 1) for (const q of FEST.orte) if (q.sp === sp && dist2(q, me) < bd) { bd = dist2(q, me); o = q; } for (const p of fHeim) if (FTEIL[p.t] === sp && dist2(p, me) < bd && Math.abs(p.y - me.y) < 8) { bd = dist2(p, me); o = heimOrt(p); } return o; }
+// Eigene Kamera an der Bude: d.cam = [x, y, z, Ziel x, y, z, Öffnung] von der Bude aus
+let fCamK = 0; function festCam(dt) {
+  const f = me.fe, d = f && FSP[f.sp], o = f && d.cam && !UI.blick && festOrt(f.o); if (!o) { fCamK = 0; return false; } const c = typeof d.cam === 'function' ? d.cam(f) : d.cam, [x, z] = fWelt(o, c[0], c[2]), [X, Z] = fWelt(o, c[3], c[5]), y = Math.max(o.y + c[1], H0(x, z) + .7), k = fCamK ? 1 - Math.exp(-5 * dt) : 0; fCamK = 1; if (!k) { festCam.z = new THREE.Vector3(cam.position.x + aimD.x * 6, cam.position.y + aimD.y * 6, cam.position.z + aimD.z * 6); }
+  _v.set(x, y, z); cam.position.lerp(_v, k); _v.set(X, o.y + c[4], Z); festCam.z.lerp(_v, k); if (G.shake > 0) { G.shake -= dt; cam.position.y += (Math.random() - .5) * G.shake * .25 * EINST.wackeln; } cam.lookAt(festCam.z); if (G.hero) G.hero.root.visible = true; if (Math.abs(cam.fov - c[6]) > .1) { cam.fov = lerp(cam.fov, c[6], 1 - Math.exp(-6 * dt)); cam.updateProjectionMatrix(); } return true;
+}
 
 // ===============================================================
 // Tauschbude: Festmarken gegen Hüte, Baupläne und ein Herz zum Anstecken
@@ -294,9 +339,10 @@ function festTausch() {
 const fbTeil = (k, n) => { const b = FBUDE[k](); return { n, k: 'frei', g: () => [...b.fix, ...b.auf], b: b.box }; };
 Object.assign(PIECE, {
   fschuss: { ...fbTeil('schuss', 'Schießbude'), cost: { holz: 60, eisen: 8, wolle: 12 }, light: [0, 3, 2.6, 12] },
+  flukas: { ...fbTeil('lukas', 'Hau den Lukas'), cost: { holz: 40, eisen: 10, kristall: 4 }, light: [0, 5, .6, 12] },
   fkette: { n: 'Festlichter', cost: { holz: 4, funken: 6 }, k: 'frei', light: [0, 2.9, 0, 19], g: () => [[cyl(.06, .09, 3.2, 6), BEAM, at(0, 1.5, 0)], [box(1.7, .07, .07), BEAM, at(0, 2.95, 0)], [box(.07, .07, 1.7), BEAM, at(0, 2.95, 0)], ...[[-.8, 0], [.8, 0], [0, -.8], [0, .8]].flatMap(([x, z], i) => [[cyl(.008, .008, .2, 3), '#5a4038', at(x, 2.83, z)], [ball(.13, 8, 6), [FROT, FGELB, FTUERK, FLILA][i], at(x, 2.64, z)], [cyl(.07, .07, .03, 7), '#6a3f33', at(x, 2.76, z)]]), [heartGeo(.13), '#ff5d78', at(0, 3.2, 0)]], b: [[-.1, 0, -.1, .1, 2.9, .1]] },
   fkiste: { n: 'Raketenkiste', cost: { holz: 12, kohle: 10, funken: 10 }, k: 'frei', g: () => [[box(1, .5, .7), '#a5663c', at(0, .27, 0)], [box(1.06, .08, .76), BEAM, at(0, .5, 0)], [box(1.06, .08, .76), BEAM, at(0, .06, 0)], ...[-.3, 0, .3].flatMap((x, i) => [[cyl(.075, .075, .42, 7), [FROT, FTUERK, FLILA][i], at(x, .8, 0)], [cone(.11, .18, 7), FGELB, at(x, 1.1, 0)], [cyl(.012, .012, .5, 4), BEAM, at(x + .08, .7, -.05)]]), [heartGeo(.1), FGELB, at(0, .28, .36)]], b: [[-.5, 0, -.35, .5, .55, .35]] }
-}); for (const k of ['fschuss', 'fkette', 'fkiste']) PIECE[k].geo = merge(PIECE[k].g(), true); FTEIL.fschuss = 'schuss'; Object.assign(GEMUET, { fschuss: 3, fkette: 2, fkiste: 2 });
+}); FTEIL.flukas = 'lukas'; for (const k of ['fschuss', 'fkette', 'fkiste', 'flukas']) PIECE[k].geo = merge(PIECE[k].g(), true); FTEIL.fschuss = 'schuss'; Object.assign(GEMUET, { fschuss: 3, flukas: 3, fkette: 2, fkiste: 2 });
 MOEBEL.fkiste = p => { if (G.t < (p.zund || 0)) return UI.nein(); Net.send({ k: 'frak', id: p.id }); kisteZuenden(p); }; Net.on('frak', m => { const p = St.pieces.get(String(m.id)); if (p && p.t === 'fkiste') kisteZuenden(p); });
 function kisteZuenden(p) { p.zund = G.t + 9; for (let i = 0; i < 3; i++) setTimeout(() => { if (St.pieces.get(p.id) === p) rakete(p.x + (i - 1) * .3, p.y + 1.1, p.z, (G.t + i * 2 | 0) % 6, i === 1 ? 1 : 0, 14 + i * 2); }, i * 650); if (isNight(G.abs % 1) && dist2(p, me) < 22) { me.buff = me.buff.filter(b => b.k !== 'feier'); me.buff.push({ n: 'Feierlaune', b: { glueck: 12, lauf: 5 }, t: 420, m: 420, k: 'feier', ic: 'b_fkiste' }); calc(); } }
 function festKat() { const k = (Gl.fest || {}).k || {}; for (const t of ['fkette', 'fkiste', 'flukas', 'fschuss']) { const L = KAT.Deko, da = L.includes(t); if (k[t] && PIECE[t] && !da) { L.push(t); UI.lk = -1; } } }
@@ -317,13 +363,13 @@ function stepFest(dt) {
     const boss = [...G.mobs.values()].some(m => MOB[m.type].boss && dist2(m, me) < 60), s = FEST && FEST.st === 3 && dist2(me, FEST) < 36 && !boss && !G.kino && !(dorf[0] && dorf[0].feier) ? 'fest' : null; if (s ? Klang.szene !== s : Klang.szene === 'fest') Klang.szene = s;
   }
   if (FEST) { const T = G.abs % 1; fLichtMat.uniforms.t.value = G.t; fLichtMat.uniforms.k.value = FEST.st < 3 ? 0 : clamp(.25 + smooth(.55, .7, T), 0, 1); fBirnMat.color.setScalar(FEST.st < 3 ? .62 : 1); }
-  stepFeuerwerk(dt); stepSpiel(raw); schussDemo(); festFigur(G.hero, festPres(), me.pitch, Net.me); for (const h of G.heroes.values()) festFigur(h.o, h.pres.fe || null, h.pres.p ? h.pres.p[4] : 0, h.id); fKlick = 0;
+  stepFeuerwerk(dt); stepSpiel(raw); schussDemo(); lukasDemo(); festFigur(G.hero, festPres(), me.pitch, Net.me); for (const h of G.heroes.values()) festFigur(h.o, h.pres.fe || null, h.pres.p ? h.pres.p[4] : 0, h.id); fKlick = 0;
 }
 function stepSpiel(raw) {
   const f = me.fe; if (f) {
     const o = festOrt(f.o), d = FSP[f.sp]; if (!o || me.down || me.dead || me.sleep || G.kino || me.swim && !d.frei) festGeh();
     else { G.build = -1; if (me.reit || me.mit) absitzen(); const l = festLaeuft(o), will = G.locked && !UI.panel && (keys.KeyW || keys.KeyA || keys.KeyS || keys.KeyD || keys.Space || keys.ArrowUp || keys.ArrowDown || keys.ArrowLeft || keys.ArrowRight); if (!will) { f.los = 1; f.weg = 0; }
-      if (festHaelt()) { if (Math.abs(me.x - f.x) + Math.abs(me.z - f.z) > .001) { me.x = f.x; me.z = f.z; } me.vx = me.vz = me.kx = me.kz = 0; if (!d.frei && d.blick !== 0) me.face = me.yaw; if (will && f.los && (f.weg += raw) > (l && FS.ich ? .7 : .05)) festGeh(); }
+      if (festHaelt()) { if (Math.abs(me.x - f.x) + Math.abs(me.z - f.z) > .001) { me.x = f.x; me.z = f.z; } me.vx = me.vz = me.kx = me.kz = 0; if (d.blick === 0) me.face = o.r * PI / 2 + d.platz[f.i][2]; else me.face = me.yaw; if (will && f.los && (f.weg += raw) > (l && FS.ich ? .7 : .05)) festGeh(); }
       if (me.fe && f.warte > 0 && (f.warte -= raw) <= 0) festStart(); if (me.fe && f.warte > 0) { const p = festPlatz(o, f.i ^ 1); leuchte(p.x, o.y + 1 + Math.sin(G.t * 4) * .12, p.z, '#ff8fb0', 3.2, .7); }
       if (me.fe && fKlick && festHier(o) && FS.fertig && FS.nach > 1.4 && !UI.panel) festStart(); }
   }
