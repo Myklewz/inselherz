@@ -19,9 +19,16 @@ const slotName = () => SLOTS[me.slot], lvl = s => s === 'waffe' || s === 'fern' 
 const nahP = r => [...G.heroes.values()].some(h => !h.pres.d && dist(h, me) < r);
 
 // ---- Funken, Splitter, Herzen
-const PN = 700, pGeo = new THREE.OctahedronGeometry(.09), pMesh = new THREE.InstancedMesh(pGeo, new THREE.MeshBasicMaterial(), PN), parts = [...Array(PN)].map(() => ({ l: 0 })); let pi = 0; pMesh.frustumCulled = false; for (let i = 0; i < PN; i++) { pMesh.setMatrixAt(i, _m.makeScale(0, 0, 0)); pMesh.setColorAt(i, C('#fff')); } scene.add(pMesh);
-function burst(x, y, z, n, col, sp = 3, size = 1, up = 1.5, g = 9) { const cs = [].concat(col); for (let i = 0; i < n; i++) { const p = parts[pi], a = Math.random() * TAU, e = Math.random() * 2 - .7, s = sp * (.4 + Math.random() * .7); Object.assign(p, { x, y, z, vx: Math.cos(a) * s, vy: e * s + up, vz: Math.sin(a) * s, l: .5 + Math.random() * .5, m: 1, s: size * (.6 + Math.random() * .8), g }); p.m = p.l; pMesh.setColorAt(pi, C(cs[Math.random() * cs.length | 0])); pMesh.instanceColor.needsUpdate = true; pi = (pi + 1) % PN; } }
-function stepParts(dt) { const nahK = UI.blick ? 3.2 : .7; for (let i = 0; i < PN; i++) { const p = parts[i]; if (p.l <= 0) continue; p.l -= dt; p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; _m.compose(_v.set(p.x, p.y, p.z), _q.setFromEuler(_e.set(p.l * 9, p.l * 7, 0)), _s.setScalar(p.l > 0 ? p.s * Math.min(1, p.l / p.m * 2) * smooth(nahK, nahK + 1.2, Math.hypot(p.x - cam.position.x, p.y - cam.position.y, p.z - cam.position.z)) : 0)); pMesh.setMatrixAt(i, _m); } pMesh.instanceMatrix.needsUpdate = true; }
+const PN = 700, pGeo = new THREE.OctahedronGeometry(.09), pMesh = new THREE.InstancedMesh(pGeo, new THREE.MeshBasicMaterial(), PN), parts = [...Array(PN)].map(() => ({ x: .1, y: .1, z: .1, vx: .1, vy: .1, vz: .1, l: 0, m: .1, s: .1, g: .1 })); let pi = 0; pMesh.frustumCulled = false; for (let i = 0; i < PN; i++) { pMesh.setMatrixAt(i, _m.makeScale(0, 0, 0)); pMesh.setColorAt(i, C('#fff')); } scene.add(pMesh);
+let teilA = 0; // so viele Funken leben noch
+function burst(x, y, z, n, col, sp = 3, size = 1, up = 1.5, g = 9) {
+  const viele = Array.isArray(col); for (let i = 0; i < n; i++) { const p = parts[pi], a = Math.random() * TAU, e = Math.random() * 2 - .7, s = sp * (.4 + Math.random() * .7); if (p.l <= 0) teilA++; p.x = x; p.y = y; p.z = z; p.vx = Math.cos(a) * s; p.vy = e * s + up; p.vz = Math.sin(a) * s; p.l = p.m = .5 + Math.random() * .5; p.s = size * (.6 + Math.random() * .8); p.g = g; pMesh.setColorAt(pi, farbeFest(viele ? col[Math.random() * col.length | 0] : col)); pMesh.instanceColor.needsUpdate = true; pi = (pi + 1) % PN; }
+}
+function stepParts(dt) {
+  if (!teilA) { pMesh.visible = false; return; } pMesh.visible = true; const nahK = UI.blick ? 3.2 : .7, c = cam.position;
+  for (let i = 0; i < PN; i++) { const p = parts[i]; if (p.l <= 0) continue; p.l -= dt; p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; if (p.l <= 0) teilA--; const gr = p.l > 0 ? p.s * Math.min(1, p.l / p.m * 2) * smooth(nahK, nahK + 1.2, Math.hypot(p.x - c.x, p.y - c.y, p.z - c.z)) : 0; pMesh.setMatrixAt(i, _m.compose(_v.set(p.x, p.y, p.z), _q.setFromEuler(_e.set(p.l * 9, p.l * 7, 0)), _s.set(gr, gr, gr))); }
+  pMesh.instanceMatrix.needsUpdate = true;
+}
 const hGeo = heartGeo(.105), hMat = new THREE.MeshBasicMaterial({ color: '#ff5d78' }), hearts = []; function heartsAt(x, y, z, n = 6) { for (let i = 0; i < n; i++) { const m = new THREE.Mesh(hGeo, hMat); m.position.set(x + (Math.random() - .5) * .8, y + Math.random() * .4, z + (Math.random() - .5) * .8); scene.add(m); hearts.push({ m, l: 1.6, v: .8 + Math.random() * .8, p: Math.random() * 6 }); } }
 
 // ---- Weltänderungen (gelten für beide)
@@ -48,35 +55,43 @@ function stepNodes(dt) {
 
 // ---- Bewegung mit Kollision
 const _g = {};
-function groundAt(b, up, down) { let g = terrainBelow(b.x, b.z, b.y + up, up + down), box = null; boxesNear(b.x, b.z, b.r, q => { if (b.x > q.x0 - b.r * .6 && b.x < q.x1 + b.r * .6 && b.z > q.z0 - b.r * .6 && b.z < q.z1 + b.r * .6 && q.y1 <= b.y + up && q.y1 > g && q.y1 > b.y - down) { g = q.y1; box = q; } }); G.onBox = box; return g; }
+let _kB = null, _gU = 0, _gD = 0, _gG = 0, _gBox = null;
+const _kNode = q => { // Baum oder Stein im Weg
+  if (!q.alive || q.up && q.t === 'eisen') return; const b = _kB, d = NODE[q.t], R = d.r * q.s; if (d.r < .2 || b.y > q.y + d.h * q.s - .2 || b.y + b.h < q.y) return; const dx = b.x - q.x, dz = b.z - q.z, l = Math.hypot(dx, dz) || .01; if (l >= R + b.r) return;
+  if (MOB[b.type] && MOB[b.type].boss) { if (d.tree && Net.isHost()) { q.fd = Math.atan2(-dx, -dz); act(['n', q.i, +(G.abs + 1.2).toFixed(3)]); G.shake = Math.max(G.shake, .25); } return; } b.x = q.x + dx / l * (R + b.r); b.z = q.z + dz / l * (R + b.r); b.blocked = true;
+};
+const _kDecke = q => { const b = _kB; if (q.y0 > b.y + .6 && q.y0 < b.y + b.h && b.x > q.x0 - .2 && b.x < q.x1 + .2 && b.z > q.z0 - .2 && b.z < q.z1 + .2) { b.vy = Math.min(b.vy, 0); b.y = q.y0 - b.h; } };
+const _gBoden = q => { const b = _kB, r = b.r * .6; if (b.x > q.x0 - r && b.x < q.x1 + r && b.z > q.z0 - r && b.z < q.z1 + r && q.y1 <= b.y + _gU && q.y1 > _gG && q.y1 > b.y - _gD) { _gG = q.y1; _gBox = q; } };
+function groundAt(b, up, down) { _gG = terrainBelow(b.x, b.z, b.y + up, up + down); _gBox = null; _gU = up; _gD = down; _kB = b; boxesNear(b.x, b.z, b.r, _gBoden); G.onBox = _gBox; return _gG; }
 function moveBody(b, vx, vz, dt) {
   const n = Math.min(12, Math.ceil(Math.hypot(vx, b.vy, vz) * dt / .2) || 1), h = dt / n; b.blocked = false;
   for (let s = 0; s < n; s++) {
     const ox = b.x, oz = b.z; b.x += vx * h; b.z += vz * h;
     wandStoss(b);
-    nodesNear(b.x, b.z, 1.6, q => { if (!q.alive || q.up && q.t === 'eisen') return; const d = NODE[q.t], R = d.r * q.s; if (d.r < .2 || b.y > q.y + d.h * q.s - .2 || b.y + b.h < q.y) return; const dx = b.x - q.x, dz = b.z - q.z, l = Math.hypot(dx, dz) || .01; if (l < R + b.r && MOB[b.type] && MOB[b.type].boss) { if (d.tree && Net.isHost()) { q.fd = Math.atan2(-dx, -dz); act(['n', q.i, +(G.abs + 1.2).toFixed(3)]); G.shake = Math.max(G.shake, .25); } return; } if (l < R + b.r) { b.x = q.x + dx / l * (R + b.r); b.z = q.z + dz / l * (R + b.r); b.blocked = true; } });
-    for (const hh of [Math.min(.85, b.h * .6), b.h - .2]) { const d = D(b.x, b.y + hh, b.z); if (d > -.35) { normalAt(b.x, b.y + hh, b.z, _g); const hz = Math.hypot(_g.x, _g.z); if (hz > .35 && _g.l > .01) { const pen = d / _g.l + b.r; if (pen > 0) { b.x += _g.x / hz * Math.min(pen, .3); b.z += _g.z / hz * Math.min(pen, .3); b.blocked = true; } } } }
+    _kB = b; nodesNear(b.x, b.z, 1.6, _kNode);
+    for (let w = 0; w < 2; w++) { const hh = w ? b.h - .2 : Math.min(.85, b.h * .6), d = D(b.x, b.y + hh, b.z); if (d > -.35) { normalAt(b.x, b.y + hh, b.z, _g); const hz = Math.hypot(_g.x, _g.z); if (hz > .35 && _g.l > .01) { const pen = d / _g.l + b.r; if (pen > 0) { b.x += _g.x / hz * Math.min(pen, .3); b.z += _g.z / hz * Math.min(pen, .3); b.blocked = true; } } } }
     b.x = clamp(b.x, 2, S - 2); b.z = clamp(b.z, 2, S - 2);
     if (b.type && MOB[b.type].boss && (b.x !== ox || b.z !== oz) && unterDach(b.x, b.y, b.z) && !unterDach(ox, b.y, oz)) { b.x = ox; b.z = oz; b.blocked = true; } // Bosse passen durch keine Tür
     if (b.blocked && wandZw(ox, b.y + .8, oz, b.x, b.y + .8, b.z)) { b.x = ox; b.z = oz; } // nie von Baum oder Hang durch eine Wand gedrückt werden
     if (D(b.x, b.y + .56, b.z) > 0 && D(ox, b.y + .56, oz) <= 0) { b.x = ox; b.z = oz; b.blocked = true; }
     b.y += b.vy * h; const g = groundAt(b, .56, .6);
     if (b.vy <= 0 && b.y <= g + (b.ground ? .38 : .01)) { b.y = g; b.vy = 0; b.ground = true; if (!G.onBox) { normalAt(b.x, b.y, b.z, _g); b.steep = _g.y < .52; if (b.steep) { b.x += _g.x * h * 7; b.z += _g.z * h * 7; } } else b.steep = false; } else b.ground = false;
-    if (b.vy > 0) { if (D(b.x, b.y + b.h, b.z) > 0) b.vy = 0; boxesNear(b.x, b.z, b.r, q => { if (q.y0 > b.y + .6 && q.y0 < b.y + b.h && b.x > q.x0 - .2 && b.x < q.x1 + .2 && b.z > q.z0 - .2 && b.z < q.z1 + .2) { b.vy = Math.min(b.vy, 0); b.y = q.y0 - b.h; } }); }
+    if (b.vy > 0) { if (D(b.x, b.y + b.h, b.z) > 0) b.vy = 0; boxesNear(b.x, b.z, b.r, _kDecke); }
     if (b.y < 1) b.y = 1;
   }
 }
 
 // ---- Zielen
 const aimO = new THREE.Vector3(), aimD = new THREE.Vector3(), CAMD = [4.3, 7, 2.6];
+const _cT = { x: .1, y: .1, z: .1 }, _cA = { x: .1, y: .1, z: .1 }, _cR = { x: .1, y: .1, z: .1 };
 function camera(dt) {
   if (G.kino) return stepKino(dt); if (G.fmod) return fotoCam(dt);
   if (UI.blick) { const b = UI.blick === 'ich' ? me : wen(UI.blick) || me; let a = (b === me ? me.face : Math.atan2(me.x - b.x, me.z - b.z)) + (b === me ? .42 : UI.rd ? .62 : .2), fov = UI.rd ? 34 : 38, asp = cam.aspect; const o = { x: b.x, y: b.y + (minis.includes(b) ? MOB[b.k].h * b.o.s0 * .62 || 1 : b.em === 1 ? .6 : 1.05), z: b.z }; let d = UI.rd && b.k === 'boss4' ? 7.8 : 5.2; const kv = UI.rd ? 0 : Math.tan(fov * PI / 360) * asp * .56, frei = w => { // Anteil des Weges zur Kamera, der frei ist, samt seitlichem Versatz
     const c = { x: Math.sin(w) * d + Math.cos(w) * d * kv, y: .06 * d, z: Math.cos(w) * d - Math.sin(w) * d * kv }, L = Math.hypot(c.x, c.y, c.z), e = { x: c.x / L, y: c.y / L, z: c.z / L }; let f = Math.min(1, (rayTerrain(o, e, L + .4) - .35) / L, ((rayPieces(o, e, L + .5) || { t: 99 }).t - .3) / L, ((rayNodes(o, e, L + .5) || { t: 99 }).t - .3) / L); if (b === me) for (const q of [-.3, .3]) f = Math.min(f, ((rayPieces({ x: o.x + e.z * q, y: o.y - .1, z: o.z - e.x * q }, e, L + .4) || { t: 99 }).t - .25) / L); return f; };
   if (!UI.bk1 && b === me) { UI.bw = 0; let gut = -1; for (const w of [0, -.84, .5, -1.4, 1.2, -2, 2, 2.8]) { const f = frei(a + w); if (f > gut + .08) { gut = f; UI.bw = w; } } } if (b === me) a += UI.bw || 0; d *= clamp(frei(a), .3, 1); const r = { x: Math.sin(a), y: .06, z: Math.cos(a) }, sh = kv * d; UI.bk1 = lerp(UI.bk1 ?? 0, 1, 1 - Math.exp(-7 * dt)); const X = o.x + r.x * d + r.z * sh, Y = o.y + (UI.rd ? -.22 : .1) + r.y * d, Z = o.z + r.z * d - r.x * sh, k = UI.bk1; cam.position.set(lerp(cam.position.x, X, k), lerp(cam.position.y, Y, k), lerp(cam.position.z, Z, k)); _v.set(-r.x, -r.y * .6, -r.z).applyAxisAngle(_s.set(0, 1, 0), 0); cam.lookAt(cam.position.x + _v.x, cam.position.y + _v.y, cam.position.z + _v.z); if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); } const nah = (q, r) => Math.hypot(q.x - cam.position.x, q.z - cam.position.z) > r; G.hero.root.visible = b === me || nah(me, UI.rd ? minis.includes(b) ? 5.5 : 3.3 : 2.4); for (const h of G.heroes.values()) if (h.o) h.o.root.visible = nah(h, 4.4); for (const m of G.mobs.values()) if (m.st !== 6) m.o.root.visible = nah(m, 4.4); return; } if (UI.bk1) { for (const h of G.heroes.values()) if (h.o) h.o.root.visible = true; for (const m of G.mobs.values()) m.o.root.visible = m.st !== 6; } UI.bk1 = 0;
   const cp = Math.cos(me.pitch), d = aimD.set(Math.sin(me.yaw) * cp, Math.sin(me.pitch), Math.cos(me.yaw) * cp), side = me.aim > 0 ? .7 : .45, want = me.aim > 0 ? 2.4 : CAMD[G.zoom] + (me.em === 8 ? 1.9 : 0); me.cd2 = lerp(me.cd2 || want, want, 1 - Math.exp(-9 * dt));
-  const ty = me.y + (me.down || me.sleep ? .7 : me.em === 8 ? 2.2 : 1.5); me.sy = me.sy === undefined || Math.abs(me.sy - ty) > 3 ? ty : lerp(me.sy, ty, 1 - Math.exp(-16 * dt)); const T = { x: me.x - Math.cos(me.yaw) * side, y: me.sy, z: me.z + Math.sin(me.yaw) * side }; if (D(T.x, T.y, T.z) > -.2 || rayPieces({ x: me.x, y: me.sy, z: me.z }, { x: -Math.cos(me.yaw), y: 0, z: Math.sin(me.yaw) }, side + .2)) { T.x = me.x; T.z = me.z; }
-  const back = { x: -d.x, y: -d.y, z: -d.z }; let L = me.cd2; const a = rayTerrain(T, back, L + .3), b = rayPieces(T, back, L + .3); L = Math.max(.35, Math.min(L, a - .3, b ? b.t - .2 : 99)); me.camL = L; if (L < (me.camS || L)) me.camS = L; else me.camS = lerp(me.camS || L, L, 1 - Math.exp(-7 * dt)); L = me.camS;
+  const ty = me.y + (me.down || me.sleep ? .7 : me.em === 8 ? 2.2 : 1.5); me.sy = me.sy === undefined || Math.abs(me.sy - ty) > 3 ? ty : lerp(me.sy, ty, 1 - Math.exp(-16 * dt)); const T = _cT; T.x = me.x - Math.cos(me.yaw) * side; T.y = me.sy; T.z = me.z + Math.sin(me.yaw) * side; _cA.x = me.x; _cA.y = me.sy; _cA.z = me.z; _cR.x = -Math.cos(me.yaw); _cR.y = 0; _cR.z = Math.sin(me.yaw); if (D(T.x, T.y, T.z) > -.2 || rayPieces(_cA, _cR, side + .2)) { T.x = me.x; T.z = me.z; }
+  const back = _cR; back.x = -d.x; back.y = -d.y; back.z = -d.z; let L = me.cd2; const a = rayTerrain(T, back, L + .3), b = rayPieces(T, back, L + .3); L = Math.max(.35, Math.min(L, a - .3, b ? b.t - .2 : 99)); me.camL = L; if (L < (me.camS || L)) me.camS = L; else me.camS = lerp(me.camS || L, L, 1 - Math.exp(-7 * dt)); L = me.camS;
   cam.position.set(T.x - d.x * L, T.y - d.y * L, T.z - d.z * L); if (cam.position.y < SEA + .3 && H0(cam.position.x, cam.position.z) < SEA) cam.position.y = SEA + .3; if (G.shake > 0) { G.shake -= dt; const w = G.shake * .5 * EINST.wackeln; cam.position.x += (Math.random() - .5) * w; cam.position.y += (Math.random() - .5) * w; } cam.lookAt(cam.position.x + d.x, cam.position.y + d.y, cam.position.z + d.z); aimO.copy(cam.position).addScaledVector(d, Math.max(0, L - .2)); if (G.hero) G.hero.root.visible = L > .8;
   const fov = EINST.fov + (me.sprint ? 5 : 0) - (me.aim > 0 ? 12 : 0); if (Math.abs(cam.fov - fov) > .1) { cam.fov = lerp(cam.fov, fov, 1 - Math.exp(-8 * dt)); cam.updateProjectionMatrix(); }
 }
