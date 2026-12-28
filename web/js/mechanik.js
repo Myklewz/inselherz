@@ -324,6 +324,6 @@ function bmLicht() { if (!BZ.id) return; for (let i = 0; i < bmO.length; i++) { 
 const BOSSWERTE = {
   boss0: { hp: 11200, pat: ['slam', 'throw', 'leap'], pat2: ['ring'] }, boss1: { hp: 5400, pat: ['charge', 'fan', 'burrow'], pat2: ['rain'] }, boss2: { hp: 4200, pat: ['slam', 'fan', 'rain'], pat2: ['nova'] },
   boss3: { hp: 4100, dmg: 18, pat: ['tele', 'fan', 'pool'], pat2: ['rain'] }, boss4: { hp: 3000, dmg: 23, pat: ['breath', 'leap', 'slam'], pat2: ['fan', 'charge'] },
-  nb_glibber: { hp: 6800, pat: ['leap', 'slam'], pat2: ['nova'] }, nb_pilz: { hp: 7400, dmg: 20, pat: ['pool', 'fan', 'slam'], pat2: ['summon'] }, nb_mumie: { hp: 4300, pat: ['throw', 'fan', 'tele'], pat2: ['summon'] }, nb_wolf: { hp: 3100, pat: ['leap', 'slam'], pat2: ['nova'] },
+  nb_glibber: { hp: 6800, pat: ['leap', 'slam'], pat2: ['nova'] }, nb_pilz: { hp: 7400, dmg: 20, pat: ['pool', 'fan', 'slam'], pat2: ['rain'] }, nb_mumie: { hp: 4300, pat: ['throw', 'fan', 'tele'], pat2: ['summon'] }, nb_wolf: { hp: 3100, pat: ['leap', 'slam'], pat2: ['nova'] },
   nb_frosch: { hp: 3700, dmg: 21, pat: ['leap', 'fan'], pat2: ['pool', 'rain'] }, nb_golem: { hp: 4000, dmg: 25, pat: ['slam', 'throw', 'breath'], pat2: ['rain'] }, nb_stern: { pat: ['nova', 'fan', 'rain'], pat2: ['ring'] }
 }; for (const k in BOSSWERTE) Object.assign(MOB[k], BOSSWERTE[k]);

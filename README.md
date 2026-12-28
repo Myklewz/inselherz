@@ -48,6 +48,8 @@ Der Browser öffnet sich von selbst. Auf dem Titelbild steht die Adresse für de
 | `web/js/netz.js` | Verbindung und Speichern |
 | `web/js/uebergabe.js` | Wer rechnet die Welt, Übernahme, Funkloch, gleiche Namen, neue Welt |
 | `web/js/spiel.js` | Spieler, Abbauen, Kämpfen |
+| `web/js/mechanik.js` | Eigene Mechanik, Kraft und Bilder jedes Bosses (Zustand `BZ` reist mit der Anwesenheit) |
+| `web/js/schlag.js` | Zuschlagen: Eingabepuffer, Zielhilfe, Abschluss je Waffe |
 | `web/js/rpg.js` | Level, Beute, Aufträge, Angeln |
 | `web/js/geschichte.js` | Hauptgeschichte, Gespräche, Briefe, besondere Orte, Dorfhäuser, Zwischenszenen |
 | `web/js/rpgplus.js`, `inhalt2.js` | Accessoires, benannte Waffen, Rüstungssets, Kräuter, Tränke, Monsterarten, Möbel |
