@@ -116,7 +116,7 @@ function hitNode(n, s, l) {
 }
 function oeffne(n) { // Truhen und Käfige
   if (n.camp !== undefined && !lagerFrei(n)) { shake(n); Klang.play('stein'); return UI.nein(); } if (n.ende && !G.frei) { shake(n); return UI.nein(); }
-  act(['n', n.i, n.t === 'kaefig' ? 1e6 : +(G.abs + (n.camp !== undefined ? 3 : 1e5)).toFixed(3)]); Klang.play('truhe');
+  act(['n', n.i, n.t === 'kaefig' ? 1e6 : +(G.abs + (n.camp !== undefined ? 3 : 1e5)).toFixed(3)]); Klang.play('truhe'); dekoTruhe(n);
   if (n.t === 'kaefig') { if (Gl.npc[n.npc] === undefined) { gl('npc.' + n.npc, 0); UI.gross(`${NPC[n.npc].n} ist frei!`, ''); heartsAt(n.x, n.y + 1.5, n.z, 14); Net.send({ k: 'gross', a: `${NPC[n.npc].n} ist frei!`, b: '' }); addXp(60 * mult().xp); Klang.play('sieg'); } return; }
   const q = n.ende ? 2 + (G.floor % 5 === 0) : n.camp !== undefined ? 2 : n.tief ? 1 : 0; me.stat.truhe = st('truhe') + 1; burst(n.x, n.y + 1, n.z, 20, ['#ffd166', '#fff1a8'], 3, 1.1, 3); G.tt = n.tief ? 1 : 0; lootTruhe(q); Net.send({ k: 'truhe', q, x: n.x, z: n.z });
 }

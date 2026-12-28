@@ -8,7 +8,7 @@
 // ===============================================================
 
 // ---- Material: Farben über 1 leuchten von selbst, nachts stärker
-const DKU = { uDkN: skyMat.uniforms.night };
+const DKU = { uDkN: skyMat.uniforms.night, uDkA: { value: 0 } };
 const dkSchein = s => { Object.assign(s.uniforms, DKU); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uDkN;').replace('#include <emissivemap_fragment>', '{ float oG=max(vColor.r,max(vColor.g,vColor.b)); totalEmissiveRadiance+=vColor*smoothstep(1.02,1.35,oG)*(.42+.4*uDkN); }'); };
 const dekoMat = new THREE.MeshLambertMaterial({ vertexColors: true }), markMat = new THREE.MeshLambertMaterial({ vertexColors: true });
 dekoMat.onBeforeCompile = dkSchein; markMat.onBeforeCompile = s => { dkSchein(s); s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse*=1.42;'); }; // Große Formen stehen oft im Gegenlicht: etwas heller im Schatten markMat.defines = { OFERN: '' }; markMat.customProgramCacheKey = () => 'dkmark'; dekoMat.customProgramCacheKey = () => 'dkdeko';
@@ -56,6 +56,7 @@ function dekoFarbe(x, y, z, n, ny, out) {
 // Höhlen: alte Grubenlampen und leuchtende Nester. Ihr Schein steckt in den Ecken der Wände, das kostet keine Lampe.
 // ===============================================================
 const DKHC = [['#ffb45e', '#58e6c4'], ['#ffae52', '#ffd86a'], ['#ffb868', '#7ccfff'], ['#ffb060', '#b98cff'], ['#ff9a4a', '#ff6a3a']].map(p => p.map(C));
+const DKHS = ['#58e6c4', '#ffd86a', '#7ccfff', '#b98cff', '#ff6a3a'];
 function dekoLampen() {
   const r = rng(W.seed * 23 + W.isl * 5 + 1); W.hl = []; for (const w of W.worms) for (let i = 7, k = 0; i < w.length - 2; i += 6 + (r() * 3 | 0), k++) { const p = w[i], y = terrainBelow(p.x, p.z, p.y + .3, 7); if (y < 1 || H0(p.x, p.z) - y < 3.4) continue; const v = w[i + 1], a = Math.atan2(v.x - p.x, v.z - p.z) + (k & 1 ? 1 : -1) * PI / 2; let t = 0; while (t < 4 && D(p.x + Math.sin(a) * t, y + .7, p.z + Math.cos(a) * t) < 0) t += .1; t = Math.max(0, t - .55); const x = p.x + Math.sin(a) * t, z = p.z + Math.cos(a) * t, b = terrainBelow(x, z, y + 1, 4); if (b < 1) continue; W.hl.push({ x, y: b, z, a, warm: k % 3 === 0 ? 1 : 0, r: k % 3 === 0 ? 8.5 : 6.5, s: .8 + r() * .5 }); }
 }
@@ -174,15 +175,65 @@ function dekoFunde() {
 function dkRaeum() { const k = St.pieces.size + '_' + haeuser.length; if (k === dkStand) return; dkStand = k; for (const q of dkFund) q.l.forEach((p, i) => { if (p.fort) return; let zu = false; boxesNear(p[0], p[2], 1.3, b => { if (b.p.id !== 'fest' && b.p.id !== 'ort' && b.y1 > p[1] - 1 && b.y0 < p[1] + 3 && p[0] > b.x0 - 1.3 && p[0] < b.x1 + 1.3 && p[2] > b.z0 - 1.3 && p[2] < b.z1 + 1.3) zu = true; }); if (zu) { p.fort = 1; q.im.setze(i, _m.makeScale(0, 0, 0)); } }); }
 // Alles, was erst feststeht, wenn Bauten, Orte und Häuser da sind
 function dekoNach() {
-  for (const m of dkTeile) scene.remove(m); dkTeile.length = 0; dkMark = null; dkWegS.length = 0; if (G.isl > 4) return;
+  for (const m of dkTeile) { scene.remove(m); if (m.eigen) m.geometry.dispose(); } dkTeile.length = 0; dkMark = null; dkWegS.length = 0; if (G.isl > 4) return;
   const o = dkMarkOrt(); if (o) { const c = Math.cos(o.r), s = Math.sin(o.r), f = o.s || 1, K = o.k.map(e => e.map(q => q * f)).map(([x, z, r, h]) => ({ x: o.x + x * c + z * s, z: o.z - x * s + z * c, r, h })), T = G.isl; if (!K.some(k => dkGebaut(k.x, k.z, k.r + 2.2))) {
     dkMark = dkNimm(dkMarkGeo[T] || (dkMarkGeo[T] = T ? DKMARK[T]() : hohl(DKMARK[T]())), markMat, o.x, o.y, o.z, o.r); dkMark.ort = o; dkMark.scale.setScalar(f); dkMark.updateMatrix(); for (const k of K) { dkKiste(k.x, k.z, k.r * .86, o.y - 2, o.y + k.h); dkWegS.push({ ...k, y0: o.y - 2, y1: o.y + k.h - .5 }); for (const n of W.nodes) if (Math.hypot(n.x - k.x, n.z - k.z) < k.r + (T === 0 || T === 3 ? 2 : .8) && n.y > o.y - 3 && !NODE[n.t].zu && !n.up) { n.alive = false; n.weg = 1; setNodeMatrix(n, 0); } } } }
-  dekoFunde();
+  dekoFunde(); dekoKette();
 }
+
+// ---- Abends im Dorf: Fenster leuchten warm (nur die Farbe der Scheiben), über dem Platz hängt eine Lichterkette
+pieceMat.onBeforeCompile = s => { Object.assign(s.uniforms, DKU); s.uniforms.uDkF = DKFENS; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uDkA; uniform vec3 uDkF;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=step(distance(vColor,uDkF),.012)*uDkA*vec3(1.,.62,.24)*.95;'); };
+const DKFENS = { value: C('#ffeeb0') }, dkKetteBunt = ['#ffcf7a', '#ffa07a', '#ffe29a', '#ff9fb4', '#ffd98a'];
+let dkKette = null; function dekoKette() {
+  dkKette = null; if (G.isl !== 0) return; const c = { x: W.spawn.x + 1, z: W.spawn.z - 9 }, P = [], g = []; for (let i = 0; i < 5; i++) for (const q of [0, .22, -.22, .4]) { const a = i * TAU / 5 + .3 + q, x = c.x + Math.sin(a) * 5.6, z = c.z + Math.cos(a) * 5.6, h = H0(x, z); let ok = h > SEA + 1 && D(x, h - .6, z) > 0 && !dkGebaut(x, z, 2.2); if (ok) boxesNear(x, z, 1, () => ok = false); if (ok) nodesNear(x, z, 2.4, n => { if (n.alive && NODE[n.t].r > .3 && Math.hypot(n.x - x, n.z - z) < 1) ok = false; }); if (ok) { P.push([x, h, z]); break; } }
+  if (P.length < 3) return; const o = [c.x, H0(c.x, c.z), c.z]; dkKette = []; for (const [x, y, z] of P) g.push([cyl(.05, .08, 3.7, 6), '#8a6248', at(x - o[0], y - o[1] + 1.75, z - o[2])], [cone(.14, .16, 5), '#5a4048', at(x - o[0], y - o[1] + 3.65, z - o[2])]);
+  P.forEach((p, i) => { const q = P[(i + 1) % P.length], n = 7; if (P.length < 5 && Math.hypot(p[0] - q[0], p[2] - q[2]) > 9.5) return; let v = null; for (let k = 0; k <= n; k++) { const t = k / n, w = [lerp(p[0], q[0], t) - o[0], lerp(p[1], q[1], t) - o[1] + 3.5 - Math.sin(t * PI) * .75, lerp(p[2], q[2], t) - o[2]]; if (v) g.push([...dkAst(v, w, .014, .014, 3).slice(0, 1), '#4a3a40', dkAst(v, w, .014, .014, 3)[1]]); if (k && k < n) { g.push([ico(.095, 0), dkGlut(dkKetteBunt[(i + k) % 5], 1.3), at(w[0], w[1] - .12, w[2])]); dkKette.push([w[0] + o[0], w[1] + o[1] - .12, w[2] + o[2], dkKetteBunt[(i + k) % 5]]); } v = w; } });
+  const m = dkNimm(merge(g, true), dekoMat, ...o, 0, false); m.eigen = 1;
+}
+
+// ---- Möwen und Falter: dieselben Tiere, aber als Schwarm gezeichnet (5 statt 33 Zeichenaufrufe)
+const dkFlug = (() => { const nimm = (L, geo, farben) => { const im = new THREE.InstancedMesh(geo, viehMat.clone(), L.length); im.frustumCulled = false; im.count = 0; if (farben) L.forEach((_, i) => im.setColorAt(i, C(farben[i % farben.length]))); scene.add(im); return { L, im }; }, F = ['#ff9fc0', '#ffd166', '#9fd8ff', '#ffffff', '#c9a8ff'];
+  const koerper = moewen.map(q => q.g.children.find(m => m !== q.l && m !== q.r)), R1 = [nimm(koerper, koerper[0].geometry), nimm(moewen.map(q => q.l), moewen[0].l.geometry), nimm(moewen.map(q => q.r), moewen[0].r.geometry), nimm(falter.map(q => q.l), fluegel(.17, .22, '#ffffff', 1), F), nimm(falter.map(q => q.r), fluegel(.17, .22, '#ffffff', -1), F)]; for (const q of [...moewen, ...falter]) vieh.remove(q.g); return R1; })();
+function dekoVieh() { for (const q of moewen) if (q.g.visible) q.g.updateMatrixWorld(true); for (const q of falter) if (q.g.visible) q.g.updateMatrixWorld(true); for (const { L, im } of dkFlug) { const da = L[0].parent.visible; im.visible = da; if (!da) continue; for (let i = 0; i < L.length; i++) im.setMatrixAt(i, L[i].matrixWorld); im.count = L.length; im.instanceMatrix.needsUpdate = true; } }
+
+// ---- In den Höhlen tropft es, dazwischen schwebt Staub im Licht
+const dkTropf = (() => { const n = 150, p = new Float32Array(n * 3), r = rng(17); for (let i = 0; i < n * 3; i++) p[i] = r(); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); const m = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTime, cp: { value: new THREE.Vector3() }, col: { value: C('#9fdcff') }, a: { value: 0 } },
+  vertexShader: 'uniform float uTime; uniform vec3 cp; varying float art; void main(){ art=step(.62,fract(position.x*37.)); vec3 B=vec3(18.,9.,18.); vec3 p=position*B; p.y+=mix(sin(uTime*.25+position.x*40.)*.8+uTime*.06,-uTime*7.,art); p.x+=(1.-art)*sin(uTime*.2+position.z*30.); p=mod(p-cp,B)-B*.5+cp; vec4 m=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*m; gl_PointSize=mix(2.6,7.,art)*18./max(1.,-m.z); }',
+  fragmentShader: 'uniform vec3 col; uniform float a; varying float art; void main(){ vec2 q=gl_PointCoord-.5; float d=mix(length(q),abs(q.x)*8.+max(0.,abs(q.y)-.28),art); if(d>.5) discard; gl_FragColor=vec4(col*a*mix(.5,.6,art)*smoothstep(.5,.1,d),1.); }' })); m.frustumCulled = false; m.renderOrder = 4; m.visible = false; scene.add(m); return m; })();
+
+// ===============================================================
+// Effekte aus einem Guss: ein Netz für Ringe, Lichtsäulen, Sterne und Strahlenkränze. Unsichtbar kostet es nichts.
+// dekoFx(art, x, y, z, farbe, größe, dauer)   art: 0 Ring am Boden, 1 Lichtsäule, 2 Trefferstern, 3 Strahlenkranz
+// ===============================================================
+const DFN = 40, dfG = new THREE.InstancedBufferGeometry(), dfO = new THREE.InstancedBufferAttribute(new Float32Array(DFN * 4).fill(-99), 4), dfF = new THREE.InstancedBufferAttribute(new Float32Array(DFN * 4), 4), dfZ = new THREE.InstancedBufferAttribute(new Float32Array(DFN * 2).fill(1), 2), _dfc = new THREE.Color(); let dfI = 0, dfBis = 0;
+{ const q = new THREE.PlaneGeometry(2, 2); dfG.setIndex(q.index); dfG.setAttribute('position', q.attributes.position); for (const [k, a] of [['ort', dfO], ['farbe', dfF], ['mass', dfZ]]) { a.setUsage(THREE.DynamicDrawUsage); dfG.setAttribute(k, a); } dfG.instanceCount = DFN; }
+const dfM = new THREE.Mesh(dfG, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uTime },
+  vertexShader: `attribute vec4 ort,farbe; attribute vec2 mass; uniform float uTime; varying vec2 v; varying vec4 f; varying float k;
+  void main(){ v=position.xy; f=farbe; k=(uTime-ort.w)/mass.y; if(k<0.||k>=1.){ gl_Position=vec4(2.,2.,2.,1.); return; } vec3 p=ort.xyz; float s=mass.x; int a=int(farbe.w+.5);
+   if(a==0){ s*=.2+.8*(1.-pow(1.-k,3.)); gl_Position=projectionMatrix*viewMatrix*vec4(p.x+v.x*s,p.y+.12,p.z+v.y*s,1.); }
+   else if(a==1){ vec3 d=cameraPosition-p; vec2 q=normalize(vec2(d.z,-d.x)+.0001)*v.x*s*(.55+.45*k); gl_Position=projectionMatrix*viewMatrix*vec4(p.x+q.x,p.y+(v.y*.5+.5)*s*5.*(.35+.65*min(1.,k*5.)),p.z+q.y,1.); }
+   else { s*=a==2?.45+.55*(1.-pow(1.-k,4.)):.7+.3*k; float w=ort.x*7.+(a==3?uTime*.6:0.); vec2 q=mat2(cos(w),-sin(w),sin(w),cos(w))*v*s; vec4 m=viewMatrix*vec4(p,1.); m.xy+=q; m.z+=.35; gl_Position=projectionMatrix*m; } }`,
+  fragmentShader: `varying vec2 v; varying vec4 f; varying float k; void main(){ int a=int(f.w+.5); float r=length(v),w=atan(v.y,v.x),h=0.,z=1.-k;
+   if(a==0) h=smoothstep(.72,.93,r)*smoothstep(1.,.95,r)*z+smoothstep(1.,.2,r)*.16*z*z;
+   else if(a==1){ float x=abs(v.x),y=v.y*.5+.5; h=(smoothstep(1.,.15,x)*.45+smoothstep(.35,.0,x)*.4)*pow(1.-y,1.3)*smoothstep(0.,.04,y)*z*(.75+.25*step(.5,fract(y*7.-k*4.))); }
+   else if(a==2){ float e=abs(fract(w/1.0472)-.5)*2.; h=smoothstep(.0,.06,mix(.24,1.,pow(e,3.))*(1.-k*.25)-r)*z; h+=smoothstep(.26,.1,r)*z*z*.7; }
+   else { float e=abs(fract(w/.62832)-.5)*2.; h=smoothstep(.55,.8,e)*smoothstep(1.,.1,r)*.5+smoothstep(.55,0.,r)*.45; h*=smoothstep(0.,.12,k)*z; }
+   if(h<.004) discard; gl_FragColor=vec4(f.rgb*h,1.); }` })); dfM.frustumCulled = false; dfM.renderOrder = 6; dfM.visible = false; scene.add(dfM);
+function dekoFx(art, x, y, z, farbe, gr = 1, dauer = .5, spaet = 0) { const i = dfI; dfI = (dfI + 1) % DFN; _dfc.set(farbe); dfO.setXYZW(i, x, y, z, G.t + spaet); dfF.setXYZW(i, _dfc.r, _dfc.g, _dfc.b, art); dfZ.setXY(i, gr, dauer); for (const a of [dfO, dfF, dfZ]) a.needsUpdate = true; dfBis = Math.max(dfBis, G.t + spaet + dauer); }
+// Stufe geschafft: für jeden, der dabei ist
+function dekoStufe() { for (const p of [me, ...G.heroes.values()]) { dekoFx(1, p.x, p.y - .05, p.z, '#ffd27a', 1.15, 1.5); dekoFx(0, p.x, p.y, p.z, '#ffe29a', 3.4, .9); dekoFx(0, p.x, p.y, p.z, '#ff9fc0', 2.4, .9, .22); } }
+function dekoTruhe(n) { const g = n.t !== 'kaefig'; dekoFx(3, n.x, n.y + .75, n.z, g ? '#ffc85a' : '#ffb0c4', 1.9, 1.3); dekoFx(1, n.x, n.y + .3, n.z, g ? '#ffd98a' : '#ffc4d4', .6, 1.1); dekoFx(0, n.x, n.y, n.z, '#fff0c0', 2, .6); }
+// Hergestellt: am Topf steigt Warmes auf, am Amboss sprüht es, sonst ein goldener Ring
+function dekoWerk(gericht) { let b = null, bd = 4.5; for (const p of St.pieces.values()) if (['werkbank', 'ofen', 'amboss', 'topf', 'runen', 'feuer', 'kamin'].includes(p.t)) { const d = dist(p, me) + (gericht && p.t !== 'topf' && p.t !== 'feuer' ? 2 : 0); if (d < bd) { bd = d; b = p; } } const t = b && b.t, o = b || { x: me.x + Math.sin(me.face) * .7, y: me.y, z: me.z + Math.cos(me.face) * .7 }, h = o.y + (t === 'feuer' ? .5 : .95), f = t === 'runen' ? '#8ff5ec' : gericht ? '#ffdca8' : t === 'amboss' || t === 'ofen' ? '#ff9a4a' : '#ffe08a';
+  dekoFx(2, o.x, h, o.z, f, .8, .35); dekoFx(0, o.x, h - .1, o.z, f, 1.3, .6); if (gericht) burst(o.x, h, o.z, 9, ['#fff6e6', '#ffe9c8'], .5, 1.6, 1.5, -.6); else if (t === 'amboss' || t === 'ofen') burst(o.x, h, o.z, 16, ['#ffd166', '#ff8a3a', '#fff1a8'], 3.4, .55, 2.4, 9); else if (t === 'runen') burst(o.x, h, o.z, 12, ['#8ff5ec', '#c9a8ff'], 1.4, .8, 1.8, -1); }
+let dkHp = 0, dkHeil = 0;
+function dekoHeilung(dt) { dkHeil -= dt; if (me.hp - dkHp > Sx.max * .1 && dkHp > 0 && dkHeil < 0 && G.t - (G.dkSt || -9) > 1 && !me.sleep) { dkHeil = .8; dekoFx(0, me.x, me.y, me.z, '#7dffb0', 1.9, .7); dekoFx(1, me.x, me.y, me.z, '#5fe89a', .55, .8); burst(me.x, me.y + .6, me.z, 8, ['#9dffc0', '#e6ffe8'], .9, .8, 1.8, -.8); } dkHp = me.hp; }
+
 let dkT = 0;
 function stepDeko(dt) {
+  dekoVieh(); dekoHeilung(dt); dfM.visible = G.t < dfBis; const ta = G.abs % 1, abend = smooth(.55, .67, ta) * (1 - smooth(.95, .995, ta)); DKU.uDkA.value = abend; { const u = dkTropf.material.uniforms, a = G.isl < 5 ? smooth(.45, .15, me.open) : 0; dkTropf.visible = a > .02; u.a.value = a; u.cp.value.copy(cam.position); u.col.value.set(DKHS[Math.min(G.isl, 4)]).lerp(_c2dk.set('#ffffff'), .45); }
+  if (dkKette && abend > .02 && Math.abs(W.spawn.x - me.x) + Math.abs(W.spawn.z - 9 - me.z) < 70) for (const q of dkKette) leuchte(q[0], q[1], q[2], q[3], 1.5, abend * .5);
   if (G.isl > 4) return; if ((dkT -= dt) < 0) { dkT = 1.5; dkRaeum(); }
   const an = Math.max(smooth(.56, .66, G.abs % 1) * (1 - smooth(.95, .995, G.abs % 1)), W.wx > .5 ? .5 : 0); if (an > .02 && me.open > .3) for (const p of W.lat) if (p.oben && Math.abs(p.lx - cam.position.x) + Math.abs(p.lz - cam.position.z) < 75 && !p.fort) leuchte(p.lx, p.ly, p.lz, DKLAT[G.isl][2], 3.6, an * .5); for (const k of dkWegS) { const dx = me.x - k.x, dz = me.z - k.z, r = k.r * .8; if (dx * dx + dz * dz < r * r && me.y > k.y0 && me.y < k.y1) { const l = Math.hypot(dx, dz) || .01; me.x = k.x + dx / l * (k.r + .5); me.z = k.z + dz / l * (k.r + .5); } }
   const nah = me.open < .92; for (const q of W.hl) { const d = Math.abs(q.x - me.x) + Math.abs(q.z - me.z); if (nah && d < 44) leuchte(q.x + (q.warm ? Math.sin(q.a + PI) * .4 : 0), q.y + (q.warm ? 1.42 : .5), q.z + (q.warm ? Math.cos(q.a + PI) * .4 : 0), q.warm ? '#ffb45e' : DKHS[G.isl], q.warm ? 3.4 : 2.6, (q.warm ? .5 : .34) * (.94 + Math.sin(G.t * (q.warm ? 7 : 1.7) + q.x) * .1)); }
 }
-const DKHS = ['#58e6c4', '#ffd86a', '#7ccfff', '#b98cff', '#ff6a3a'];

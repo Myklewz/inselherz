@@ -23,7 +23,7 @@ function besteAnlegen() { let n = 0; for (const s in SLOTG) { const b = me.gear.
 // ---- Gemeinsam aufsteigen: einer rechnet, beide feiern
 function stufen() {
   if (Net.isHost()) { let n = 0; while (Gl.lvl < LMAX && Gl.xp >= need(Gl.lvl) && n++ < 60) { const k = need(Gl.lvl); gl('xp', -k, 1); gl('lvl', 1, 1); gl('pkt', 1, 1); } if (!Gl.zwei && G.heroes.size) gl('zwei', 1); if (Gl.tagn !== tagNr()) { gl('tagk', {}); gl('tagn', tagNr()); } }
-  if (G.neuCalc) { G.neuCalc = 0; calc(); } if (G.lvl0 !== undefined && Gl.lvl > G.lvl0) { calc(); me.hp = me.down || me.dead ? me.hp : Sx.max; me.en = 100; Klang.play('sieg'); UI.gross(`Stufe ${Gl.lvl}`, ''); burst(me.x, me.y + 1, me.z, 34, ['#ffd166', '#fff', '#ff8fb0'], 4, 1.3, 3, 4); } G.lvl0 = Gl.lvl;
+  if (G.neuCalc) { G.neuCalc = 0; calc(); } if (G.lvl0 !== undefined && Gl.lvl > G.lvl0) { calc(); me.hp = me.down || me.dead ? me.hp : Sx.max; me.en = 100; Klang.play('sieg'); UI.gross(`Stufe ${Gl.lvl}`, ''); burst(me.x, me.y + 1, me.z, 34, ['#ffd166', '#fff', '#ff8fb0'], 4, 1.3, 3, 4); G.dkSt = G.t; dekoStufe(); } G.lvl0 = Gl.lvl;
 }
 // ---- Damit beide Laptops immer dieselben Zahlen haben
 let abT = 0; function abgleich(dt) { if ((abT += dt) < 6 || !Net.isHost() || !Net.others().length || G.reist) return; abT = 0; Net.flush(); Net.send({ k: 'abgl', gl: Gl, n: Net.logN, du: Object.fromEntries(Net.last) }); }

@@ -30,7 +30,7 @@ function stepSterbende(dt) { for (let i = sterbende.length; i--;) { const q = st
 function hitMob(m, s, kx, kz) {
   const d = MOB[m.type]; m.flash = .14; m.gesehen = G.t; const f = wehr(m, me.x, me.z, s); if (f !== 1) s.d = Math.max(1, Math.round(s.d * f)); const art = f < 1 ? 'schwach' : f > 1 ? 'stark' : s.krit ? 'krit' : '';
   if (f < .6) { Klang.play('stein', dist(me, m)); const L = Math.hypot(me.x - m.x, me.z - m.z) || 1; burst(m.x + (me.x - m.x) / L * m.r, m.y + m.h * .5, m.z + (me.z - m.z) / L * m.r, 5, ['#fff', '#a5a2b4'], 4, .6); } else { Klang.play(s.krit || f > 1 ? 'krit' : 'treffer', dist(me, m)); burst(m.x, m.y + m.h * .6, m.z, s.krit || f > 1 ? 11 : 6, f > 1 ? ['#fff', '#ff8fa5', '#ffd166'] : ['#fff', '#ffd166'], s.krit ? 4.5 : 3, s.krit ? 1 : .7); }
-  UI.zahl(m.x, m.y + m.h + .3, m.z, s.d, art);
+  dekoFx(2, m.x + (me.x - m.x) * .25, m.y + m.h * .55, m.z + (me.z - m.z) * .25, f < .6 ? '#b8b4c8' : s.krit || f > 1 ? '#ffb04a' : '#fff0d0', (s.krit || f > 1 ? 1.25 : .75) * (d.boss ? 1.7 : 1), s.krit ? .3 : .2); UI.zahl(m.x, m.y + m.h + .3, m.z, s.d, art);
   if (Net.isHost()) mobHit(m, s, kx, kz, Net.me); else Net.send({ k: 'hit', id: m.id, s: { d: s.d, gift: Math.round(s.gift || 0) || undefined, slow: s.slow, frost: s.frost, w: s.w }, x: +kx.toFixed(2), z: +kz.toFixed(2) });
 }
 Net.on('hit', (o, from) => { const m = G.mobs.get(o.id); if (m && Net.isHost() && o.s) { mobHit(m, { d: Math.max(0, +o.s.d || 0), gift: +o.s.gift || 0, slow: +o.s.slow || 0, frost: +o.s.frost || 0, w: o.s.w | 0 }, clamp(+o.x || 0, -3, 3), clamp(+o.z || 0, -3, 3), from); Klang.play('treffer', dist(me, m)); } });
