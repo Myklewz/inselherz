@@ -26,7 +26,7 @@ function uebernehmen() {
     if (!d.foe) continue;
     if (G.isl === 5) { let b = null, bd = 1e9; for (const q of W.rooms) { const e = dist2(q, m) - q.r; if (e < bd) { bd = e; b = q; } } if (b) m.raum = b.i; continue; }
     for (const k of W.camps) if (k.sp && k.truhe.alive && dist2(k, m) < 15) { m.camp = k.i; m.hx = k.x; m.hz = k.z; }
-  }
+  } elUebernehmen();
 }
 
 // ---- Dasselbe Stück im selben Augenblick genommen: Es gibt es nur einmal, einer behält es
