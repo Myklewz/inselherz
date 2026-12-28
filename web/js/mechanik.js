@@ -109,7 +109,7 @@ BM.boss1 = {
 };
 // Isra: friert ein, was wehtut. Feuer aus den Schalen zu ihr tragen, bis sie weint. Im Schneesturm ist nur am Feuer Leben
 BM.boss2 = {
-  neu(m) { BZ.D = bmKreis(m, 4, 9, 1); this.zu(); }, halb() { this.zu(); }, zu() { BZ.p = 2 + (bmZwei() ? 1 + BZ.ph : 0); },
+  neu(m) { BZ.D = bmKreis(m, 4, 9, 1); this.eis(); }, halb() { this.eis(); }, eis() { BZ.p = (bmZwei() ? 3 : 1) + BZ.ph; }, zu() { this.eis(); for (const q of BZ.D) { q.a = 0; q.t = 5; } }, // ihre Tränen löschen alle Schalen, kurz ist Ruhe
   takt(m, d, dt) {
     for (const q of BZ.D) if (q.a === 0 && q.t <= 0) q.a = 1; BZ.W = BZ.W.filter(w => w.t > 0 && bmWer(w.id));
     for (const p of wache()) {
@@ -322,8 +322,8 @@ function bmLicht() { if (!BZ.id) return; for (let i = 0; i < bmO.length; i++) { 
 
 // ---- Eigene Angriffe und Kraft je Boss, passend zur Mechanik
 const BOSSWERTE = {
-  boss0: { hp: 9500, pat: ['slam', 'throw', 'leap'], pat2: ['ring'] }, boss1: { hp: 5400, pat: ['charge', 'fan', 'burrow'], pat2: ['rain'] }, boss2: { hp: 4200, pat: ['slam', 'fan', 'rain'], pat2: ['nova'] },
+  boss0: { hp: 11200, pat: ['slam', 'throw', 'leap'], pat2: ['ring'] }, boss1: { hp: 5400, pat: ['charge', 'fan', 'burrow'], pat2: ['rain'] }, boss2: { hp: 4200, pat: ['slam', 'fan', 'rain'], pat2: ['nova'] },
   boss3: { hp: 4100, dmg: 18, pat: ['tele', 'fan', 'pool'], pat2: ['rain'] }, boss4: { hp: 3000, dmg: 23, pat: ['breath', 'leap', 'slam'], pat2: ['fan', 'charge'] },
-  nb_glibber: { hp: 6800, pat: ['leap', 'slam'], pat2: ['nova'] }, nb_pilz: { hp: 7000, pat: ['pool', 'fan', 'slam'], pat2: ['summon'] }, nb_mumie: { hp: 3500, pat: ['throw', 'fan', 'tele'], pat2: ['summon'] }, nb_wolf: { hp: 3100, pat: ['leap', 'slam'], pat2: ['nova'] },
+  nb_glibber: { hp: 6800, pat: ['leap', 'slam'], pat2: ['nova'] }, nb_pilz: { hp: 7400, dmg: 20, pat: ['pool', 'fan', 'slam'], pat2: ['summon'] }, nb_mumie: { hp: 4300, pat: ['throw', 'fan', 'tele'], pat2: ['summon'] }, nb_wolf: { hp: 3100, pat: ['leap', 'slam'], pat2: ['nova'] },
   nb_frosch: { hp: 3700, dmg: 21, pat: ['leap', 'fan'], pat2: ['pool', 'rain'] }, nb_golem: { hp: 4000, dmg: 25, pat: ['slam', 'throw', 'breath'], pat2: ['rain'] }, nb_stern: { pat: ['nova', 'fan', 'rain'], pat2: ['ring'] }
 }; for (const k in BOSSWERTE) Object.assign(MOB[k], BOSSWERTE[k]);
