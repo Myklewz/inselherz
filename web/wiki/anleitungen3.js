@@ -1,0 +1,30 @@
+// Anleitungen, dritter Teil: Küche, Schmiede, Garten, Tiere, Angeln
+{ const T = (k, r) => `<table><tr>${k.map(x => `<th>${x}</th>`).join('')}</tr>${r.map(z => `<tr>${z.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
+Object.assign(window.ANL, {
+  kochen: ['Kochen und Tränke', 'i:pizza', `
+<p>Am [[b:topf]] mischt ihr frei: zwei bis vier Zutaten hinein, und seht, was daraus wird. Jede Zutat bringt einen Geschmack mit, und der entscheidet, wie das Gericht wirkt. Gelungenes landet im gemeinsamen Kochbuch und lässt sich dort mit einem Klick wiederholen.</p>
+${T(['Geschmack', 'Wirkung', 'Schützt vor'], [['Wärmend', 'schnellere Erholung', 'Kälte auf dem Frostkap, Frost bremst kaum'], ['Frisch', 'mehr Energie', 'Hitze auf der Sonnendüne, Feuer brennt kürzer'], ['Deftig', 'Leben und Rüstung', 'Gift wirkt kürzer'], ['Scharf', 'Angriff und kritische Treffer', ''], ['Süß', 'Tempo und Erfahrung', ''], ['Zauberhaft', 'Glück, Fische beißen schneller', '']])}
+<h3>Was gute Köche wissen</h3><ul><li>Warm und frisch heben sich auf. Süß und deftig streiten sich, es sei denn, etwas Scharfes vermittelt.</li><li>Viermal dasselbe schmeckt fad. Vielfalt gibt mehr Sterne.</li><li>Goldener Dampf heißt Volltreffer, graugrüner geht schief.</li><li>Werfen <b>beide</b> etwas hinein, gibt es zwei Portionen zum Preis von einer.</li><li>Misslungenes ist nicht umsonst: Klumpen sind guter Dünger.</li></ul>
+<p>Es gibt 24 bekannte [[k:Gerichte]] und viele eigene. Ein Gericht wirkt gleichzeitig, das nächste ersetzt es. [[k:Tränke]] wirken zusätzlich.</p>
+??Etwas mit sehr viel Chili|Ohne Milch oder etwas Frisches verbrennt ihr euch kräftig. Dafür spuckt ihr 25 Sekunden lang Feuer.??`],
+  schmieden: ['Schmieden', 'b:amboss', `
+<p>Am [[b:amboss]] schmiedet ihr selbst. Es dauert gut zehn Sekunden: Glut halten, achtmal schlagen, wenn sich der Ring schließt, dann ins Wasserfass. Die Glut hält man mit der Leertaste, der rechten Maustaste oder einem Klick auf den Blasebalg.</p>
+<ul><li><b>Zu zweit</b> übernimmt einer den Blasebalg und der andere den Hammer. Das gibt die besten Stücke.</li><li>Hell glühend abgeschreckt wird es <b>hart</b>: mehr Schaden oder Rüstung. Dunkelrot wird es <b>geschmeidig</b>: stärkere Eigenschaften.</li><li>Je sauberer geschmiedet, desto besser: gut, selten, episch, und bei fast perfekter Arbeit ein Meisterstück. Legendäres gibt es nur als Beute.</li><li>Bezahlt wird erst am Ende. Wer keine Lust hat, nimmt „Schnell“.</li></ul>
+<h3>Beigaben</h3><p>Bis zu zwei Beigaben bestimmen, <b>was</b> das Stück kann. Zweimal dieselbe Richtung macht eine Eigenschaft besonders stark. So schmiedet ihr passend zu euren [[g:elemente]].</p>
+${T(['Eigenschaft der Waffe', 'Beigabe'], [['Feuer', 'Glutkern, Feuerlilie, Feuermais'], ['Verlangsamen', 'Eiskern, Frostglocke, Frostmelone'], ['Gift', 'Giftdrüse, Nebelblatt'], ['Kritische Treffer', 'Dornblüte, Geisterlinse, Sternkarotte'], ['Kritischer Schaden', 'Knochen, Schattenstoff'], ['Angriff', 'Drachenschuppe, Bernstein, Goldkürbis'], ['Angriffstempo', 'Feder, Feine Wolle'], ['Lebensraub', 'Zahn, Herzbeere']])}<p>Auf Rüstung ergibt manches etwas anderes, zum Beispiel macht Fell zäh.</p>`],
+  garten: ['Garten', 'i:karotte', `
+<p>Baut ein [[b:beet]], sät und gießt mit F. Gegossene Pflanzen wachsen fast doppelt so schnell, Regen auf der Kirschinsel gießt von allein.</p>
+<h3>Der Boden merkt sich alles</h3><p>Von fahl bis fast schwarz gibt es vier Stufen, von 70 bis 160 Prozent Ertrag. Weizen macht den Boden besser. Mais, Kürbis, Melone, Chili und Mondbeere zehren. Zweimal dasselbe hintereinander laugt ihn aus. Fisch und misslungenes Essen düngen.</p>
+<h3>Nachbarn</h3>${T(['Mögen sich', 'Stören sich'], [['Mais mit Kürbis, Melone oder Chili', 'Chili mit Erdbeere oder Melone'], ['Tomate mit Karotte oder Erdbeere', 'Tomate mit Kürbis'], ['Erdbeere mit Weizen', 'Mais mit Mondbeere']])}
+<h3>Kreuzen</h3><p>Erntet ihr neben einem fast reifen Partner, kann eine neue Sorte entstehen, in der Purpurnacht besonders leicht.</p>
+??Welche Kreuzungen es gibt|Chili und Mais: Feuermais. Melone und Mondbeere: Frostmelone. Kürbis und Weizen: Goldkürbis. Erdbeere und Tomate: Herzbeere. Karotte und Mondbeere: Sternkarotte.??
+<h3>Andere Inseln</h3><p>Auf der Düne gedeihen Chili, Melone und Mais, auf dem Frostkap Karotten und Frostmelonen, im Moor Mondbeeren und Kürbisse, im Drachenschlund Chili und Tomaten.</p>{tabelle:pflanzen}`],
+  tiere: ['Tiere', 'm:wolli', `
+<p>Baut einen [[b:stall]] für [[m:wolli]] oder ein [[b:huehner]] für [[m:huhn]] und geht mit [[i:weizen]] zu einem wilden Tier. Es zieht sofort um.</p>
+<ul><li>Jedes Tier hat einen Namen, den ihr ändern könnt, eine Leibspeise, einen Ertrag von 1 bis 5 und manchmal eine besondere Gabe.</li><li>Einmal am Tag streicheln bringt Herzen, mit der Leibspeise noch mehr.</li><li><b>Nachwuchs</b> gibt es von zwei Tieren mit mindestens drei Herzen, einem freien Platz und sechs Weizen. Farbe, Ertrag und Gabe werden vererbt. Manche Farben entstehen nur so.</li></ul>`],
+  angeln: ['Angeln', 'i:f_goldhai', `
+<p>Köder wählt ihr im Vorrat. Seltene Fische stehen meist tief, also weit hinauswerfen. Der Schatten im Wasser verrät die Größe.</p>
+${T(['Köder', 'Lockt'], [['Weizen, Brot, Mais', 'Sardine, Barsch, Schlammbeißer, Narwalchen'], ['Beeren', 'Kirschkarpfen, Herzfisch, Glubschling'], ['Fleisch, Glibber', 'Räuber wie Goldhai, Eislachs, Moorhecht'], ['Leuchtsporen, Mondwurz, Sternkarotte', 'Mondforelle, Polarlichtfisch, Eiskaiser, Nebelkönig'], ['Chili, Feuermais', 'alles im Drachenschlund']])}
+<p>Jede Art wehrt sich anders: Manche springen, tauchen, zappeln, kreisen oder werden unsichtbar. Sie ermüden mit der Zeit, und wer sauber drillt, zieht größere heraus. Eure Rekorde stehen getrennt im Sammelbuch.</p>
+<ul><li>Manche Fische gibt es nur nachts.</li><li>Beim Angeln findet ihr Dinge, die es sonst nirgends gibt: [[w:anker]], [[a:flossen]], [[a:tasche]], [[w:dreiz]], [[a:perlk]].</li></ul>{tabelle:fische}`]
+}); const Z = window.ANLG[3][1]; Z.splice(Z.indexOf('kochen') + 1, 0, 'schmieden'); }
