@@ -29,11 +29,11 @@ const dlOrtVon = S => { const o = typeof S.p === 'function' ? S.p() : typeof S.p
 
 // ---- Wo steht die Geschichte einer Figur?
 function dlAkt(k) { // null = gerade nichts, sonst { k, c Kapitelnummer, i Schritt, C, S }
-  const B = BOGEN[k]; if (!B || !dlHat(k)) return null; const s = DL('s', k) || 0, c = Math.floor(s / 10), i = s % 10, C = B[c]; if (!C || !C.S[i]) return null;
+  const B = DLBOGEN[k]; if (!B || !dlHat(k)) return null; const s = DL('s', k) || 0, c = Math.floor(s / 10), i = s % 10, C = B[c]; if (!C || !C.S[i]) return null;
   if (!i && (freundLvl(k) < C.f || C.wenn && !C.wenn() || G.abs < (DL('z', k) || 0))) return null; return { k, c, i, C, S: C.S[i] };
 }
 let dlOffen = [], dlOffenT = 0; // alle laufenden Schritte, jede halbe Sekunde neu. Neue Kapitel melden sich nicht alle auf einmal: höchstens drei sind gleichzeitig offen
-function dlSammeln() { dlOffen.length = 0; const neu = []; let n = 0; for (const k in BOGEN) { const a = dlAkt(k); if (a) (a.i ? (n++, dlOffen) : neu).push(a); } neu.sort((a, b) => a.c - b.c); for (let i = 0; i < neu.length && (i < 1 || n + i < 3); i++) dlOffen.push(neu[i]); for (const a of dlOffen) { a.an = a.S.an || a.k; a.o = G.isl === (a.S.isl || 0) && a.S.p ? dlOrtVon(a.S) : null; } }
+function dlSammeln() { dlOffen.length = 0; const neu = []; let n = 0; for (const k in DLBOGEN) { const a = dlAkt(k); if (a) (a.i ? (n++, dlOffen) : neu).push(a); } neu.sort((a, b) => a.c - b.c); for (let i = 0; i < neu.length && (i < 1 || n + i < 3); i++) dlOffen.push(neu[i]); for (const a of dlOffen) { a.an = a.S.an || a.k; a.o = G.isl === (a.S.isl || 0) && a.S.p ? dlOrtVon(a.S) : null; } }
 function dlWeiter(a) { const s = DL('s', a.k) || 0; if (s !== a.c * 10 + a.i) return; gl('dl.s.' + a.k, a.i + 1 < a.C.S.length ? s + 1 : (a.c + 1) * 10, 2); G.saveIn = Math.min(G.saveIn ?? 9, 1); dlOffenT = 0; }
 
 // ---- Szenen: mehrere sprechen nacheinander. Wer in der Nähe ist, hört mit und kann weiterlaufen
@@ -120,7 +120,7 @@ function dlMinis() { // die stillen Mitbewohner
 
 // ---- Belohnung für fertige Kapitel und einmaliges Aufräumen: nur der Gastgeber
 function dlLohn() {
-  if (!Net.isHost()) return; for (const k in BOGEN) { const n = dlKap(k), l = DL('l', k) || 0; if (n <= l) continue; gl('dl.l.' + k, l + 1, 2); gl('dl.z.' + k, +(G.abs + .22).toFixed(3)); gl('npc.' + k, 3, 1); addXp((60 + 25 * me.lvl) * (1 + l * .5)); const C = BOGEN[k][l]; if (C.gab) belohnung(C.gab); UI.gross(C.n, NPC[k].n); Net.send({ k: 'gross', a: C.n, b: NPC[k].n }); Klang.play('quest'); return; }
+  if (!Net.isHost()) return; for (const k in DLBOGEN) { const n = dlKap(k), l = DL('l', k) || 0; if (n <= l) continue; gl('dl.l.' + k, l + 1, 2); gl('dl.z.' + k, +(G.abs + .22).toFixed(3)); gl('npc.' + k, 3, 1); addXp((60 + 25 * me.lvl) * (1 + l * .5)); const C = DLBOGEN[k][l]; if (C.gab) belohnung(C.gab); UI.gross(C.n, NPC[k].n); Net.send({ k: 'gross', a: C.n, b: NPC[k].n }); Klang.play('quest'); return; }
   for (const a of dlOffen) if (a.S.t === 'wahl' && !dlWahl(a.S.id)) { const v = dlEinig(a.S.id); a.einT = undefined; if (v && dlAndere().length) { if (dlEinK !== a.S.id) { dlEinK = a.S.id; dlEinT = G.t; } else if (G.t - dlEinT > 3 && !UI.rd && !UI.panel) gl('dl.w.' + a.S.id, v); } }
 } let dlEinK = '', dlEinT = 0;
 
@@ -146,13 +146,13 @@ function dlBlase(k, t, s) { const n = wen(k); if (!n || dist2(n, me) > 16) retur
 function stepBlasen(dt) {
   const aus = !!(UI.rd || UI.panel || G.kino || G.fmod); for (const b of dlBl) { if (b.t <= 0) continue; b.t -= dt; const n = wen(b.k); if (b.t <= 0 || !n || dist2(n, me) > 20) { b.t = 0; b.e.hidden = true; continue; } b.e.hidden = aus; if (!aus) UI.hin(b.e, n.x, n.y + (WAECHTER[b.k] ? MOB[b.k].h * n.o.s0 + .4 : sitzt(n.em) ? 1.75 : 2.2), n.z); }
   if (G.isl || aus || G.mood === 'boss') return; if (dlPl) { if ((dlPl.t -= dt) > 0) return; const [k, t] = dlPl.L[dlPl.i++]; const ok = dlBlase(k, t); if (!ok || dlPl.i >= dlPl.L.length) dlPl = null; else dlPl.t = 1.5 + t.length * .055; return; }
-  if ((dlPlT -= dt) > 0) return; dlPlT = 5; let b = null; const g = DL('g'), t = tagNr() + 1; for (let v = 0; v < 6 && !b; v++) { const i = Math.random() * PLAUSCH.length | 0, P = PLAUSCH[i], q = g['p' + P.id]; if (q !== undefined && t - q < 9 || P.wenn && !P.wenn()) continue; const A = [...new Set(P.L.map(q => q[0]))].map(wen); if (A.every(n => n && !n.kaefig && dist2(n, me) < 15) && (A.length < 2 || dist2(A[0], A[1]) < 9)) b = P; } if (!b) return; gl('dl.g.p' + b.id, t); dlPl = { L: b.L, i: 0, t: 0 }; Net.send({ k: 'dlp', id: b.id }); dlPlT = 26 + Math.random() * 30;
-} Net.on('dlp', m => { const P = PLAUSCH.find(p => p.id === m.id); if (P && !dlPl) { dlPl = { L: P.L, i: 0, t: 0 }; dlPlT = 40; } });
+  if ((dlPlT -= dt) > 0) return; dlPlT = 5; let b = null; const g = DL('g'), t = tagNr() + 1; for (let v = 0; v < 6 && !b; v++) { const i = Math.random() * DLPLAUSCH.length | 0, P = DLPLAUSCH[i], q = g['p' + P.id]; if (q !== undefined && t - q < 9 || P.wenn && !P.wenn()) continue; const A = [...new Set(P.L.map(q => q[0]))].map(wen); if (A.every(n => n && !n.kaefig && dist2(n, me) < 15) && (A.length < 2 || dist2(A[0], A[1]) < 9)) b = P; } if (!b) return; gl('dl.g.p' + b.id, t); dlPl = { L: b.L, i: 0, t: 0 }; Net.send({ k: 'dlp', id: b.id }); dlPlT = 26 + Math.random() * 30;
+} Net.on('dlp', m => { const P = DLPLAUSCH.find(p => p.id === m.id); if (P && !dlPl) { dlPl = { L: P.L, i: 0, t: 0 }; dlPlT = 40; } });
 
 // ---- Buch und Gespräch: wo jede Geschichte steht
 const dlKnopf = { gib: 'Kosten lassen', lied: 'Mitmachen', wahl: 'Entscheiden', satz: 'Vorsagen', paar: 'Antworten' };
 function dlEintrag(k) { dlSammeln(); return dlVomMeer(k).concat(dlOffen.filter(a => a.an === k && dlKnopf[a.S.t] && dlZeit(a.S.zeit)).map(a => { const e = el('div', 'auftrag haupt'), t = el('div'); t.append(el('b', '', a.C.n), el('small', '', a.S.z || '')); e.append(UI.img('herz'), t, knopf(a.S.kn || dlKnopf[a.S.t], () => { UI.close(); dlTun(a); }, 'knopf')); return e; })); }
-function dlZeile(k) { const B = BOGEN[k]; if (!B) return []; const a = dlOffen.find(q => q.k === k), n = dlKap(k), e = el('div', 'dlk'); B.forEach((C, i) => { if (i < n || a && a.c === i) e.append(el('span', i < n ? 'fertig' : 'an', C.n)); }); if (a && a.S.z) e.append(el('small', '', typeof a.S.z === 'function' ? a.S.z() : a.S.z)); return e.childNodes.length ? [e] : []; }
+function dlZeile(k) { const B = DLBOGEN[k]; if (!B) return []; const a = dlOffen.find(q => q.k === k), n = dlKap(k), e = el('div', 'dlk'); B.forEach((C, i) => { if (i < n || a && a.c === i) e.append(el('span', i < n ? 'fertig' : 'an', C.n)); }); if (a && a.S.z) e.append(el('small', '', typeof a.S.z === 'function' ? a.S.z() : a.S.z)); return e.childNodes.length ? [e] : []; }
 
 // ---- Pro Bild
 let dlT = 0; function stepDorfleben(dt) {
