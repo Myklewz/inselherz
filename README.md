@@ -27,6 +27,7 @@ Der Browser öffnet sich von selbst. Auf dem Titelbild steht die Adresse für de
 
 - Das Startfenster offen lassen, solange ihr spielt.
 - Gespeichert wird automatisch im Ordner `Spielstand` auf dem Laptop, der das Spiel startet. Ordner kopieren = Sicherung.
+- „Neue Welt“ legt die bisherige als `alte-welt-….json` in denselben Ordner (die letzten drei). Zum Zurückholen das Spiel beenden und sie in `welt.json` umbenennen.
 - Vorrat, Level, Talente, Werkzeug und Ausrüstungsschrank gehören euch beiden. Am Namen hängt nur, was die eigene Figur gerade trägt, also immer denselben nehmen.
 - Ruckelt es, stellt sich die Grafik von selbst herunter. Im Pausenmenü lässt sie sich fest wählen. Unter `chrome://gpu` sollte „Hardware accelerated“ stehen.
 - Wer im selben WLAN die Adresse kennt, kann mitspielen.
@@ -45,6 +46,7 @@ Der Browser öffnet sich von selbst. Auf dem Titelbild steht die Adresse für de
 | `web/js/figuren.js` | 3D-Modelle für Figuren, Monster, Hüte, Begleiter |
 | `web/js/bauen.js` | Hausbau und Felder |
 | `web/js/netz.js` | Verbindung und Speichern |
+| `web/js/uebergabe.js` | Wer rechnet die Welt, Übernahme, Funkloch, gleiche Namen, neue Welt |
 | `web/js/spiel.js` | Spieler, Abbauen, Kämpfen |
 | `web/js/rpg.js` | Level, Beute, Aufträge, Angeln |
 | `web/js/geschichte.js` | Hauptgeschichte, Gespräche, Briefe, besondere Orte, Dorfhäuser, Zwischenszenen |
