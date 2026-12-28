@@ -14,7 +14,7 @@ const leerMe = () => ({ eq: {}, buff: [], pet: null, hutAn: 'ohne', bed: null, l
 const me = { x: 128, y: 20, z: 200, vy: 0, vx: 0, vz: 0, r: .3, h: 1.6, yaw: PI, pitch: -.12, face: PI, hp: 100, en: 100, ground: false, slot: 0, sw: 0, swn: 0, cd: 0, roll: 0, rcd: 0, kx: 0, kz: 0, down: 0, dead: false, sleep: false, glide: false, swim: false, last: -99, fall: 0, aim: 0, name: '', color: 0, hair: 0, inv2: 0, tp: 0, rescue: 0, open: 1, dots: [], slow: 0, tcd: 0, phx: 0, wnd: 0, klima: 0, an: null, em: 0, emt: 0, ko: 0, kot: -9, perf: 0, pcd: 0, hsc: 0, liebe: 0, dj: 0, ...leerMe() };
 const has = c => Object.entries(c).every(([k, n]) => vorrat(k) >= n), pay = c => { for (const k in c) { let n = c[k]; if (k === 'fisch') { for (const f of fischKeys()) { const q = Math.min(n, me.inv[f]); me.inv[f] -= q; if (!(n -= q)) break; } } else me.inv[k] -= n; } UI.dirty = true; };
 function give(items, quiet) { let any = 0; for (const k in items) { const n = items[k]; if (!n || !ITEMS[k]) continue; any = 1; me.inv[k] = (me.inv[k] || 0) + n; me.stat[k] = (me.stat[k] || 0) + n; if (!quiet) UI.gain(k, n); } if (any) { Klang.play('plopp'); UI.dirty = true; } }
-const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z), dist2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+const dist = (a, b) => { const x = a.x - b.x, y = a.y - b.y, z = a.z - b.z; return Math.sqrt(x * x + y * y + z * z); }, dist2 = (a, b) => { const x = a.x - b.x, z = a.z - b.z; return Math.sqrt(x * x + z * z); };
 const slotName = () => SLOTS[me.slot], lvl = s => s === 'waffe' || s === 'fern' ? (me.eq[s] ? me.eq[s].t : 0) : me.tool[s] || 0, waffe = s => me.eq[s] ? itemBild(me.eq[s]) : 0;
 const nahP = r => [...G.heroes.values()].some(h => !h.pres.d && dist(h, me) < r);
 
@@ -50,26 +50,26 @@ function nodeFx(n) { const d = NODE[n.t]; if (d.tree) { const m = new THREE.Mesh
 function stepNodes(dt) {
   for (let i = W.falling.length; i--;) { const f = W.falling[i]; f.v += f.v * 3.2 * dt + .6 * dt; f.a += f.v * dt; f.g.quaternion.setFromAxisAngle(_v.set(Math.cos(f.d), 0, -Math.sin(f.d)), Math.min(f.a, 1.45)); if (f.a > 1.45) { const c = LAUB[f.n.t] || ['#6fbf5a', '#4b9a6b']; const x = f.n.x + Math.sin(f.d) * 3, z = f.n.z + Math.cos(f.d) * 3; burst(x, f.n.y + .8, z, 26, c, 4, 1.5, 2, 5); burst(f.n.x + Math.sin(f.d), f.n.y + .4, f.n.z + Math.cos(f.d), 8, ['#7a5638'], 2); scene.remove(f.g); W.falling.splice(i, 1); } }
   for (const [i, T] of St.gone) if (G.abs > T) { const n = W.nodes[i]; if (!wuchsFrei(n)) { St.gone.set(i, G.abs + .2); Save.dirty.natur = true; continue; } St.gone.delete(i); n.alive = true; n.hp = NODE[n.t].hp; setNodeMatrix(n); }
-  for (const n of W.shaking || []) { n.sh -= dt; setNodeMatrix(n, n.alive, n.sh > 0 && n.alive ? Math.sin(n.sh * 45) * n.sh * .22 : 0); } W.shaking = (W.shaking || []).filter(n => n.sh > 0);
+  if (W.shaking && W.shaking.length) { for (const n of W.shaking) { n.sh -= dt; setNodeMatrix(n, n.alive, n.sh > 0 && n.alive ? Math.sin(n.sh * 45) * n.sh * .22 : 0); } W.shaking = W.shaking.filter(n => n.sh > 0); }
 }
 
 // ---- Bewegung mit Kollision
 const _g = {};
 let _kB = null, _gU = 0, _gD = 0, _gG = 0, _gBox = null;
 const _kNode = q => { // Baum oder Stein im Weg
-  if (!q.alive || q.up && q.t === 'eisen') return; const b = _kB, d = NODE[q.t], R = d.r * q.s; if (d.r < .2 || b.y > q.y + d.h * q.s - .2 || b.y + b.h < q.y) return; const dx = b.x - q.x, dz = b.z - q.z, l = Math.hypot(dx, dz) || .01; if (l >= R + b.r) return;
+  if (!q.alive || q.up && q.t === 'eisen') return; const b = _kB, d = NODE[q.t], R = d.r * q.s; if (d.r < .2 || b.y > q.y + d.h * q.s - .2 || b.y + b.h < q.y) return; const dx = b.x - q.x, dz = b.z - q.z, l = Math.sqrt(dx * dx + dz * dz) || .01; if (l >= R + b.r) return;
   if (MOB[b.type] && MOB[b.type].boss) { if (d.tree && Net.isHost()) { q.fd = Math.atan2(-dx, -dz); act(['n', q.i, +(G.abs + 1.2).toFixed(3)]); G.shake = Math.max(G.shake, .25); } return; } b.x = q.x + dx / l * (R + b.r); b.z = q.z + dz / l * (R + b.r); b.blocked = true;
 };
 const _kDecke = q => { const b = _kB; if (q.y0 > b.y + .6 && q.y0 < b.y + b.h && b.x > q.x0 - .2 && b.x < q.x1 + .2 && b.z > q.z0 - .2 && b.z < q.z1 + .2) { b.vy = Math.min(b.vy, 0); b.y = q.y0 - b.h; } };
 const _gBoden = q => { const b = _kB, r = b.r * .6; if (b.x > q.x0 - r && b.x < q.x1 + r && b.z > q.z0 - r && b.z < q.z1 + r && q.y1 <= b.y + _gU && q.y1 > _gG && q.y1 > b.y - _gD) { _gG = q.y1; _gBox = q; } };
 function groundAt(b, up, down) { _gG = terrainBelow(b.x, b.z, b.y + up, up + down); _gBox = null; _gU = up; _gD = down; _kB = b; boxesNear(b.x, b.z, b.r, _gBoden); G.onBox = _gBox; return _gG; }
 function moveBody(b, vx, vz, dt) {
-  const n = Math.min(12, Math.ceil(Math.hypot(vx, b.vy, vz) * dt / .2) || 1), h = dt / n; b.blocked = false;
+  const n = Math.min(12, Math.ceil(Math.sqrt(vx * vx + b.vy * b.vy + vz * vz) * dt / .2) || 1), h = dt / n; b.blocked = false;
   for (let s = 0; s < n; s++) {
     const ox = b.x, oz = b.z; b.x += vx * h; b.z += vz * h;
     wandStoss(b);
     _kB = b; nodesNear(b.x, b.z, 1.6, _kNode);
-    for (let w = 0; w < 2; w++) { const hh = w ? b.h - .2 : Math.min(.85, b.h * .6), d = D(b.x, b.y + hh, b.z); if (d > -.35) { normalAt(b.x, b.y + hh, b.z, _g); const hz = Math.hypot(_g.x, _g.z); if (hz > .35 && _g.l > .01) { const pen = d / _g.l + b.r; if (pen > 0) { b.x += _g.x / hz * Math.min(pen, .3); b.z += _g.z / hz * Math.min(pen, .3); b.blocked = true; } } } }
+    for (let w = 0; w < 2; w++) { const hh = w ? b.h - .2 : Math.min(.85, b.h * .6), d = D(b.x, b.y + hh, b.z); if (d > -.35) { normalAt(b.x, b.y + hh, b.z, _g); const hz = Math.sqrt(_g.x * _g.x + _g.z * _g.z); if (hz > .35 && _g.l > .01) { const pen = d / _g.l + b.r; if (pen > 0) { b.x += _g.x / hz * Math.min(pen, .3); b.z += _g.z / hz * Math.min(pen, .3); b.blocked = true; } } } }
     b.x = clamp(b.x, 2, S - 2); b.z = clamp(b.z, 2, S - 2);
     if (b.type && MOB[b.type].boss && (b.x !== ox || b.z !== oz) && unterDach(b.x, b.y, b.z) && !unterDach(ox, b.y, oz)) { b.x = ox; b.z = oz; b.blocked = true; } // Bosse passen durch keine Tür
     if (b.blocked && wandZw(ox, b.y + .8, oz, b.x, b.y + .8, b.z)) { b.x = ox; b.z = oz; } // nie von Baum oder Hang durch eine Wand gedrückt werden

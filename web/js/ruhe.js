@@ -24,6 +24,7 @@ const RUHE = {
   async uebersetze(o, was = 4000) { try { if (!R.extensions.has('KHR_parallel_shader_compile')) return void R.compile(o, cam, scene); await Promise.race([R.compileAsync(o, cam, scene), new Promise(r => setTimeout(r, was))]); } catch (e) { console.warn('Shader', e); } },
   // Vor dem ersten Bild einer Insel: ihre Monster bauen, alles übersetzen
   async vorheizen() {
+    if (!SYM.an) { SYM.an = true; SYM.start(); }
     let t = performance.now(); const luft = async () => { if (performance.now() - t > 24) { await new Promise(r => setTimeout(r)); t = performance.now(); } };
     if (!this.proben) { this.probe(); await luft(); }
     for (const k of this.arten()) if (!mobVorlage.has(k)) { try { figurMob(makeMob(k)); } catch (e) { console.warn('Monster', k, e); } await luft(); }
@@ -105,7 +106,6 @@ const SYM = {
     this.reihe = this.alle().filter(k => !this.hat(k)); this.gleich();
   }
 };
-SYM.start();
 
 // ===============================================================
 // Weiche Bewegung übers Netz: Die Post vom anderen Laptop kommt mal früher, mal später. Jede trägt ihre

@@ -60,7 +60,7 @@ function D(x, y, z) { // Dichte: > 0 = fest
 function H0(x, z) { x = clamp(x, 0, S - .001); z = clamp(z, 0, S - .001); const X = x | 0, Z = z | 0, fx = x - X, fz = z - Z, h = W.h0, i = X + Z * NX; return lerp(lerp(h[i], h[i + 1], fx), lerp(h[i + NX], h[i + NX + 1], fx), fz); }
 const biome = (x, z) => W.bio[clamp(Math.round(x), 0, S) + clamp(Math.round(z), 0, S) * NX];
 const inWater = (x, y, z) => { if (y >= SEA || W.isl > 4) return false; const h = H0(x, z); return h < SEA - .1 && y > h - 1.6 && D(x, y, z) < 0; };
-function normalAt(x, y, z, o) { const e = .5; let a = D(x - e, y, z) - D(x + e, y, z), b = D(x, y - e, z) - D(x, y + e, z), c = D(x, y, z - e) - D(x, y, z + e); const l = Math.hypot(a, b, c) || 1; o.x = a / l; o.y = b / l; o.z = c / l; o.l = l; return o; }
+function normalAt(x, y, z, o) { const e = .5; let a = D(x - e, y, z) - D(x + e, y, z), b = D(x, y - e, z) - D(x, y + e, z), c = D(x, y, z - e) - D(x, y, z + e); const l = Math.sqrt(a * a + b * b + c * c) || 1; o.x = a / l; o.y = b / l; o.z = c / l; o.l = l; return o; }
 function terrainBelow(x, z, top, depth) { // Boden unter "top", oder -Infinity
   let y = top; if (D(x, y, z) > 0) return top; const end = top - depth;
   while (y > end) { y -= .2; const d = D(x, y, z); if (d > 0) { let a = y, b = y + .2; for (let i = 0; i < 5; i++) { const m = (a + b) / 2; D(x, m, z) > 0 ? a = m : b = m; } return b; } }
