@@ -17,6 +17,7 @@ const tpDrin = () => me.x > 900, tpStand = i => ((Gl.tp && Gl.tp['f' + i]) | 0),
 const tpAlle = () => { let n = 0; for (const i in TEMPEL) if (!tpHat(i)) return false; else n++; return n > 0; };
 const tpMat = new THREE.MeshLambertMaterial({ vertexColors: true }), tpHell = new THREE.MeshBasicMaterial({ vertexColors: true }), tpGlut = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: '#6a6a6a' });
 const tpSchein = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+const tpMatI = tpMat.clone(), tpStrahl = tpSchein.clone(); tpStrahl.opacity = .34; // eigene für Instanzen, sonst übersetzt die Grafikkarte ständig hin und her
 let TP = null, tpTor = null, tpZu = 0; // gebauter Tempel, Eingang auf der Insel
 const ZW = { an: false, folgt: false, h: null, x: 0, y: 0, z: 0, vy: 0, r: .3, h0: 1.6, yaw: 0, ground: false, v: 0 };
 
@@ -84,7 +85,7 @@ function tpBaue() { // legt alles an. Passiert einmal beim Hineingehen, hinter d
   for (let i = 0; i < 9; i++) { const s = i % 2 ? 1 : -1, d = 19 + r() * 24, h = -6 + r() * 11, q = 1.6 + r() * 3, x = TPX + s * d, y = TPY + h, zz = TPZ - 8 + i / 8 * (z + 14); W1.push([lumpy(new THREE.CylinderGeometry(1, .25, 1.5, 7, 2), .2, i), T.fels, at(x, y - q * .75, zz, 0, r() * 6, 0, q, q, q)], [lumpy(cyl(1.04, .95, .22, 7), .12, i + 9), T.gras, at(x, y, zz, 0, 0, 0, q, q, q)]); if (T.insel) T.insel(W1, x, y + .1 * q, zz, q, r, i); }
   const m = new THREE.Mesh(merge(W1, true), tpMat); m.frustumCulled = false; TP.g.add(m); if (T.schmuck) T.schmuck(TP.g, z); scene.add(TP.g);
 }
-function tpWeg() { if (!TP) return; const mein = new Set([tpMat, tpHell, tpGlut, tpSchein]); scene.remove(TP.g); TP.g.traverse(o => { if (o.geometry && !o.userData.fremd) o.geometry.dispose(); if (o.material && !o.userData.fremd && !mein.has(o.material) && !Object.values(tpMats).includes(o.material)) o.material.dispose(); }); for (const [k, l] of bgrid) if (k % 1000 >= 225 && k >= 225000) bgrid.delete(k); if (ZW.h) { figurWeg(ZW.h); ZW.h = null; } ZW.an = ZW.folgt = false; TP = null; }
+function tpWeg() { if (!TP) return; const mein = new Set([tpMat, tpHell, tpGlut, tpSchein, tpMatI, tpStrahl]); scene.remove(TP.g); TP.g.traverse(o => { if (o.geometry && !o.userData.fremd) o.geometry.dispose(); if (o.material && !o.userData.fremd && !mein.has(o.material) && !Object.values(tpMats).includes(o.material)) o.material.dispose(); }); for (const [k, l] of bgrid) if (k % 1000 >= 225 && k >= 225000) bgrid.delete(k); if (ZW.h) { figurWeg(ZW.h); ZW.h = null; } ZW.an = ZW.folgt = false; TP = null; }
 const tpMats = { an: new THREE.MeshLambertMaterial({ vertexColors: true, emissive: '#7a6a3a' }) };
 
 // Letzter Raum: das Andenken
@@ -176,7 +177,7 @@ function tpLicht() {
 function tpZiele(f) { if (tpTor && !tpDrin()) f(tpTor, 3.6, .8, ['mehr', 'Zwillingstempel']); if (!TP || !tpDrin()) return; const K = tpRaumVon(me); if (!K) return; for (const d of K.dinge) if (d !== K.sockel || tpAllein()) f(d, d.rr, .6, ['mehr', typeof d.n === 'function' ? d.n() : d.n]); }
 // Taste „Zum Partner“: im Tempel ruft sie allein den Steinzwilling, zu zweit geht sie nur zurück zum anderen, nie voraus
 function tpTaste() {
-  if (!tpDrin()) { const h = [...G.heroes.values()].find(h => !h.pres.d); if (!h || h.x < 900) return false; if (me.tp > 0 || !tpTor || me.down || me.sleep || [...G.mobs.values()].some(m => MOB[m.type].boss)) { UI.nein(); return true; } absitzen(); tpRausSofort(); me.tp = 45; Klang.play('wusch'); return true; }
+  if (!tpDrin()) { const h = [...G.heroes.values()].find(h => !h.pres.d); if (!h && tpAllein() && tpAlle()) { tpWeltRuf(); return true; } if (!h || h.x < 900) return false; if (me.tp > 0 || !tpTor || me.down || me.sleep || [...G.mobs.values()].some(m => MOB[m.type].boss)) { UI.nein(); return true; } absitzen(); tpRausSofort(); me.tp = 45; Klang.play('wusch'); return true; }
   if (tpAllein()) { tpRuf(); return true; } const h = [...G.heroes.values()].find(h => h.x > 900 && !h.pres.d); if (!h || h.z > me.z - .5 || h.y < TPY - .5) { UI.nein(); return true; } tpSetz(h.x, h.y + .1, h.z, me.yaw); Klang.play('wusch'); return true;
 }
 // Rund um den Eingang bleibt der Boden, wie er ist
@@ -195,7 +196,7 @@ function tpPlatz() {
 }
 function tpTorWeg() { if (!tpTor) return; scene.remove(tpTor.m); scene.remove(tpTor.s); tpTor.m.geometry.dispose(); tpTor.s.geometry.dispose(); for (const [k, l] of bgrid) { const n = l.filter(b => b.p !== _tpt); if (n.length !== l.length) n.length ? bgrid.set(k, n) : bgrid.delete(k); } tpTor = null; }
 const _tpt = { id: 'ort', t: '', fest: true };
-function baueTempel() { try { tpWeg(); tpTorWeg(); tpZu = 0; if (G.isl === 5 || !TEMPEL[G.isl]) return; const o = Gl.tp && Gl.tp['o' + G.isl]; tpTorBau(Array.isArray(o) ? { x: o[0], y: o[1], z: o[2], a: o[3] } : tpPlatz()); } catch (e) { console.warn('Tempel', e); } }
+function baueTempel() { try { tpWeg(); tpTorWeg(); tpWeltWeg(); tpScholle.visible = tpBlick.visible = false; tpZu = 0; if (G.isl === 5 || !TEMPEL[G.isl]) return; const o = Gl.tp && Gl.tp['o' + G.isl]; tpTorBau(Array.isArray(o) ? { x: o[0], y: o[1], z: o[2], a: o[3] } : tpPlatz()); } catch (e) { console.warn('Tempel', e); } }
 function tpTorBau(p) {
   tpTorWeg(); if (!p) return; const T = TEMPEL[G.isl], t = tpTor = { x: p.x, y: p.y, z: p.z, a: p.a, tu: tpRein }, L = [], c = T.wand, S1 = T.sims; // zwei Gestalten, deren Arme den Bogen bilden
   L.push([lumpy(cyl(3.5, 3.9, .5, 10), .04, 3), S1, at(0, -.12, 0)], [cyl(2.7, 2.9, .2, 10), T.boden[0], at(0, .2, 0)]);
@@ -217,6 +218,41 @@ const tpDraussen = () => { const t = tpTor; return t ? [+(t.x + Math.sin(t.a) * 
 function tpSprung() { // Blütensprung
   if (!tpHat(0) || tpDrin() || me.reit) return; const nah = nahP(1.9); if (!nah && !(me.roll > 0)) return; if (nah) me.vy *= 1.45; if (me.roll > 0) { me.vy += 1.6; me.kx += me.rx * 9; me.kz += me.rz * 9; me.roll = 0; } burst(me.x, me.y + .2, me.z, 22, ['#ffb7cf', '#ff9fc0', '#fff'], 3, 1.1, 1.5, 3); Klang.play('puff', 6);
 }
-function tpWasser() { return -Infinity; }
-const tpGlatt = () => { if (!TP || !tpDrin()) return 14; const K = tpRaumVon(me); return K && K.glatt ? 3.2 : 14; };
-function tpGaben() { }
+// Frostschritt: Wer rennt, dem friert das Meer unter den Füßen zu. Bleibt man stehen, taut es
+const TPNASS = { fest: true }; let tpNassT = 0; const tpUeberMeer = (x, z) => G.isl < 5 && !ISL[G.isl].lava && x < 900 && H0(x, z) < SEA - .05;
+function tpWasser(b) { if (!tpHat(2) || !(me.sprint || me.roll > 0) || b.y < SEA - .45 || b.y > SEA + 1.5 || b.vy > 0 || !tpUeberMeer(b.x, b.z)) return -Infinity; G.onBox = TPNASS; return SEA + .03; }
+const tpGlatt = () => { if (!TP || !tpDrin()) return 14; const K = tpRaumVon(me); return K && K.glatt ? 5 : 14; };
+// Eisschollen unter rennenden Füßen: ein Zeichenaufruf für alle
+const TPSN = 26, tpScholle = new THREE.InstancedMesh(merge([[lumpy(cyl(.72, .62, .1, 7), .06, 3), '#dff6ff'], [cyl(.45, .45, .03, 6), '#ffffff', at(.05, .05, .02)]], true), tpMatI, TPSN), tpSch = Array.from({ length: TPSN }, () => ({ t: 0, x: 0, z: 0, a: 0 })); let tpSi = 0, tpSan = false; tpScholle.frustumCulled = false; tpScholle.visible = false; scene.add(tpScholle);
+function tpEis(b, nr, dt) { if (Math.abs(b.y - SEA) > .3 || !tpUeberMeer(b.x, b.z)) return; const k = nr ? '_ez' : '_em'; if ((G[k] = (G[k] || 0) - dt) > 0) return; G[k] = .11; const o = tpSch[tpSi]; tpSi = (tpSi + 1) % TPSN; o.t = 1.5; o.x = b.x; o.z = b.z; o.a = Math.random() * 6; burst(b.x, SEA + .1, b.z, 2, ['#dff6ff', '#fff'], 1.4, .6, 1, 6); if (!nr && (tpNassT = (tpNassT + 1) % 3) === 0) Klang.play('schritt', 0, 1); }
+// Sonnenblick: Wer kurz stillsteht, sieht Erz und Truhen durch den Fels schimmern
+const TPBN = 10, tpBg = new THREE.BufferGeometry(); tpBg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(TPBN * 3), 3)); tpBg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(TPBN * 3), 3));
+const tpBlick = new THREE.Points(tpBg, new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { a: { value: 0 }, h: { value: 700 } }, vertexShader: 'attribute vec3 color; varying vec3 c; uniform float h; void main(){ c=color; vec4 m=viewMatrix*vec4(position,1.); gl_Position=projectionMatrix*m; gl_PointSize=clamp(h*.9/max(1.,-m.z),14.,90.); }', fragmentShader: 'varying vec3 c; uniform float a; void main(){ vec2 q=abs(gl_PointCoord-.5)*2.; float d=q.x+q.y; if(d>1.) discard; gl_FragColor=vec4(c*a*(.35+.65*step(.62,d)),1.); }' })); tpBlick.frustumCulled = false; tpBlick.visible = false; tpBlick.renderOrder = 8; scene.add(tpBlick);
+let tpSteh = 0, tpBt = 0; const tpBl = [];
+function tpSonnenblick(dt) {
+  const still = tpHat(1) && G.isl < 5 && !me.down && !me.dead && !UI.panel && !G.kino && Math.hypot(me.vx, me.vz) < .4 && me.ground; tpSteh = still ? tpSteh + dt : Math.max(0, Math.min(tpSteh, 1.6) - dt * 4); const a = clamp((tpSteh - 1.1) * 2.2, 0, 1); tpBlick.visible = a > .01; if (!tpBlick.visible) { tpBt = 0; return; }
+  if ((tpBt -= dt) <= 0) { tpBt = 1.5; tpBl.length = 0; nodesNear(me.x, me.z, 24, n => { const d = NODE[n.t]; if (!n.alive || !(d.tier || n.t === 'truhe' || n.t === 'lebkr' || n.t === 'kristall')) return; n._d = dist(n, me); if (n._d < 24 && n._d > 3) tpBl.push(n); }); tpBl.sort((p, q) => p._d - q._d); if (tpBl.length > TPBN) tpBl.length = TPBN; const P = tpBg.attributes.position, K = tpBg.attributes.color; tpBl.forEach((n, i) => { P.setXYZ(i, n.x, n.y + .5, n.z); _c.set(n.t === 'truhe' ? '#ffd166' : n.t === 'lebkr' ? '#ff5d78' : erzFarbe(n.t)[0]); K.setXYZ(i, _c.r, _c.g, _c.b); }); P.needsUpdate = K.needsUpdate = true; tpBg.setDrawRange(0, tpBl.length); }
+  tpBlick.material.uniforms.a.value = a * (.6 + Math.sin(G.t * 3) * .2); tpBlick.material.uniforms.h.value = R.domElement.height;
+}
+function tpGaben(dt) {
+  if (tpHat(2)) { if (me.sprint || me.roll > 0) tpEis(me, 0, dt); for (const h of G.heroes.values()) if ((h.pres.v || 0) > 5) tpEis(h, 1, dt); let an = false; for (let i = 0; i < TPSN; i++) { const o = tpSch[i]; if (o.t <= 0) continue; o.t -= dt; an = true; const k = o.t <= 0 ? 0 : Math.min(1, o.t * 1.6, (1.5 - o.t) * 9 + .3); tpScholle.setMatrixAt(i, _m.compose(_v.set(o.x, SEA - .02, o.z), _q.setFromAxisAngle(_s.set(0, 1, 0), o.a), _s.set(k, k, k))); } if (an) tpScholle.instanceMatrix.needsUpdate = true; tpScholle.visible = an; }
+  tpSonnenblick(dt); tpBand(dt);
+}
+for (let i = 0; i < TPSN; i++) tpScholle.setMatrixAt(i, _m.makeScale(0, 0, 0));
+
+// ---- Herzband, wenn alle Tempel gelöst sind: Zwischen euch spannt sich Licht. Je näher ihr steht, desto heißer brennt es,
+// je weiter, desto mehr fängt es. Wände trennen es. Allein stellt man den Steinzwilling irgendwo hin (Taste „Zum Partner“) und spannt es zu ihm.
+const TPBS = 24, tpBandG = new THREE.BufferGeometry(); { tpBandG.setAttribute('position', new THREE.BufferAttribute(new Float32Array((TPBS + 1) * 6), 3)); const uv = [], ix = []; for (let i = 0; i <= TPBS; i++) uv.push(i / TPBS, 0, i / TPBS, 1); for (let i = 0; i < TPBS; i++) { const a = i * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } tpBandG.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); tpBandG.setIndex(ix); }
+const tpBandM = new THREE.Mesh(tpBandG, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { t: { value: 0 }, k: { value: 0 } }, vertexShader: 'varying vec2 u; void main(){ u=uv; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 u; uniform float t,k; void main(){ float a=1.-abs(u.y-.5)*2.; float w=.6+.4*sin(u.x*26.-t*7.); gl_FragColor=vec4((vec3(1.,.28,.42)*a+vec3(1.,.8,.7)*pow(a,5.))*w*k,1.); }' })); tpBandM.frustumCulled = false; tpBandM.visible = false; tpBandM.renderOrder = 6; scene.add(tpBandM);
+const TPBL = 14; let tpBa = 0, tpBh = 0, tpBfrei = false; const ZWW = { m: null, x: 0, y: 0, z: 0, an: false }; // der Zwilling draußen in der Welt
+function tpWeltRuf() { if (me.down || me.dead || me.swim || !me.ground || G.isl > 4 && !W.rooms) return UI.nein(); if (!ZWW.m) { ZWW.m = heroVon({ c: me.color, hr: me.hair, hu: me.hutAn }); ZWW.m.mat.vertexColors = false; ZWW.m.mat.color.set('#a9a4b8'); ZWW.m.mat.needsUpdate = true; animHero(ZWW.m, { v: 0, pitch: 0, sw: 0, slot: '' }, .01, 0); } const o = ZWW; if (o.an) burst(o.x, o.y + 1, o.z, 14, ['#a5a2b4', '#8f8ca0'], 2.4, 1); o.an = true; o.x = me.x; o.y = me.y; o.z = me.z; o.m.root.position.set(o.x, o.y, o.z); o.m.root.rotation.y = me.face; scene.add(o.m.root); Klang.play('stein'); Klang.play('herz'); burst(o.x, o.y + 1, o.z, 22, ['#a5a2b4', '#8f8ca0', '#ff8fae'], 2.6, 1.1); }
+function tpWeltWeg() { if (ZWW.m) { figurWeg(ZWW.m); ZWW.m = null; } ZWW.an = false; tpBandM.visible = false; tpBa = 0; }
+function tpBand(dt) {
+  if (ZWW.an && !tpAllein()) tpWeltWeg(); let q = null; if (!me.down && !me.dead && tpAlle()) { let bd = TPBL; for (const h of G.heroes.values()) { const d = h.pres.d || h.x > 900 ? 99 : dist(h, me); if (d < bd) { bd = d; q = h; } } if (!q && ZWW.an && dist(ZWW, me) < TPBL) q = ZWW; }
+  const L = q ? dist(q, me) : 0; if (q && (tpBh -= dt) <= 0) { tpBh = .35; tpBfrei = freieBahn(me.x, me.y + 1, me.z, q.x, q.y + 1, q.z); if (tpBfrei && L > 1.2 && Net.isHost()) tpBrennt(q, L); }
+  const an = q && tpBfrei && L > 1.2; tpBa = lerp(tpBa, an ? 1 : 0, 1 - Math.exp(-7 * dt)); tpBandM.visible = an && tpBa > .02; if (!tpBandM.visible) return; const P = tpBandG.attributes.position, st = 1.35 - L / TPBL * .85, w = .1 + .1 * st, dx = q.x - me.x, dy = q.y - me.y, dz = q.z - me.z;
+  for (let i = 0; i <= TPBS; i++) { const k = i / TPBS, b = Math.sin(k * PI), y = me.y + 1.05 + dy * k - b * L * .02 + Math.sin(k * 9 + G.t * 4) * .07 * b, x = me.x + dx * k + Math.sin(k * 7 - G.t * 3) * .1 * b * dz / L, z = me.z + dz * k - Math.sin(k * 7 - G.t * 3) * .1 * b * dx / L; P.setXYZ(i * 2, x, y - w, z); P.setXYZ(i * 2 + 1, x, y + w, z); } P.needsUpdate = true; const u = tpBandM.material.uniforms; u.t.value = G.t; u.k.value = tpBa * st * .8;
+}
+function tpBrennt(q, L) { // nur der Rechner, alle .35 s
+  const dx = q.x - me.x, dz = q.z - me.z, LL = dx * dx + dz * dz || 1, g = me.eq.waffe, d0 = (g ? itemDmg(g) : 5) * .32 * (1.5 - L / TPBL); for (const m of [...G.mobs.values()]) { const M = MOB[m.type]; if (!M.foe || m.st === 6) continue; const k = clamp(((m.x - me.x) * dx + (m.z - me.z) * dz) / LL, 0, 1), a = Math.hypot(m.x - me.x - dx * k, m.z - me.z - dz * k); if (a > M.r + .35 || Math.abs(m.y + M.h * .5 - (me.y + (q.y - me.y) * k) - 1) > 1.4 + M.h * .5) continue; mobHit(m, { d: Math.max(1, Math.round(d0)), slow: .6 }, 0, 0, Net.me); burst(m.x, m.y + M.h * .5, m.z, 5, ['#ff5d78', '#ffb3c4', '#fff'], 2, .8); }
+}
