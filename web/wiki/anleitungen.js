@@ -56,7 +56,7 @@ window.ANL = {
 <p>Accessoires geben Fähigkeiten statt nur Zahlen. Ihr beginnt mit einem Platz, weitere kommen auf Stufe 6, 14, 24 und 36. Dasselbe Stück könnt ihr nur einmal tragen.</p>
 <p>An der [[b:bastel]] werden aus mehreren Teilen bessere. Das spart Plätze. Ein Rezept erscheint, sobald ihr eine der Zutaten gefunden habt.</p>{tabelle:fusion}
 <h3>Der Weg zum Inselherz</h3><p>Die beste Klinge entsteht aus sieben Schwertern: Drei werden zur [[w:nacht]], drei zum [[w:morgenr]], und zusammen mit der [[w:rose]] wird daraus das [[w:inselherz]].</p>`],
-  talente: ['Level und Talente', 'b:regal', `<p>Ihr habt ein gemeinsames Level bis 60. Jede Stufe gibt sechs Leben und einen Talentpunkt. Zurücksetzen kostet Münzen. Alle Punkte reichen nicht für alles, ihr müsst euch also absprechen.</p>{tabelle:talente}`],
+  talente: ['Level und Talente', 'b:regal', `<p>Ihr habt ein gemeinsames Level bis 60. Jede Stufe gibt sechs Leben und einen Talentpunkt. Viele Punkte in einem Weg öffnen Gabelungen, siehe [[g:stile]]. Zurücksetzen kostet Münzen. Alle Punkte reichen nicht für alles, ihr müsst euch also absprechen.</p>{tabelle:talente}`],
   tag: ['Tag, Nacht und Wetter', 'b:laterne', `
 <p>Ein Tag dauert zehn Minuten. Ungefähr bei Minute sieben wird es dunkel. Auf der Kirschinsel ist es tagsüber friedlich, auf allen anderen Inseln nie ganz.</p>
 <ul><li><b>Regen</b> (Kirschinsel): gießt Beete, Fische beißen doppelt so schnell.</li><li><b>Sandsturm, Schneesturm, dichter Nebel:</b> schlechte Sicht.</li><li><b>[[g:purpur]]</b> alle sechs Tage.</li><li><b>Sternschnuppen</b> nachts: rechtzeitig H drücken, dann bekommt ihr zehn Minuten viel mehr Glück. Ein [[b:teleskop]] lockt eine an.</li></ul>`],
