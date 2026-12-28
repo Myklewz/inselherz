@@ -32,7 +32,7 @@ let rudelT = 0; function meuteTakt(dt) { rudelT -= dt; }
 // ---- Deckung: wie viel von einem Treffer durchkommt (rechnet der, der schlägt)
 const winkel = (a, b) => { let d = (a - b) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return Math.abs(d); };
 function wehr(m, ax, az, s) {
-  const d = MOB[m.type]; if (d.boss) return 1; if (m.st === 9) return 1.5; if (d.spiegel && s.fern) return .1;
+  const d = MOB[m.type]; if (d.boss) return bmWehr(m, s); if (m.st === 9) return 1.5; if (d.spiegel && s.fern) return .1;
   if (m.zs & ZS.deckung && winkel(Math.atan2(ax - m.x, az - m.z), m.yaw) < 1.25) return s.w > 1 ? .6 : .12; return 1;
 }
 // ---- Kräftige Treffer bringen aus dem Tritt, aber nicht endlos hintereinander

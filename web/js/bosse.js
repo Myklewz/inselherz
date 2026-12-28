@@ -31,6 +31,6 @@ function bossMuster(m, d, T, L, H, face, dt, schuss) {
   if (H > m.r + 1.6) set(face, d.sp * (w ? 1.35 : 1)); else { m.yaw = turn(m.yaw, face, dt * 3); if (Math.random() < dt) m.cd = 0; }
 }
 function stepBoss(m, d, dt) {
-  m.sch = m.sch || ((n, sp, streu) => schuss(m, d, n, sp, streu)); bossMuster(m, d, zuT, zL, zH, zF, dt, m.sch); gx = (m.gvx || 0) * zK; gz = (m.gvz || 0) * zK;
-  if (m.type === 'boss3') m.hoehe = .3; else if (m.type === 'boss4') { m.hr = 9; m.hoehe = m.st === 5 ? .01 + 7 * Math.sin(clamp(1 - m.tm / (m.dur || 1), 0, 1) * PI) : 0; }
+  m.sch = m.sch || ((n, sp, streu) => schuss(m, d, n, sp, streu)); if (!bmTakt(m, d, dt)) bossMuster(m, d, zuT, zL, zH, zF, dt, m.sch); gx = (m.gvx || 0) * zK; gz = (m.gvz || 0) * zK;
+  if (m.type === 'boss3') m.hoehe = .3; else if (m.type === 'boss4') { m.hr = 9; m.hoehe = m.st === 5 ? .01 + 7 * Math.sin(clamp(1 - m.tm / (m.dur || 1), 0, 1) * PI) : 0; if (m.mh > 0) { m.hoehe = m.mh; m.hr = 4; } }
 }
