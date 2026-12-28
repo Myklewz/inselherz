@@ -70,11 +70,16 @@ const FBUDE = {
     auf: [...[...Array(26)].map((_, i) => { const w = i / 26 * TAU, x = Math.sin(w) ** 3 * 1.7, y = (13 * Math.cos(w) - 5 * Math.cos(2 * w) - 2 * Math.cos(3 * w) - Math.cos(4 * w)) * .106; return [ico(.2, 0), ['#ff8fb0', '#ff5d78', '#ffd1dc', '#ff7a90', '#fff'][i % 5], at(x, 2.55 + y, -1.3)]; }), [cyl(.2, .2, .13, 10), '#fff0dc', at(.18, .93, .12)], [cyl(.21, .21, .05, 10), '#ff8fb0', at(.18, 1, .12)], [ball(.05, 7, 5), FROT, at(.18, 1.06, .12)], [cyl(.04, .045, .16, 6), '#fff6e2', at(-.2, .95, -.1)], [cone(.025, .08, 5), '#ffb347', at(-.2, 1.07, -.1)], ...[-.28, .3].map((x, i) => [cyl(.055, .045, .1, 8), i ? FTUERK : FGELB, at(x, .92, -.25 + i * .02)])],
     box: [[-2.1, -1, -1.8, 2.1, .11, 1.8], [-.4, 0, -.4, .4, .87, .4], [-1.6, 0, -1.4, -1.3, 2, -1.2], [1.3, 0, -1.4, 1.6, 2, -1.2]], licht: [...[...Array(9)].map((_, i) => { const w = (i + .5) / 9 * TAU; return [Math.sin(w) ** 3 * 1.45, 2.55 + (13 * Math.cos(w) - 5 * Math.cos(2 * w) - 2 * Math.cos(3 * w) - Math.cos(4 * w)) * .09, -1.2, '#ffb3c4']; }), [-.2, 1.1, -.1, '#ffb060']], tafel: [2.55, 1.35, -1.1, -.3], spiel: 'quiz', wirt: ['rosa', 'emil', 'mira'], steht: [0, -1.05, 0]
   }),
+  sumo: () => ({
+    fix: [[cyl(2.62, 2.7, 1.8, 16), PL[1], at(0, -.02, 0)], [cyl(2.6, 2.6, .05, 16), '#e9cf8e', at(0, .9, 0)], ...[...Array(16)].map((_, i) => [box(1.04, .16, .1), BEAM, at(Math.sin((i + .5) * TAU / 16) * 2.63, .62, Math.cos((i + .5) * TAU / 16) * 2.63, 0, (i + .5) * TAU / 16)])],
+    auf: [[cyl(2.05, 2.05, .02, 20), '#f5e0a6', at(0, .93, 0)], [cyl(1.85, 1.85, .024, 20), '#e9cf8e', at(0, .93, 0)], [heartGeo(.5), '#ff8f7f', at(0, .85, 0, -PI / 2, 0, 0, 1, 1, .25)], ...[...Array(16)].map((_, i) => [box(.5, .5, .06), i % 2 ? FROT : FCREM, at(Math.sin((i + .5) * TAU / 16) * 2.7, .2, Math.cos((i + .5) * TAU / 16) * 2.7, 0, (i + .5) * TAU / 16)]), ...[[-2.7, 2], [2.8, -1.4], [-2.4, -2.2]].flatMap(([x, z], i) => [[lumpy(cyl(.42, .42, .75, 10), .05, i), '#e6c878', at(x, .2, z, PI / 2, 0, i)], [cyl(.43, .43, .06, 10), FROT, at(x, .2, z, PI / 2, 0, i)]])],
+    box: [[-2.55, -1, -1.2, 2.55, .92, 1.2], [-1.2, -1, -2.55, 1.2, .92, 2.55], [-1.95, -1, -1.95, 1.95, .92, 1.95]], licht: [[-2.7, 1, 2, '#ffd98a'], [2.8, 1, -1.4, '#ffd98a'], [2.55, 2.1, 2.2, '#ffd98a']], tafel: [2.55, 1.5, 2.2, .25], spiel: 'sumo', wirt: ['fina', 'theo', 'emil', 'bruno'], steht: [1.4, 3.1, PI]
+  }),
   baum: () => ({ fix: [fPfahl(0, 0, 6.6, .14), [cyl(.9, 1.1, 1.3, 9), ST[1], at(0, -.4, 0)], [cyl(.75, .85, .2, 9), ST[2], at(0, .33, 0)]], auf: [...[...Array(14)].map((_, i) => [box(.2, .5, .06), i % 2 ? FROT : FCREM, at(Math.sin(i * .9) * .13, .6 + i * .43, Math.cos(i * .9) * .13, 0, i * .9, .5)]), [heartGeo(.42), '#ff5d78', at(0, 7, 0)], [new THREE.TorusGeometry(.75, .07, 5, 14), '#6fbf5a', at(0, 5.7, 0, PI / 2)], ...[...Array(10)].map((_, i) => [ico(.11, 0), [FROT, FGELB, '#fff', FLILA][i % 4], at(Math.cos(i * .628) * .75, 5.72, Math.sin(i * .628) * .75)])], box: [[-.85, -1, -.85, .85, .42, .85], [-.16, 0, -.16, .16, 6, .16]], licht: [] }),
   bogen: () => ({ fix: [fPfahl(-1.7, 0, 3.4, .12), fPfahl(1.7, 0, 3.4, .12), [box(3.9, .2, .2), BEAM, at(0, 3.35, 0)]], auf: [...[-1.7, 1.7].flatMap(x => [...Array(7)].map((_, i) => [ico(.13, 0), ['#6fbf5a', '#ff8fb0', '#5da04c', '#fff'][i % 4], at(x + Math.sin(i * 2.1) * .15, .5 + i * .45, Math.cos(i * 2.1) * .15)])), ...fWimpel(-1.7, 3.3, .12, 1.7, 3.3, .12, 9, .1)], box: [[-1.85, -1, -.15, -1.55, 3.4, .15], [1.55, -1, -.15, 1.85, 3.4, .15]], licht: [[-1.7, 3.55, 0, '#ffb3c4'], [1.7, 3.55, 0, '#ffb3c4']], tafel: [0, 3.85, .1, 0] })
 };
 // [Bude, x, z, Drehung] auf dem Platz. Der Eingang zeigt zum Dorf
-const FPLATZ = [['baum', 0, 0, 0], ['bogen', 0, 8.9, 0], ['schuss', -6.7, -1.6, 1], ['tausch', -6.6, 5, 1], ['lukas', 0, -7.4, 0], ['quiz', 6.9, .9, 3]];
+const FPLATZ = [['baum', 0, 0, 0], ['bogen', 0, 8.9, 0], ['schuss', -6.7, -1.6, 1], ['tausch', -6.6, 5, 1], ['lukas', 0, -7.4, 0], ['quiz', 6.9, .5, 3], ['sumo', 5.7, 6.4, 3]];
 const FNAME = { schuss: 'Schießbude' };
 const fWelt = (o, lx, lz) => { const c = Math.cos(o.r * PI / 2), s = Math.sin(o.r * PI / 2); return [o.x + lx * c + lz * s, o.z - lx * s + lz * c]; };
 
@@ -169,7 +174,7 @@ function festZiele(f) {
   for (const p of St.pieces.values()) if (FTEIL[p.t] && Math.abs(p.x - me.x) < 9 && Math.abs(p.z - me.z) < 9) festZielAn(heimOrt(p), f);
 }
 const festPlatz = (o, i) => { const P = o.pl || (o.pl = FSP[o.sp].platz.map(([lx, lz]) => { const [x, z] = fWelt(o, lx, lz); return { x, y: o.y, z, tu: () => festHin(o) }; })); return P[i]; };
-function festZielAn(o, f) { if (Math.abs(o.x - me.x) > 9 || Math.abs(o.z - me.z) > 9 || Math.abs(o.y - me.y) > 2.5) return; for (let i = 0; i < 2; i++) { const p = festPlatz(o, i); p.y = me.y; f(p, 2.2, 1.8, ['mehr', FNAME[o.sp]]); } }
+function festZielAn(o, f) { if (Math.abs(o.x - me.x) > 9 || Math.abs(o.z - me.z) > 9 || Math.abs(o.y - me.y) > 2.5) return; for (let i = 0; i < 2; i++) { const p = festPlatz(o, i); p.y = me.y; f(p, FSP[o.sp].weit || 2.2, 1.8, ['mehr', FNAME[o.sp]]); } }
 function festHin(o) {
   if (me.fe || me.down || me.dead || me.sleep || G.kino) return; if (me.reit || me.mit) absitzen(); const d = FSP[o.sp]; let voll = 0, da = false, nahe = null; for (const h of G.heroes.values()) if (festBei(h, o.id)) { voll |= 1 << (h.pres.fe[1] & 1); da = true; } else if (!h.pres.fe && !h.pres.d && !h.pres.zz && dist2(h, o) < 16) nahe = h;
   let i = dist2(festPlatz(o, 0), me) <= dist2(festPlatz(o, 1), me) ? 0 : 1; if (voll & 1 << i) i ^= 1; if (voll & 1 << i) return UI.nein();
@@ -177,7 +182,7 @@ function festHin(o) {
   if (festLaeuft(o)) return; if (da) return festStart(); if (nahe) { me.fe.warte = 7; Net.send({ k: 'fruf', o: o.id }); festSagt(festWirt(o), festWahl(o, 'zwei')); } else festStart();
 }
 function festSetz(o, d, i) { const [lx, lz, dr] = d.platz[i], [x, z] = fWelt(o, lx, lz); me.x = x; me.z = z; me.y = d.hoch !== undefined ? o.y + d.hoch : surfaceY(x, z) + .02; me.yaw = me.face = o.r * PI / 2 + dr; me.pitch = d.pitch || 0; me.vx = me.vz = me.vy = me.kx = me.kz = 0; me.fall = me.y; me.fe.x = x; me.fe.z = z; if (d.sitz) { me.em = 6; me.emt = 1e9; } }
-function festGeh() { const f = me.fe; me.fe = null; if (!f) return; G.zoom = f.zoom; if (me.em === 6) me.em = 0; mouse.l = false; if (UI.panel === 'wahl' && f.sp === 'quiz') UI.close(); festZahl(); sendPres(); }
+function festGeh() { const f = me.fe; me.fe = null; if (!f) return; G.zoom = f.zoom; if (me.em === 6) me.em = 0; mouse.l = false; if (f.sp === 'quiz') { if (UI.panel === 'wahl') UI.close(); $('wahl').classList.remove('quiz'); } festZahl(); sendPres(); }
 Net.on('fruf', (m, from) => { const o = festOrt(String(m.o)), h = G.heroes.get(from); if (!o || !h || me.fe || dist2(o, me) > 20) return; Klang.play('herz'); heartsAt(h.x, h.y + 2, h.z, 6); UI.blase([['herz']]); });
 // Anpfiff: alle, die gerade an der Bude stehen, spielen mit. Drücken beide gleichzeitig, gilt der kleinere Startwert
 function festStart() {
@@ -187,7 +192,7 @@ function festStart() {
 Net.on('fs', m => { if (Array.isArray(m.L) && m.L.every(Array.isArray)) festBeginn(m); });
 function festBeginn(m) {
   const o = festOrt(String(m.o)); if (!o || G.state !== 'spiel') return; const ich = !!me.fe && me.fe.o === o.id && m.L.some(q => q[0] === Net.me); if (!ich && (me.fe || dist2(o, me) > 45)) return; if (festLaeuft(o) && FS.uhr < 0 && FS.saat < m.s) return; // seiner galt schon
-  const wdh = festHier(o), d = FSP[o.sp], w = festWirt(o), L = m.L.slice(0, 2).map(([id, n, i]) => ({ id, n: String(n).slice(0, 16), i: i & 1, weg: 0 })); festAus(); if (ich) me.fe.warte = 0; if (L.length < 2) { const k = d.gegner || w || 'rosa'; L.push({ id: 'npc', n: (NPC[k] || WAECHTER[k]).n, k, i: 1 - L[0].i, weg: 0 }); }
+  const wdh = festHier(o), d = FSP[o.sp], w = festWirt(o), L = m.L.slice(0, 2).map(([id, n, i]) => ({ id, n: String(n).slice(0, 16), i: i & 1, weg: 0 })); festAus(); if (ich) me.fe.warte = 0; if (L.length < 2) { const k = d.gegner ? d.gegner(clamp(m.f | 0, 0, 9)) : w || 'rosa'; L.push({ id: 'npc', n: (NPC[k] || WAECHTER[k]).n, k, i: 1 - L[0].i, weg: 0 }); }
   FS = { ort: o, sp: o.sp, d, saat: m.s >>> 0, stufe: clamp(m.f | 0, 0, 9), L, P: {}, x: m.x, uhr: wdh ? -1.9 : -2.7, r: rng(m.s >>> 0), fertig: false, nach: 0, ich, wirt: w, duo: L[1].id !== 'npc' }; for (const q of L) FS.P[q.id] = 0; d.start(FS); festZahl();
 }
 function festAus() { if (FS && FS.d.aus) FS.d.aus(FS); FS = null; festZahl(); }
@@ -209,7 +214,7 @@ function festZahl() {
 function festSchluss(S) {
   S.fertig = true; S.nach = 0; if (S.d.schluss) S.d.schluss(S); festZahl(); const a = festIch(S), b = festDer(S), p = S.P[a.id], q = S.P[b.id], fort = festFort(b), sp = S.sp; if (!S.ich || !me.fe || me.fe.o !== S.ort.id) return;
   const wert = S.d.wert ? S.d.wert(S) : p, alt = festBest(sp, me.name), rek = wert > alt, gew = p >= q || fort; if (rek) { const k = festWer(me.name); gl(`fest.b.${sp}.${k}`, wert, 2); if (((Gl.fest || {}).n || {})[k] !== me.name) gl('fest.n.' + k, me.name); }
-  me.fe.stufe = clamp(S.stufe + (S.d.gut(S) ? 1 : -1), 0, 9); const marken = S.ort.haus || wert <= 0 ? 0 : 2 + (gew ? 1 : 0) + (S.duo && !fort ? 1 : 0) + (rek && alt ? 1 : 0) + (S.stufe >> 1); if (marken) give({ fmarke: marken }); me.stat.festsp = st('festsp') + 1;
+  me.fe.stufe = clamp(S.stufe + (S.d.gut(S) ? 1 : -1), 0, 9); const marken = S.ort.haus || wert <= 0 && !S.d.trost ? 0 : 2 + (gew ? 1 : 0) + (S.duo && !fort ? 1 : 0) + (rek && alt ? 1 : 0) + (S.stufe >> 1); if (marken) give({ fmarke: marken }); me.stat.festsp = st('festsp') + 1;
   const [T, U] = S.d.titel ? S.d.titel(S, a, b) : [p === q && !fort ? 'Unentschieden' : gew ? S.duo ? `${a.n} gewinnt` : 'Gewonnen' : S.duo ? `${b.n} gewinnt` : 'Knapp daneben', '']; UI.gross(T, rek ? `Neuer Bestwert: ${wert}` : U); Klang.play(gew || rek ? 'sieg' : 'quest');
   const w = gew ? me : G.heroes.get(b.id); if (w) for (let i = 0; i < 4; i++) burst(w.x, w.y + 2, w.z, 11, FWF[i], 3.4, 1, 3, 5); if (!S.ort.haus && (rek || S.duo && S.d.gut(S))) { const [x, z] = fWelt(S.ort, 0, -4.5); rakete(x, S.ort.y + 1, z, S.saat % 6, S.duo ? 1 : 0, 13); }
   const v = S.duo && !fort ? p === q ? 'gleich' : 'paar' : rek && alt ? 'rekord' : gew ? 'gut' : 'schlecht'; if (!S.d.stumm) setTimeout(() => { if (FS === S) festSagt(S.wirt, festWahl(S.ort, v, S.saat).replaceAll('{A}', gew ? a.n : b.n).replaceAll('{B}', gew ? b.n : a.n)); }, 1300);
@@ -238,9 +243,9 @@ const FHAND = {
   flinte: () => merge([[cyl(.035, .04, .75, 8), '#8b8896', at(0, .5, 0)], [box(.09, .5, .12), '#8a5638', at(0, .08, -.02)], [box(.08, .34, .17), '#7a4a30', at(0, -.24, -.06, -.25)], [cyl(.05, .05, .1, 8), FROT, at(0, .87, 0)], [cyl(.03, .03, .06, 6), '#e0b47a', at(0, .94, 0)]], true),
   hammer: () => merge([[cyl(.045, .05, 1.35, 7), '#a5713f', at(0, .55, 0)], [cyl(.2, .2, .56, 10), '#c98a52', at(0, 1.22, 0, PI / 2)], [cyl(.215, .215, .08, 10), FROT, at(0, 1.22, .2, PI / 2)], [cyl(.215, .215, .08, 10), FROT, at(0, 1.22, -.2, PI / 2)]], true)
 }, fHandG = {};
-function festHand(o, art) { if (!o) return; if (o.fhA !== art) { if (o.fhM) o.fhM.parent && o.fhM.parent.remove(o.fhM); o.fhM = null; o.fhA = art; if (art) { o.fhM = new THREE.Mesh(fHandG[art] || (fHandG[art] = FHAND[art]()), toolMat); o.fhM.rotation.x = art === 'flinte' ? 1.75 : 0; o.fhM.castShadow = true; o.hand.add(o.fhM); } else if (o.held) o.held.visible = true; } if (art && o.held) o.held.visible = false; }
+function festHand(o, art) { if (!o) return; if (o.fhA !== art) { if (o.fhM) o.fhM.parent && o.fhM.parent.remove(o.fhM); o.fhM = null; o.fhA = art; if (FHAND[art]) { o.fhM = new THREE.Mesh(fHandG[art] || (fHandG[art] = FHAND[art]()), toolMat); o.fhM.rotation.x = art === 'flinte' ? 1.75 : 0; o.fhM.castShadow = true; o.hand.add(o.fhM); } else if (!art && o.held) o.held.visible = true; } if (art && o.held) o.held.visible = false; }
 function festFigur(o, fe, pitch, wer) { // fe: [Ort, Platz] oder null
-  const ort = fe && festOrt(String(fe[0])), d = ort && FSP[ort.sp]; if (!o || !d && !o.fhA) return; festHand(o, d && d.hand || null); if (d && d.pose) d.pose(o, pitch, wer, ort);
+  const ort = fe && festOrt(String(fe[0])), d = ort && FSP[ort.sp]; if (!o || !d && !o.fhA) return; festHand(o, d ? d.hand || 'leer' : null); if (d && d.pose) d.pose(o, pitch, wer, ort);
 }
 
 // ===============================================================
@@ -418,7 +423,7 @@ emil|Zeit unter der Erde|Zwanzig Jahre|Zwei Wochen|Ein Nachmittag|Hundert Jahre
 emil|Proviant in der Tiefe|Kuchen|Zwieback|Pilze|Hoffnung`.split('\n').map(z => z.split('|'));
 const wessen = n => /[sxzß]$/i.test(n) ? n + '’' : n + 's', fMisch = (n, r) => { const L = [...Array(n).keys()]; for (let i = n; i-- > 1;) { const j = r() * (i + 1) | 0; [L[i], L[j]] = [L[j], L[i]]; } return L; };
 FNAME.quiz = 'Herzfragen'; FSP.quiz = {
-  dauer: 400, n: 8, sitz: 1, platz: [[-1.1, 0, PI / 2], [1.1, 0, -PI / 2]], hoch: .56, blick: 0, cam: [0, 1.95, 5.2, 0, 1.75, -.4, 48], gut: S => S.gutN >= 5, uhr: S => `${Math.min(8, S.i + 1)}/8`,
+  dauer: 400, n: 8, sitz: 1, platz: [[-1.1, 0, PI / 2], [1.1, 0, -PI / 2]], hoch: .56, blick: 0, cam: [0, 2, 5.6, 0, .75, 0, 46], gut: S => S.gutN >= 5, uhr: S => `${Math.min(8, S.i + 1)}/8`,
   // Neue Fragen zuerst. Bekanntes kommt ab der zweiten Runde wieder dazu
   vorab(L) { const X = [], A = (Gl.fest || {}).a || {}, W1 = ((Gl.fest || {}).w) || {}; if (L.length < 2) { const m = (Gl.fest || {}).dk || {}; return fMisch(FDORF.length, Math.random).sort((a, b) => (m[a] || 0) - (m[b] || 0)).slice(0, this.n); } const Q = L.map(([, n]) => { const a = A[festWer(n)] || {}, M = fMisch(FFRAGEN.length, Math.random); return [M.filter(i => a[i] === undefined), M.filter(i => a[i] !== undefined)]; }), w = fMisch(FWER.length, Math.random).sort((a, b) => (W1[a] || 0) - (W1[b] || 0)); for (let i = 0, k = 0; i < this.n; i++) if (i % 3 === 2) X.push(-1 - w.shift()); else { const j = k++ % 2, [neu, alt] = Q[j]; X.push((k > 4 && me.fe.stufe && alt.length ? alt : neu.length ? neu : alt).shift()); } return X; },
   start(S) { S.X = Array.isArray(S.x) && S.x.length === this.n ? S.x.map(v => v | 0) : [...Array(this.n).keys()]; S.i = 0; S.A = S.X.map(() => ({})); S.offen = -1; S.auf = 0; S.serie = 0; S.gutN = 0; S.tq = 0; S.pn = 0; S.karte = null; },
@@ -438,12 +443,58 @@ FNAME.quiz = 'Herzfragen'; FSP.quiz = {
   },
   msg(S, m, wer) { if (m.i >= 0 && m.i < this.n && S.A[m.i][wer] === undefined) S.A[m.i][wer] = m.a | 0; }, ende(S) { return S.i >= this.n; },
   titel(S) { const n = S.gutN, t = (Gl.fest || {}).t || {}; if (!S.duo) return [n >= 7 ? 'Dorfchronist' : n >= 4 ? 'Gut zugehört' : 'Neu hier?', `${n} von 8`]; return [n >= 8 ? 'Zwei Köpfe, ein Gedanke' : n >= 6 ? 'Ihr kennt euch' : n >= 4 ? 'Da geht noch was' : n >= 2 ? 'Ihr habt heute Abend viel zu bereden' : 'Freut mich, euch vorzustellen', `${n} von 8` + (t.n > 15 ? `, insgesamt ${Math.round((t.g || 0) / t.n * 100)} Prozent` : '')]; },
-  schluss(S) { if (S.ich && me.fe) quizKarte(S, S.duo ? 'Noch eine Runde?' : 'Noch acht Fragen?', ['Ja', 'Aufstehen'], i => i ? festGeh() : festStart(), 1); }, aus(S) { if (S.karte && UI.panel === 'wahl') { S.karte = null; UI.close(); } }
+  schluss(S) { if (S.ich && me.fe) quizKarte(S, S.duo ? 'Noch eine Runde?' : 'Noch acht Fragen?', ['Ja', 'Aufstehen'], i => i ? festGeh() : festStart(), 1); }, aus(S) { if (S.karte && UI.panel === 'wahl') { S.karte = null; UI.close(); } $('wahl').classList.remove('quiz'); }
 };
 function quizKarte(S, titel, opt, f, mehr) {
-  if (UI.panel !== 'wahl') { UI.closeAll(); UI.panel = 'wahl'; $('wahl').hidden = $('fl2').hidden = $('zu').hidden = false; unlock(); } S.karte = titel; $('wt').textContent = titel; let da = false;
+  if (UI.panel !== 'wahl') { UI.closeAll(); UI.panel = 'wahl'; $('wahl').hidden = false; $('wahl').classList.add('quiz'); unlock(); } S.karte = titel; $('wt').textContent = titel; let da = false;
   $('wl').replaceChildren(...opt.map((t, i) => { const b = el('button', 'wahlk frage'); b.append(el('b', '', t)); b.onclick = () => { if (da) return; da = true; Klang.play('plopp'); b.classList.add('an'); if (!mehr) for (const e of $('wl').children) e.disabled = true; f(i); }; return b; }));
 }
+// ===============================================================
+// Strohkönig: Wer zuerst vom Stroh fällt, verliert die Runde, drei Runden sind der Sieg. Halten und Loslassen ist der Anlauf.
+// Drei Dinge, die einander schlagen: Der Anlauf wirft jeden um, der läuft. Wer still steht, steht fest, und der Anlauf prallt ab.
+// Wer still steht, lässt sich aber einfach wegschieben. Und wer danebenrennt, rennt weit.
+// ===============================================================
+const SUR = 2.62, SUZ = [.3, .2, .42, .5, .55]; let sumoM = null;
+const sumoFrei = () => [0, 1, 2, 3, 4].filter(i => Gl.herz[i]);
+function sumoFigur(k) { if (sumoM && sumoM.k === k) return sumoM; sumoWeg(); const b = k.startsWith('boss'), o = b ? makeMob(k) : makeHero(NPC[k].c, 0, NPC[k].hut, 0, 0, { haar: NPC[k].haar, k }); if (b) o.root.scale.setScalar(SUZ[+k[4]] * .92); scene.add(o.root); return sumoM = { k, o, b }; }
+function sumoWeg() { if (!sumoM) return; scene.remove(sumoM.o.root); if (!sumoM.b) figurWeg(sumoM.o); sumoM = null; }
+FNAME.sumo = 'Strohkönig'; FSP.sumo = {
+  dauer: 400, frei: 1, trost: 1, weit: 3.4, zoom: 1, pitch: -.2, platz: [[-1.35, 0, PI / 2], [1.35, 0, -PI / 2]], hoch: .94, uhr: S => 'I'.repeat(S.nr + 1), gut: S => S.P[festIch(S).id] > S.P[festDer(S).id],
+  gegner: f => { const L = sumoFrei(); return L.length ? 'boss' + L[Math.min(f, L.length - 1)] : 'bruno'; }, wert: S => S.sieg,
+  start(S) { S.nr = 0; S.halt = 0; S.t = 0; S.lade = 0; S.stoss = 0; S.steh = 0; S.bk = 0; S.st = {}; S.sieg = 0; const q = festDer(S); if (S.duo || !S.ich) return sumoWeg(); const F = sumoFigur(q.k), [x, z] = fWelt(S.ort, this.platz[q.i][0], 0); S.g = { F, q, x, z, y: S.ort.y + .94, vx: 0, vz: 0, kx: 0, kz: 0, t: .6, tu: 0, lade: 0, stoss: 0, steh: 0, yaw: 0, v: 0, st: 0, vy: 0, id: 1, flash: 0, sw: 0 }; },
+  lok(o, x, z) { const c = Math.cos(o.r * PI / 2), s = Math.sin(o.r * PI / 2), dx = x - o.x, dz = z - o.z; return [dx * c - dz * s, dx * s + dz * c]; },
+  step(S, raw) {
+    const o = S.ort, g = S.g, dt = Math.min(raw, .05); if (g) this.gegnerZug(S, g, dt); if (S.fertig || S.uhr < 0 || !S.ich) return; const b = festDer(S); if (S.duo && festFort(b)) { S.P[Net.me] = 3; return; }
+    if (S.halt > 0) { if ((S.halt -= raw) <= 0) { S.halt = 0; S.t = 0; S.lade = 0; S.nr++; me.yaw = me.face = o.r * PI / 2 + this.platz[me.fe.i][2]; } return; }
+    S.t += raw; me.dj = 9; me.hk = null; me.roll = 0; me.glide = false; me.fall = me.y; const dx0 = me.x - o.x, dz0 = me.z - o.z, R0 = Math.hypot(dx0, dz0) || .01; if (me.y < o.y + .42 || R0 > SUR + .55) return this.gefallen(S, Net.me, true);
+    // Zieht sich die Runde, wird das Stroh rutschig
+    if (S.t > 14) { const k = Math.min(3.4, (S.t - 14) * .28) * dt; me.x += dx0 / R0 * k; me.z += dz0 / R0 * k; if (g) { const r = Math.hypot(g.x - o.x, g.z - o.z) || .01; g.x += (g.x - o.x) / r * k; g.z += (g.z - o.z) / r * k; } if (Math.random() < .3) { const a = Math.random() * TAU; burst(o.x + Math.cos(a) * 2.4, o.y + 1, o.z + Math.sin(a) * 2.4, 1, ['#f0d890', '#d9b860'], 1, .8, .6, 5); } }
+    const v = Math.hypot(me.vx, me.vz); S.steh = v < .7 && !S.lade && S.stoss <= 0 ? S.steh + raw : 0; S.bk -= raw; const h = S.duo ? G.heroes.get(b.id) : g; if (S.stoss > 0) S.stoss -= raw;
+    if (mouse.l && !UI.panel && S.stoss <= 0 && S.bk < .1) { if (!S.lade) { festMelde(S, { l: 1 }); Klang.play('schwung', 5); } S.lade = Math.min(1, S.lade + raw / .85); me.slow = .06; if (S.lade > .3 && Math.random() < .5) burst(me.x, me.y + .1, me.z, 1, ['#f0d890', '#fff1c4'], 1.4 * S.lade, .8, .8, 4); }
+    else if (S.lade) { const c = S.lade; S.lade = 0; S.stoss = .3; S.sk = c; S.sx = Math.sin(me.yaw); S.sz = Math.cos(me.yaw); me.kx = S.sx * (7 + 7.5 * c); me.kz = S.sz * (7 + 7.5 * c); me.face = me.yaw; S.bk = .45; festMelde(S, { l: 0 }); Klang.play('wusch'); }
+    if (!h) return; const dx = h.x - me.x, dz = h.z - me.z, L = Math.hypot(dx, dz) || .01, nx = dx / L, nz = dz / L; if (L > 1 || Math.abs((h.y ?? me.y) - me.y) > .9) return;
+    if (S.stoss > 0 && nx * S.sx + nz * S.sz > .25) { S.stoss = 0; const fest = S.duo ? S.st[b.id] : g.steh > .22, w = (6 + 9.5 * S.sk) * (fest ? .4 : 1); me.kx = -nx * (fest ? 6 + 5 * S.sk : 1.2); me.kz = -nz * (fest ? 6 + 5 * S.sk : 1.2); if (S.duo) festMelde(S, { x: G2(nx * w), z: G2(nz * w), w: fest ? 1 : 2 }); else this.kriegt(S, g, nx * w, nz * w); this.rums(S, (me.x + h.x) / 2, me.y + .9, (me.z + h.z) / 2, fest, S.sk); }
+    else if (L < .82) { const e = (.82 - L) * .55; me.x -= nx * e; me.z -= nz * e; if (g) { g.x += nx * e * .8; g.z += nz * e * .8; } const zu = me.vx * nx + me.vz * nz; if (zu > 1.5 && S.bk <= 0) { S.bk = .16; const w = Math.min(3, zu * .62); if (S.duo) festMelde(S, { x: G2(nx * w), z: G2(nz * w), w: 0 }); else this.kriegt(S, g, nx * w * .85, nz * w * .85); } }
+  },
+  rums(S, x, y, z, fest, k) { Klang.play(fest ? 'stein' : 'bumm', 5); Klang.play('treffer', 3); burst(x, y, z, fest ? 9 : 14 + 10 * k | 0, fest ? ['#b9b6c4', '#fff'] : ['#ffd166', '#fff', '#ff8f7f'], 3 + 2 * k, 1); G.shake = Math.max(G.shake, .12 + .2 * k); if (!fest && k > .8) G.zeit = Math.max(G.zeit || 0, .12); },
+  kriegt(S, g, x, z) { const m = 1 - S.stufe * .035; g.kx += x * m; g.kz += z * m; g.lade = 0; g.stoss = 0; g.t = Math.max(g.t, .16); g.flash = .12; },
+  msg(S, m, wer) { if (m.st !== undefined) { S.st[wer] = m.st; return; } if (m.f !== undefined) { if (m.f === S.nr && !S.halt) this.gefallen(S, wer, false); return; } if (m.l !== undefined) { S.lad = S.lad || {}; S.lad[wer] = m.l ? S.uhr + .001 : 0; return; } if (m.x === undefined || !S.ich || S.halt || S.fertig) return; const w = Math.min(17, Math.hypot(+m.x || 0, +m.z || 0)), l = Math.hypot(+m.x || 0, +m.z || 0) || 1; me.kx = (+m.x || 0) / l * w + me.kx * .3; me.kz = (+m.z || 0) / l * w + me.kz * .3; if (m.w) { if (S.lade) { S.lade = 0; festMelde(S, { l: 0 }); } S.stoss = 0; S.bk = .35; this.rums(S, me.x, me.y + .9, me.z, m.w < 2, w / 16); if (G.hero) G.hero.sv = 3; } },
+  gefallen(S, wer, melden) { if (S.halt || S.fertig) return; if (melden) festMelde(S, { f: S.nr }); const s = S.L.find(q => q.id !== wer); if (s) S.P[s.id]++; S.halt = S.P[s.id] >= 3 ? .9 : 1.9; Klang.play(wer === Net.me ? 'nein' : 'perfekt'); Klang.play('puff', 4); const h = wer === Net.me ? me : S.g || G.heroes.get(wer); if (h) burst(h.x, h.y + .4, h.z, 22, ['#f0d890', '#d9b860', '#fff1c4'], 3.4, 1.1, 2.4, 6); setTimeout(() => { if (FS !== S || S.fertig || !me.fe || !S.ich) return; festSetz(S.ort, this, me.fe.i); if (S.g) { const g = S.g, [x, z] = fWelt(S.ort, this.platz[g.q.i][0], 0); Object.assign(g, { x, z, y: S.ort.y + .94, kx: 0, kz: 0, vx: 0, vz: 0, vy: 0, lade: 0, stoss: 0, steh: 0, t: .5 }); } }, S.halt > 1 ? 1050 : 650); },
+  // Der Gegner, wenn man allein ist. Mit jeder Stufe wacher, nie unfair: auch er muss ausholen
+  gegnerZug(S, g, dt) {
+    const o = S.ort, f = S.stufe, spielt = S.uhr > 0 && !S.halt && !S.fertig, dx = me.x - g.x, dz = me.z - g.z, L = Math.hypot(dx, dz) || .01, nx = dx / L, nz = dz / L, r = Math.hypot(g.x - o.x, g.z - o.z); let vx = 0, vz = 0;
+    if (spielt) {
+      if ((g.t -= dt) <= 0) { g.t = .5 - f * .032 + S.r() * .22; const q = S.r(), mr = Math.hypot(me.x - o.x, me.z - o.z); g.tu = S.lade > .25 && L < 2.6 && q < .3 + f * .065 ? (S.r() < .6 ? 3 : 2) : S.steh > .3 && L < 1.7 ? (q < .25 + f * .07 ? 1 : 4) : q < .24 + f * .035 + (mr > 1.3 ? .16 : 0) ? 4 : q < .84 ? 1 : 2; g.seite = S.r() < .5 ? -1 : 1; if (g.tu === 4) { g.lade = .001; g.voll = .32 + S.r() * (.62 - f * .02); } }
+      if (g.lade) { g.lade += dt; if (Math.random() < .4) burst(g.x, g.y + .1, g.z, 1, ['#f0d890', '#fff1c4'], 1.2, .8, .8, 4); if (g.lade > g.voll) { g.sk = Math.min(1, g.lade / .85); g.lade = 0; g.stoss = .3; const v = .1 + Math.max(0, .5 - f * .06) * (S.r() - .5), a = Math.atan2(dx, dz) + v * g.seite; g.sx = Math.sin(a); g.sz = Math.cos(a); g.kx = g.sx * (7 + 7 * g.sk); g.kz = g.sz * (7 + 7 * g.sk); g.t = .5; Klang.play('wusch', 3); } }
+      else if (g.stoss > 0) { g.stoss -= dt; if (L < 1 && Math.abs(me.y - g.y) < .9 && nx * g.sx + nz * g.sz > .25) { g.stoss = 0; const fest = S.steh > .22, w = (5.4 + 8.4 * g.sk) * (fest ? .4 : 1); g.kx = -nx * (fest ? 6 + 4 * g.sk : 1.2); g.kz = -nz * (fest ? 6 + 4 * g.sk : 1.2); this.msg(S, { x: nx * w, z: nz * w, w: fest ? 1 : 2 }, 'npc'); } }
+      else { const v = 2.5 + f * .17; if (g.tu === 1) { vx = nx * v; vz = nz * v; if (r > 1.5) { vx -= (g.x - o.x) / r * 1.4; vz -= (g.z - o.z) / r * 1.4; } } else if (g.tu === 3) { vx = nz * v * 1.25 * g.seite; vz = -nx * v * 1.25 * g.seite; if (r > 1.7) { vx -= (g.x - o.x) / r * v; vz -= (g.z - o.z) / r * v; } } if (L < .9 && g.tu === 1 && (g.bk = (g.bk || 0) - dt) <= 0) { g.bk = .16; me.kx += nx * 1.35; me.kz += nz * 1.35; } }
+    }
+    g.steh = spielt && !vx && !vz && !g.lade && g.stoss <= 0 ? g.steh + dt : 0; g.vx = lerp(g.vx, vx, 1 - Math.exp(-9 * dt)); g.vz = lerp(g.vz, vz, 1 - Math.exp(-9 * dt)); g.kx *= Math.exp(-5 * dt); g.kz *= Math.exp(-5 * dt); g.x += (g.vx + g.kx) * dt; g.z += (g.vz + g.kz) * dt; const R1 = Math.hypot(g.x - o.x, g.z - o.z), boden = R1 < SUR ? o.y + .94 : surfaceY(g.x, g.z); if (g.y > boden + .01) { g.vy -= 19 * dt; g.y = Math.max(boden, g.y + g.vy * dt); } else { g.y = boden; g.vy = 0; } if (spielt && g.y < o.y + .45) this.gefallen(S, 'npc', false);
+    g.yaw = turn(g.yaw, Math.atan2(dx, dz), dt * 8); g.v = Math.hypot(g.vx, g.vz); g.flash = Math.max(0, g.flash - dt); const R0 = g.F.o.root; R0.position.set(g.x, g.y, g.z); if (g.F.b) { animMob(g.F.o, g, dt, G.t); R0.rotation.set(g.lade ? -.25 : g.stoss > 0 ? .4 : 0, g.yaw, 0, 'YXZ'); } else { animHero(g.F.o, { v: g.v, pitch: 0, sw: 0, slot: '', em: 0 }, dt, G.t); R0.rotation.y = g.yaw; if (g.lade) g.F.o.body.rotation.x = -.3; } R0.updateMatrixWorld(true);
+  },
+  ende: S => Math.max(...Object.values(S.P)) >= 3 && S.halt <= 0 || S.uhr > 260, schluss(S) { if (!me.fe || !S.ich) return; me.fe.sieg = this.gut(S) || S.duo && festFort(festDer(S)) ? (me.fe.sieg || 0) + 1 : 0; S.sieg = me.fe.sieg; if (!S.halt) festSetz(S.ort, this, me.fe.i); }, aus() { sumoWeg(); },
+  pose(o, pitch, wer, ort) { const S = FS && FS.ort === ort ? FS : null; if (!S || S.uhr < 0) return; const l = wer === Net.me ? S.lade : S.lad && S.lad[wer] ? Math.min(1, (S.uhr - S.lad[wer]) / .85) : 0; if (l > .05) { o.body.rotation.x = -.1 - .28 * l; o.aR.rotation.set(.5 * l, 0, -.5); o.aL.rotation.set(.5 * l, 0, .5); return; } if (wer === Net.me ? S.stoss > 0 : 0) { o.body.rotation.x = .5; o.aR.rotation.set(-1.5, 0, .1); o.aL.rotation.set(-1.5, 0, -.1); } }
+};
 function lukasDemo() { if (fLuk && fLuk.t !== G.t) fLuk.g.visible = false; if (FS && FS.sp === 'lukas') return; const o = festNaechst('lukas', 26); if (o) lukasMal(o, (Math.sin(G.t * 1.4) * .5 + .5) ** 1.5, 0, false); }
 function festNaechst(sp, bd) { let o = null; if (FEST && FEST.st > 1) for (const q of FEST.orte) if (q.sp === sp && dist2(q, me) < bd) { bd = dist2(q, me); o = q; } for (const p of fHeim) if (FTEIL[p.t] === sp && dist2(p, me) < bd && Math.abs(p.y - me.y) < 8) { bd = dist2(p, me); o = heimOrt(p); } return o; }
 // Eigene Kamera an der Bude: d.cam = [x, y, z, Ziel x, y, z, Öffnung] von der Bude aus
@@ -488,7 +539,7 @@ function stepFest(dt) {
     const boss = [...G.mobs.values()].some(m => MOB[m.type].boss && dist2(m, me) < 60), s = FEST && FEST.st === 3 && dist2(me, FEST) < 36 && !boss && !G.kino && !(dorf[0] && dorf[0].feier) ? 'fest' : null; if (s ? Klang.szene !== s : Klang.szene === 'fest') Klang.szene = s;
   }
   if (FEST) { const T = G.abs % 1; fLichtMat.uniforms.t.value = G.t; fLichtMat.uniforms.k.value = FEST.st < 3 ? 0 : clamp(.25 + smooth(.55, .7, T), 0, 1); fBirnMat.color.setScalar(FEST.st < 3 ? .62 : 1); }
-  stepFeuerwerk(dt); stepSpiel(raw); schussDemo(); lukasDemo(); festFigur(G.hero, festPres(), me.pitch, Net.me); for (const h of G.heroes.values()) festFigur(h.o, h.pres.fe || null, h.pres.p ? h.pres.p[4] : 0, h.id); fKlick = 0;
+  stepFeuerwerk(dt); try { stepSpiel(raw); } catch (e) { console.warn('Fest', e); festGeh(); festAus(); } schussDemo(); lukasDemo(); festFigur(G.hero, festPres(), me.pitch, Net.me); for (const h of G.heroes.values()) festFigur(h.o, h.pres.fe || null, h.pres.p ? h.pres.p[4] : 0, h.id); fKlick = 0;
 }
 function stepSpiel(raw) {
   const f = me.fe; if (f) {
@@ -498,6 +549,6 @@ function stepSpiel(raw) {
       if (me.fe && f.warte > 0 && (f.warte -= raw) <= 0) festStart(); if (me.fe && f.warte > 0) { const p = festPlatz(o, f.i ^ 1); leuchte(p.x, o.y + 1 + Math.sin(G.t * 4) * .12, p.z, '#ff8fb0', 3.2, .7); }
       if (me.fe && fKlick && festHier(o) && FS.fertig && FS.nach > 1.4 && !UI.panel) festStart(); }
   }
-  const S = FS; if (!S) return; if (!festOrt(S.ort.id)) return festAus(); festSchau(S, raw); if (S.fertig) { S.nach += raw; S.d.step(S, raw); festZahl(); if (S.nach > (me.fe ? 60 : 9)) festAus(); return; }
-  S.uhr += raw; S.d.step(S, raw); if (FS !== S) return; if (S.d.ende ? S.d.ende(S) : S.uhr > S.d.dauer + .5) festSchluss(S); else if (S.L.every(q => q.id === 'npc' || q.weg > 2.5)) return festAus(); festZahl();
+  const S = FS; if (!S) return; if (!festOrt(S.ort.id)) return festAus(); festSchau(S, raw); if (S.ich && (!me.fe || me.fe.o !== S.ort.id)) S.ich = false; if (S.fertig) { S.nach += raw; S.d.step(S, raw); festZahl(); if (S.nach > (me.fe ? 60 : 9)) festAus(); return; }
+  S.uhr += raw; S.d.step(S, raw); if (S.sp === 'sumo' && S.duo && S.ich) { const v = S.steh > .22 ? 1 : 0; if (v !== S.stehM) { S.stehM = v; festMelde(S, { st: v }); } } if (FS !== S) return; if (S.d.ende ? S.d.ende(S) : S.uhr > S.d.dauer + .5) festSchluss(S); else if (S.L.every(q => q.id === 'npc' || q.weg > 2.5)) return festAus(); festZahl();
 }
