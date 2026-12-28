@@ -14,7 +14,7 @@ const FART = {
 const koeder = () => { const k = me.eigen.koeder; return KOEDER[k] && me.inv[k] > 0 ? k : null; };
 const wasserT = (x, z) => SEA - H0(x, z);
 function fischWahl(x, z) { // wer hier und jetzt beißt
-  const nacht = isNight(G.abs % 1), t = wasserT(x, z), kd = koeder(), L = Object.entries(FISH).filter(([, f]) => f[1] === G.isl && (!f[2] || f[2] === (nacht ? 2 : 1))), w = L.map(([k, f]) => { const [, b, o] = FART[k] || ['', '', '']; const r1 = [1, .5, .18, .035][f[3]] * (f[3] ? 1 + Sx.glueck / 80 + lvl('angel') * .15 : 1), m = (kd ? KOEDER[kd] === b ? 3.6 : .5 : 1) * (o === 't' ? t > 2.6 ? 1.7 : .55 : o === 'f' ? t < 1.7 ? 1.7 : .6 : 1); return r1 * (f[3] > 2 && m > 1 ? Math.sqrt(m) : m); });
+  const nacht = isNight(G.abs % 1), t = wasserT(x, z), kd = koeder(), insel = typeof dlFischInsel === 'function' ? dlFischInsel() : G.isl, L = Object.entries(FISH).filter(([, f]) => f[1] === insel && (!f[2] || f[2] === (nacht ? 2 : 1))), w = L.map(([k, f]) => { const [, b, o] = FART[k] || ['', '', '']; const r1 = [1, .5, .18, .035][f[3]] * (f[3] ? 1 + Sx.glueck / 80 + lvl('angel') * .15 : 1), m = (kd ? KOEDER[kd] === b ? 3.6 : .5 : 1) * (o === 't' ? t > 2.6 ? 1.7 : .55 : o === 'f' ? t < 1.7 ? 1.7 : .6 : 1); return r1 * (f[3] > 2 && m > 1 ? Math.sqrt(m) : m); });
   let r = Math.random() * w.reduce((a, b) => a + b, 0), i = 0; while ((r -= w[i]) > 0 && i < L.length - 1) i++; return L[i][0];
 }
 const beissZeit = () => (schmeckt('z') ? .6 : 1) * (koeder() ? .75 : 1) * (1 - Math.min(.4, werkBonus('angeln')));
