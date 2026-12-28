@@ -8,7 +8,7 @@
 // Wer steht noch? Die Liste und ihre Einträge werden wiederverwendet
 const _pl = [], _plo = []; const _plE = (i, id, q, ich, schlaf) => { const o = _plo[i] || (_plo[i] = {}); o.id = id; o.x = q.x; o.y = q.y; o.z = q.z; o.me = ich; o.sleep = schlaf; _pl[i] = o; };
 function players() { let n = 0; if (G.state === 'spiel' && !me.down && !me.dead) _plE(n++, Net.me, me, true, me.sleep); for (const h of G.heroes.values()) if (!h.pres.d) _plE(n++, h.id, h, false, !!h.pres.zz); _pl.length = n; return _pl; }
-const _wa = []; function wache() { _wa.length = 0; for (const p of players()) if (!p.sleep) _wa.push(p); return _wa; }
+const _wa = []; function wache() { _wa.length = 0; for (const p of players()) if (!p.sleep && p.x < 900) _wa.push(p); return _wa; }
 const ELK = Object.keys(ELITE), auraGeo = new THREE.TorusGeometry(1, .07, 6, 26).rotateX(PI / 2); auraGeo.userData.bleibt = 1;
 const unfassbar = m => m.st === 6; // unter der Erde, oder etwas, das man nicht schlagen kann
 const bossDa = () => { for (const m of G.mobs.values()) if (MOB[m.type].boss) return m; return null; };
