@@ -25,15 +25,16 @@ const festRunde = () => !!FS && FS.ich && !FS.fertig && !FS.ort.haus && FS.uhr <
 function festZeit() { if (!FEST || FEST.st !== 3 || G.isl !== 0) return 1; if (G.abs % 1 > FBIS - .0065) { if (festRunde()) return 0; for (const h of G.heroes.values()) if (h.pres.fe && h.pres.fe[3]) return 0; } for (const h of G.heroes.values()) if (festNah(h.x, h.z, 24)) return .3; return dist2(me, FEST) < 24 ? .3 : 1; }
 
 // Der Platz muss eben und frei sein: keine Häuser, Bauten, Lager, Schreine. Bäume treten für die zwei Tage beiseite
+let festLager = 34; // Abstand zu Monsterlagern, notfalls enger (Lager am Platz schlafen beim Fest)
 function festFrei(x, z) {
   for (const p of St.pieces.values()) if (Math.abs(p.x - x) < FR + 1.6 && Math.abs(p.z - z) < FR + 1.6) return false;
   const weg = (q, r) => !q || Math.hypot(q.x - x, q.z - z) > r; if (!weg(W.altar, 28) || !weg(W.dock, 16) || !weg(W.spawn, 13) || Math.hypot(W.spawn.x + 1 - x, W.spawn.z - 9 - z) < 20.5 || typeof dkMarkOrt === 'function' && !weg(dkMarkOrt(), 17) || !weg(laufO, 13) || !weg(wildes, 13) || !weg(lager, 13) || !weg(bank && bank.position, 12)) return false;
   for (let a = Math.floor(x - FR - 1) >> 2; a <= Math.floor(x + FR + 1) >> 2; a++) for (let c = Math.floor(z - FR - 1) >> 2; c <= Math.floor(z + FR + 1) >> 2; c++) { const L = bgrid.get(a + c * 1000); if (L && L.some(b => b.p.id !== 'inselfest')) return false; } // Häuser, Wahrzeichen, was auch immer dort steht
-  return haeuser.every(h => weg(h, 13.6)) && dorfPlatz().every(h => weg(h, 13.6)) && W.camps.every(c => weg(c, 34)) && orte.every(o => weg(o, 13));
+  return haeuser.every(h => weg(h, 13.6)) && dorfPlatz().every(h => weg(h, 13.6)) && W.camps.every(c => weg(c, festLager)) && orte.every(o => weg(o, 13));
 }
 function festSuche() {
   const s = W.spawn; let b = null, bk = 1e9;
-  for (const max of [1.3, 2.1, 3.2, 4.6]) {
+  for (const la of [34, 24]) for (const max of [1.3, 2.1, 3.2, 4.6]) { festLager = la;
     for (let r = 18; r < 108; r += 3.5) for (let i = 0, n = Math.round(r * .8); i < n; i++) {
       const a = i / n * TAU, x = Math.round(s.x + Math.cos(a) * r), z = Math.round(s.z + Math.sin(a) * r); if (x < 18 || z < 18 || x > 238 || z > 238) continue; let lo = 1e9, hi = -1e9; const w = r * .11;
       for (let p = -9; p <= 9 && hi - lo <= max; p += 4.5) for (let q = -9; q <= 9; q += 4.5) { const h = H0(x + p, z + q); if (h < lo) lo = h; if (h > hi) hi = h; } if (hi - lo > max || lo < SEA + .9 || (hi - lo) * 5 + w > bk) continue; if (!festFrei(x, z)) continue;
