@@ -110,6 +110,8 @@ function dlWarten(dt) {
 }
 let dlStillK = '';
 // Wer für eine Szene gebraucht wird, geht dorthin. Sonst gilt der gewohnte Tag (npcZiel in leben.js)
+// Wartet jemand am Ort einer Geschichte auf k? Dann geht die vor, auch am Festtag
+function dlRuft(k) { if (G.isl !== 0) return false; for (const a of dlOffen) if (a.o && a.S.tr && a.S.tr.includes(k) && dlZeit(a.S.zeit)) { if (dist2(a.o, me) < 24) return true; for (const h of G.heroes.values()) if (dist2(a.o, h) < 24) return true; } return false; }
 function dlZiel(k) {
   if (G.isl !== 0) return null; const q = quest(); if (q && q.wer === k) return null; for (const a of dlOffen) if (a.o && a.S.tr && dlZeit(a.S.zeit)) { const i = a.S.tr.indexOf(k); if (i >= 0) { const w = (a.S.w || 0) + i * 1.05 + 2.4, r = a.S.rr || 2.1, x = a.o.x + Math.sin(w) * r, z = a.o.z + Math.cos(w) * r; return [x, z, Math.atan2(a.o.x - x, a.o.z - z), 0]; } }
   return dlBauZiel(k);
