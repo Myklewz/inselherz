@@ -64,6 +64,9 @@ Der Browser öffnet sich von selbst. Auf dem Titelbild steht die Adresse für de
 | `web/js/waende.js` | Wände und Dächer schützen, Türen fallen zu |
 | `web/js/wegweiser.js` | Zeigt, wo die Hauptaufgabe weitergeht |
 | `web/js/tempel.js`, `tempelraeume.js` | Zwillingstempel: Gerüst, Eingang, Steinzwilling, Belohnungen; die Räume mit ihren Rätseln |
+| `web/js/dorfleben.js` | Geschichten der Dorfleute: Kapitel, Szenen, gemeinsame Entscheidungen, Sprechblasen |
+| `web/js/dorfbau.js` | Vier Gebäude in drei Stufen und was die Entscheidungen bewirken |
+| `web/js/dorftexte.js`, `dorftexte2.js` | Alle Texte dazu, Aufbau steht oben in der Datei |
 | `web/js/gegner.js` | Verhalten von Monstern und Bossen |
 | `web/js/menue.js`, `komfort.js` | Vorrat, Ausrüstung, Herstellen, Karte; Einstellungen, Tasten, Pause, Zeigen, Bauhelfer |
 | `web/js/start.js`, `ui.js` | Hauptschleife und Reisen, Menüs |
