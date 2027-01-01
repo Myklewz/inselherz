@@ -47,6 +47,7 @@ Der Browser öffnet sich von selbst. Auf dem Titelbild steht die Adresse für de
 | `web/js/deko.js` | Wahrzeichen, Wege, Bodenfarben, Höhlenlicht, Laternen, Kleinkram, Dorflichter, Effekte |
 | `web/js/figuren.js` | 3D-Modelle für Figuren, Monster, Hüte, Begleiter |
 | `web/js/gestalt.js` | Die Figuren selbst: Gesicht, Frisuren, Kleidung, Rüstungen je Stufe, Tracht der Dorfleute, Auswahl auf dem Titelbild |
+| `web/js/bewegung.js` | Schlag-Bewegungen je Waffe, Klingenspur |
 | `web/js/waffen.js` | Waffen und Werkzeuge, für jede Stufe eine eigene Form |
 | `web/js/bilder.js` | Bilder für Talente, Kräfte, Gaben, Erfolge, Gebäude und die großen Meldungen |
 | `web/js/bauen.js` | Hausbau und Felder |
