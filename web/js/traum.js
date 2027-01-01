@@ -76,7 +76,7 @@ const TRLOHN = [[3, { mond: 2, rune: 2 }, 'Zwei Mondsteine'], [5, { hut: 'mondh'
 
 // ---- Was Traumsand für immer verbessert: [Name, Text je Stufe, Bild, Kosten je Stufe]
 const TRUP = {
-  kraft: ['Sichere Hand', l => `Im Traum ${l * 7} % mehr Angriff`, 'acc_feuerf', [40, 90, 180, 340, 600]], decke: ['Warme Decke', l => `Im Traum ${l * 9} % mehr Leben`, 'wolle', [40, 90, 180, 340, 600]], start: ['Vertrauter Traum', l => `Ihr beginnt mit ${l + 1} Gaben`, 'tr_mond', [120, 480]], licht: ['Nachtlicht', l => `${l}× weiterträumen, wenn es dunkel wird`, 'b_laterne', [150, 700]],
+  kraft: ['Sichere Hand', l => `Im Traum ${l * 7} % mehr Angriff`, 'acc_feuerf', [40, 90, 180, 340, 600]], decke: ['Warme Decke', l => `Im Traum ${l * 9} % mehr Leben`, 'wolle', [40, 90, 180, 340, 600]], start: ['Vertrauter Traum', l => `Mit ${l + 1} Gaben einschlafen`, 'tr_mond', [120, 480]], licht: ['Nachtlicht', l => `${l}× weiterträumen, wenn es dunkel wird`, 'b_laterne', [150, 700]],
   neu: ['Umdrehen', l => `${l}× im Traum andere Gaben zeigen lassen`, 'karte', [60, 200, 450]], wahl: ['Weiter Blick', () => 'Vier Gaben zur Wahl statt drei', 'acc_auge', [350]], tuer: ['Dritte Tür', () => 'Immer drei Türen zur Wahl', 'b_tuer', [220]], rast: ['Tiefes Atmen', l => `Jeder geschaffte Raum heilt ${l * 6} %`, 'herz', [70, 190, 420]],
   rang: ['Klarer Traum', l => `Gaben sind ${l * 9} % öfter stark`, 'funken', [100, 260, 560]], fund: ['Goldener Schlaf', l => `${l * 20} % mehr Traumsand`, 'tsand', [80, 180, 360, 700]], wach: ['Wachtraum', l => `Auch am Tag ${l * 2} % mehr Angriff und Leben`, 'b_bett', [160, 320, 640, 1100, 1800]]
 };
@@ -129,7 +129,7 @@ function trFrei() {
   TRSP.pick += T[3] && a !== 'schmuck' ? T[3] : 0; if (a === 'waechter') TRSP.rang = 2; TRSP.wartet = G.t + 1.6;
 }
 function trTor() { // am hinteren Tor
-  if (TRSP.pick) return trWaehlen(); const L = trTueren().map(a => ({ ic: TRART[a][2], t: TRART[a][0], s: TRART[a][1], f: () => trWeiter(a) })); L.push({ ic: 'morgen', t: 'Aufwachen', s: `Mit allem, was ihr habt: ${(Gl.tr || {}).sand | 0} Traumsand`, f: () => trSchluss('wach') }); L[L.length - 1].ic = 'b_bett'; UI.wahl(`Raum ${trRaum() + 1}`, L);
+  if (TRSP.pick) return trWaehlen(); const L = trTueren().map(a => ({ ic: TRART[a][2], t: TRART[a][0], s: TRART[a][1], f: () => trWeiter(a) })); L.push({ ic: 'morgen', t: 'Aufwachen', s: `Alles behalten: ${(Gl.tr || {}).sand | 0} Traumsand`, f: () => trSchluss('wach') }); L[L.length - 1].ic = 'b_bett'; UI.wahl(`Raum ${trRaum() + 1}`, L);
 }
 function trWeiter(a) { if (G.reist) return; if (!allein() && ![...G.heroes.values()].every(h => dist(h, me) < 15)) return UI.nein('partner'); gl('tr.a', a); reise(5, G.floor + 1); }
 
