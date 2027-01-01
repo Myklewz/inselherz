@@ -2,6 +2,7 @@
 window.ANL = {
   start: ['Erste Schritte', 'i:holz', `
 <p>Ihr landet zu zweit am Strand. Es gibt keine Hinweise im Spiel, was ihr als Nächstes drücken sollt, das ist Absicht. Oben links steht, worum es gerade geht. Die goldene Raute zeigt, wo es weitergeht, auch auf der Karte. Wer lieber selbst sucht, schaltet den Wegweiser im Pausenmenü aus.</p>
+<h3>Eure Figuren</h3><p>Auf dem Titelbild wählt ihr Frisur, Haarfarbe, Haut, Kleidung und Farbe. Mit gedrückter Maus lässt sich die Figur drehen. Das ist reine Geschmackssache und lässt sich bei jedem Start ändern. Helme und Rüstungen sieht man an der Figur, jede Stufe hat ihre eigene Form.</p>
 <h3>Der erste Tag</h3>
 <ol><li>Redet mit [[n:rosa]].</li><li>Schlagt Bäume und Felsen mit der Hand, bis ihr etwa 30 [[i:holz]] und 15 [[i:stein]] habt.</li><li>Baut mit <kbd>B</kbd> ein [[b:feuer]] und eine [[b:werkbank]].</li><li>Macht an der Werkbank Waffen, Axt und Spitzhacke.</li><li>Sucht vor der Dunkelheit [[i:wolle]] (von [[m:wolli]]) für ein [[b:bett]]. Schlafen beide, wird es sofort Morgen.</li></ol>
 <p>Ein Tag dauert zehn Minuten, die Nacht davon knapp drei. In der ersten Nacht kommen nur halb so viele Monster.</p>
