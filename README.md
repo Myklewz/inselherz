@@ -46,6 +46,9 @@ Der Browser öffnet sich von selbst. Auf dem Titelbild steht die Adresse für de
 | `web/js/optik.js` | Farbwelten der Inseln, Licht, Dunst, Himmel, Wolken, Wasser |
 | `web/js/deko.js` | Wahrzeichen, Wege, Bodenfarben, Höhlenlicht, Laternen, Kleinkram, Dorflichter, Effekte |
 | `web/js/figuren.js` | 3D-Modelle für Figuren, Monster, Hüte, Begleiter |
+| `web/js/gestalt.js` | Die Figuren selbst: Gesicht, Frisuren, Kleidung, Rüstungen je Stufe, Tracht der Dorfleute, Auswahl auf dem Titelbild |
+| `web/js/waffen.js` | Waffen und Werkzeuge, für jede Stufe eine eigene Form |
+| `web/js/bilder.js` | Bilder für Talente, Kräfte, Gaben, Erfolge, Gebäude und die großen Meldungen |
 | `web/js/bauen.js` | Hausbau und Felder |
 | `web/js/netz.js` | Verbindung und Speichern |
 | `web/js/uebergabe.js` | Wer rechnet die Welt, Übernahme, Funkloch, gleiche Namen, neue Welt |

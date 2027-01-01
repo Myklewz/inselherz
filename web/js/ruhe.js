@@ -84,7 +84,7 @@ const SYM = {
   alle() {
     const L = new Set(), dazu = k => { if (typeof k === 'string' && k) L.add(k); }; for (const k of ['faust', 'herz', 'muenze', 'rucksack', 'rolle', 'stern', 'buchi', 'karte']) dazu(k);
     for (const [, ic] of Object.values(UI.T)) dazu(ic); for (const s of ['schwert', 'axt', 'spitz', 'schaufel', 'bogen', 'angel', 'fackel', 'gleiter', 'stab', 'hammer', 'speer']) if (TOOLGEO[s]) for (const t of [1, 2]) dazu(s + ':' + t);
-    for (const k in ITEMS) dazu(k); for (const k in PIECE) dazu('b_' + k); for (const ic of Object.values(UI.TI)) dazu(ic); for (const k of NPCS) dazu('npc_' + k); for (const k in SYMBOL) dazu(k);
+    for (const k in ITEMS) dazu(k); for (const k in PIECE) dazu('b_' + k); for (const ic of Object.values(UI.TI)) dazu(ic); for (const k of NPCS) dazu('npc_' + k); for (const k in SYMBOL) dazu(k); for (const k in MOTIV) dazu(k); for (const k in ERF) dazu('erf_' + k);
     for (const k in FISH) dazu('f_' + k); for (const k in DISH) dazu(k); for (const k in UNIKAT) dazu(UNIKAT[k][0] === 'acc' ? 'acc_' + k : `${UNIKAT[k][0]}_${k}:4`); for (const k in ACC) dazu('acc_' + k); for (const k in PET) dazu('pet_' + k); for (const k in HUT) dazu('hut_' + k);
     for (const s of ['schwert', 'axt', 'spitz', 'schaufel', 'bogen', 'hammer', 'speer', 'stab', 'helm', 'panzer', 'angel', 'gleiter']) for (let t = 1; t < 8; t++) if (TOOLGEO[s] || t < 5) dazu(s + ':' + t);
     for (const k of MOBS) if (MOB[k].foe) dazu('mob_' + k); for (const k in REIT) dazu('mob_' + REIT[k].mob); return [...L];
