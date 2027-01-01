@@ -84,3 +84,4 @@ function stepFlug(dt) {
   if (G.frei && !FLUG.fertig) { FLUG.fertig = 1; const par = LUFT.K.length * 1.5 + 4; if (FLUG.t > 0 && FLUG.t < par) { UI.toast(`${FLUG.t.toFixed(1).replace('.', ',')} Sekunden. Traumhaft schnell`); trSandDazu(8 + trRaum()); } }
 }
 function sternWeg(i) { const s = W.fst && W.fst[i]; if (!s || !s.da) return; s.da = 0; burst(s.x, s.y, s.z, 14, ['#ffe08a', '#fff'], 3, .9, 1, 0); Klang.note('klavier', SERIETON[Math.min(10, W.fst.filter(q => !q.da).length)], 0, .5, .4); trSandDazu(s.g ? 3.5 : 1.3 + trRaum() * .08); } Net.on('fst', m => sternWeg(m.i | 0));
+gabBilder(); // eigene Bilder für Gaben und Verbesserungen (bilder.js)
