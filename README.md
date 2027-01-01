@@ -47,6 +47,7 @@ Der Browser öffnet sich von selbst. Auf dem Titelbild steht die Adresse für de
 | `web/js/deko.js` | Wahrzeichen, Wege, Bodenfarben, Höhlenlicht, Laternen, Kleinkram, Dorflichter, Effekte |
 | `web/js/figuren.js` | 3D-Modelle für Figuren, Monster, Hüte, Begleiter |
 | `web/js/gestalt.js` | Die Figuren selbst: Gesicht, Frisuren, Kleidung, Rüstungen je Stufe, Tracht der Dorfleute, Auswahl auf dem Titelbild |
+| `web/js/bewegung.js` | Schlag-Bewegungen je Waffe, Klingenspur |
 | `web/js/waffen.js` | Waffen und Werkzeuge, für jede Stufe eine eigene Form |
 | `web/js/bilder.js` | Bilder für Talente, Kräfte, Gaben, Erfolge, Gebäude und die großen Meldungen |
 | `web/js/bauen.js` | Hausbau und Felder |
@@ -79,6 +80,6 @@ Der Browser öffnet sich von selbst. Auf dem Titelbild steht die Adresse für de
 | `web/js/start.js`, `ui.js` | Hauptschleife und Reisen, Menüs |
 | `web/js/synth.js`, `musik.js`, `klang.js` | Klangerzeuger, Partituren und Spieler, Mischpult und Geräusche |
 
-Nach Änderungen baut `bash bauen.sh` beide Programme neu (braucht Go). Haben sich Inhalte geändert, danach `node werkzeug/wiki.js` (braucht Node und Playwright) und noch einmal `bash bauen.sh`, dann stimmt auch das Wiki wieder.
+Nach Änderungen baut `bash bauen.sh` beide Programme neu (braucht Go). Haben sich Inhalte geändert, danach `node werkzeug/wiki.js` (braucht Node und Playwright) und noch einmal `bash bauen.sh`, dann stimmen auch das Wiki und die fertigen Bilder der Menüs (`web/symbole.json`) wieder.
 
 three.js steht unter MIT-Lizenz, die Schrift Rowdies unter der OFL. Beide Lizenztexte liegen in `web/lib`.
