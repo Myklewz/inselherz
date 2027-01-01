@@ -68,6 +68,7 @@ Der Browser öffnet sich von selbst. Auf dem Titelbild steht die Adresse für de
 | `web/js/dorfbau.js` | Vier Gebäude in drei Stufen und was die Entscheidungen bewirken |
 | `web/js/dorftexte.js`, `dorftexte2.js` | Alle Texte dazu, Aufbau steht oben in der Datei |
 | `web/js/schwung.js` | Bewegung: Schwung, Rutschen, Wandsprung, Luftrolle, Hochziehen, Gleiten |
+| `web/js/luft.js` | Windsäulen, Hüpfer, Geist der Bestzeit beim Sternenlauf, Kissenhimmel im Traum |
 | `web/js/traum.js` | Der Traum vom Bett aus: Räume, Gaben, Türen, Traumfänger; dazu Serie und „Fast geschafft“ |
 | `web/js/du.js` | Anrede mit „du“, wenn man allein spielt |
 | `web/js/gegner.js` | Verhalten von Monstern und Bossen |
