@@ -1,6 +1,6 @@
 # Inselherz
 
-Ein Low-Poly-Abenteuer für zwei, lokal im selben WLAN. Sammeln, graben, Häuser bauen, farmen, angeln, kämpfen, und eine Geschichte in fünf Akten auf fünf Inseln. Nach dem Ende geht es in der Tiefe ohne letzte Ebene weiter.
+Ein Low-Poly-Abenteuer für einen oder zwei, lokal im selben WLAN. Sammeln, graben, Häuser bauen, farmen, angeln, kämpfen, und eine Geschichte in fünf Akten auf fünf Inseln. Nach dem Ende geht es in der Tiefe ohne letzte Ebene weiter.
 
 ## Starten
 
@@ -67,6 +67,9 @@ Der Browser öffnet sich von selbst. Auf dem Titelbild steht die Adresse für de
 | `web/js/dorfleben.js` | Geschichten der Dorfleute: Kapitel, Szenen, gemeinsame Entscheidungen, Sprechblasen |
 | `web/js/dorfbau.js` | Vier Gebäude in drei Stufen und was die Entscheidungen bewirken |
 | `web/js/dorftexte.js`, `dorftexte2.js` | Alle Texte dazu, Aufbau steht oben in der Datei |
+| `web/js/schwung.js` | Bewegung: Schwung, Rutschen, Wandsprung, Luftrolle, Hochziehen, Gleiten |
+| `web/js/traum.js` | Der Traum vom Bett aus: Räume, Gaben, Türen, Traumfänger; dazu Serie und „Fast geschafft“ |
+| `web/js/du.js` | Anrede mit „du“, wenn man allein spielt |
 | `web/js/gegner.js` | Verhalten von Monstern und Bossen |
 | `web/js/menue.js`, `komfort.js` | Vorrat, Ausrüstung, Herstellen, Karte; Einstellungen, Tasten, Pause, Zeigen, Bauhelfer |
 | `web/js/start.js`, `ui.js` | Hauptschleife und Reisen, Menüs |

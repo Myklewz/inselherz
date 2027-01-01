@@ -14,7 +14,7 @@ function tonAnwenden() {
 document.addEventListener('visibilitychange', () => { const c = Klang.c; if (!c) return; if (document.hidden) c.suspend(); else c.resume(); }); // im Hintergrund still
 
 // ---- Tasten: jede Aktion hat einen festen inneren Namen (die Werkstaste). Umbelegt wird nur, welche echte Taste ihn auslöst
-const AKTION = { KeyW: 'Vor', KeyS: 'Zurück', KeyA: 'Links', KeyD: 'Rechts', ShiftLeft: 'Rennen', Space: 'Springen', KeyC: 'Rolle', KeyQ: 'Schlagen', KeyX: 'Spezial', KeyF: 'Benutzen', KeyG: 'Trank', KeyR: 'Drehen, Enterhaken', KeyZ: 'Reiten', KeyB: 'Bauen', KeyU: 'Zeigen', KeyE: 'Vorrat', Tab: 'Ausrüstung', KeyK: 'Talente', KeyJ: 'Aufträge', KeyL: 'Sammelbuch', KeyM: 'Karte', KeyV: 'Kamera', KeyT: 'Zum Partner', KeyH: 'Herz', KeyN: 'Gesten', KeyP: 'Foto' };
+const AKTION = { KeyW: 'Vor', KeyS: 'Zurück', KeyA: 'Links', KeyD: 'Rechts', ShiftLeft: 'Rennen', Space: 'Springen', KeyC: 'Rolle, Rutschen', KeyQ: 'Schlagen', KeyX: 'Spezial', KeyF: 'Benutzen', KeyG: 'Trank', KeyR: 'Drehen, Enterhaken', KeyZ: 'Reiten', KeyB: 'Bauen', KeyU: 'Zeigen', KeyE: 'Vorrat', Tab: 'Ausrüstung', KeyK: 'Talente', KeyJ: 'Aufträge', KeyL: 'Sammelbuch', KeyM: 'Karte', KeyV: 'Kamera', KeyT: 'Zum Partner', KeyH: 'Herz', KeyN: 'Gesten', KeyP: 'Foto' };
 const TASTEN = {
   um: ls.get('tasten') || {}, // innerer Name → [echte Taste, Beschriftung]
   zweit: { Maus2: 'KeyU', KeyY: 'KeyZ', KeyI: 'Tab', ShiftRight: 'ShiftLeft', ArrowUp: 'KeyW', ArrowDown: 'KeyS', ArrowLeft: 'KeyA', ArrowRight: 'KeyD' },
