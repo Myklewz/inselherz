@@ -33,7 +33,7 @@ const RUHE = {
   },
   arten() {
     const L = new Set(), I = ISL[G.isl] || {}, nimm = a => { if (Array.isArray(a)) for (const q of a) { const k = Array.isArray(q) ? q[0] : q; if (MOB[k]) L.add(k); } };
-    if (G.isl === 5) { nimm((TIEFTHEMA[W.thema] || {}).m); if (G.floor % 5 === 0) L.add('boss' + ((G.floor / 5 - 1) % 5)); }
+    if (G.isl === 5) { nimm((TIEFTHEMA[W.thema] || {}).m); if (ebene() % 5 === 0) L.add(trDrin() ? trWaechter(trRaum()) : 'boss' + ((G.floor / 5 - 1) % 5)); }
     else { for (const k in I) nimm(I[k]); L.add('boss' + G.isl); for (const q of W.camps || []) if (MOB[q.boss]) L.add(q.boss); }
     return [...L].filter(k => MOB[k]);
   },

@@ -33,7 +33,7 @@ Object.assign(SYMBOL, {
 const WEGP = { k: 0, b: 0, w: 0, h: 0 }, wegOffen = g => WEGP[g[0]] >= WEGAB[+g[1] - 1]; let WAHLS = '', wahlSet = new Set();
 const hatW = k => wahlSet.has(k);
 function stilNeu() { // nach jeder Änderung an Punkten oder Wahl
-  for (const z in TALENT) { let n = 0; for (const k in TALENT[z]) n += Gl.tal[k] || 0; WEGP[WEGK[z]] = n; } const w = me.wahl && typeof me.wahl === 'object' ? me.wahl : me.wahl = {}; wahlSet = new Set(); for (const g in GABEL) if (w[g] && wegOffen(g) && wahlSet.size < WAHLMAX && GABEL[g].some(o => o[0] === w[g])) wahlSet.add(w[g]); WAHLS = [...wahlSet].join();
+  for (const z in TALENT) { let n = 0; for (const k in TALENT[z]) n += Gl.tal[k] || 0; WEGP[WEGK[z]] = n; } const w = me.wahl && typeof me.wahl === 'object' ? me.wahl : me.wahl = {}; wahlSet = new Set(); for (const g in GABEL) if (w[g] && wegOffen(g) && wahlSet.size < WAHLMAX && GABEL[g].some(o => o[0] === w[g])) wahlSet.add(w[g]); trStile(wahlSet); WAHLS = [...wahlSet].join();
   if (!hatW('fels')) me.fels = 0;
 }
 const stilAbschrift = () => WAHLS + (me.fels ? ',fels!' : ''), partnerHat = (h, k) => !!(h && h.pres && h.pres.wa && h.pres.wa.includes(k)), werHat = (id, k) => id === Net.me ? hatW(k) : partnerHat(G.heroes.get(id), k);
@@ -140,7 +140,7 @@ function heilBeide(p) { if (me.down || me.dead) return; me.hp = Math.min(Sx.max,
 // ---- Wer hat wen besiegt? Für Letzter Akt, Schnitterkreis und Glutherz, auch beim Gast
 function stilTot(m, by) { const d = MOB[m.type]; if (!d.foe) return; if (by === Net.me) meinSieg(m.x, m.y, m.z); else if (by) Net.send({ k: 'meins', to: by, x: G2(m.x), y: G2(m.y), z: G2(m.z) }); }
 Net.on('meins', m => { if (G.state === 'spiel') meinSieg(+m.x, +m.y, +m.z); });
-function meinSieg(x, y, z) { if (hatW('schluss')) { me.en = Math.min(100, me.en + 22); me.spcd = 0; } schT = G.t + 3.5; if (legs.has('glutherz')) { const q = me.eq.waffe; boom(x, y + .5, z, 3.2, Math.round((q ? itemDmg(q) : 10) * .8), 0, 0); } }
+function meinSieg(x, y, z) { serieDazu(); trSieg(x, y, z); if (hatW('schluss')) { me.en = Math.min(100, me.en + 22); me.spcd = 0; } schT = G.t + 3.5; if (legs.has('glutherz')) { const q = me.eq.waffe; boom(x, y + .5, z, 3.2, Math.round((q ? itemDmg(q) : 10) * .8), 0, 0); } }
 // ---- Treuer Freund: jeder Begleiter auf seine Art
 const PETEL = { fuchs: EA.feuer, drache: EA.feuer, pinguin: EA.frost, wolfi: EA.frost, eule: EA.blitz, irrli: EA.blitz, igel: EA.gift, skelli: EA.gift, glibber: EA.nass, sternchen: EA.mark, katze: EA.mark, hase: 0 };
 function stilFreund() { const m = G.mobs.get(zielM), k = PET[me.pet] ? me.pet : null; frT = G.t + 1.25; if (!m || !MOB[m.type].foe || m.st === 6 || m.hp <= 0 || G.t - treffT > 6 || dist(m, me) > 14 || !sieht(m, me)) return; const g = me.eq.waffe || me.eq.fern, e = k ? PETEL[k] || 0 : 0, d = Math.max(1, Math.round((g ? itemDmg(g) : 4) * (k ? .4 + petLvl(k) * .012 : .3) * (1 + Sx.ang / 200))), a = Math.atan2(m.x - me.x, m.z - me.z); if (me.pp && k) { me.pp.x = m.x - Math.sin(a) * (m.r + .3); me.pp.z = m.z - Math.cos(a) * (m.r + .3); me.pp.y = m.y; } burst(m.x, m.y + m.h * .6, m.z, 7, k ? ['#fff', '#ffd166'] : ['#ffb3c4', '#fff'], 3, .8); hitMob(m, { d, e: e & ~EA.gift, q: 3, w: 0, gift: e & EA.gift ? d * 1.5 : 0 }, 0, 0); G.freundZ = (G.freundZ || 0) + 1; }

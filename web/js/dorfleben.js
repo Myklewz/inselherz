@@ -145,7 +145,7 @@ let dlUnten = false; function dlMerken() { const u = !!(me.down || me.dead); if 
 
 // ---- Sprechblasen: die Leute reden miteinander und mit sich selbst
 const dlBl = []; let dlPlT = 9, dlPl = null;
-function dlBlase(k, t, s) { const n = wen(k); if (!n || dist2(n, me) > 16) return false; let b = dlBl.find(b => b.k === k); if (!b) { b = dlBl.find(b => b.t <= 0); if (!b) { b = { e: el('div', 'dlbl') }; $('hud').append(b.e); dlBl.push(b); } } b.k = k; b.e.textContent = t; b.e.hidden = false; b.t = s || 1.8 + t.length * .055; return true; }
+function dlBlase(k, t, s) { const n = wen(k); if (!n || dist2(n, me) > 16) return false; let b = dlBl.find(b => b.k === k); if (!b) { b = dlBl.find(b => b.t <= 0); if (!b) { b = { e: el('div', 'dlbl') }; $('hud').append(b.e); dlBl.push(b); } } b.k = k; b.e.textContent = du(t); b.e.hidden = false; b.t = s || 1.8 + t.length * .055; return true; }
 function stepBlasen(dt) {
   const aus = !!(UI.rd || UI.panel || G.kino || G.fmod); for (const b of dlBl) { if (b.t <= 0) continue; b.t -= dt; const n = wen(b.k); if (b.t <= 0 || !n || dist2(n, me) > 20) { b.t = 0; b.e.hidden = true; continue; } b.e.hidden = aus; if (!aus) UI.hin(b.e, n.x, n.y + (WAECHTER[b.k] ? MOB[b.k].h * n.o.s0 + .4 : sitzt(n.em) ? 1.75 : 2.2), n.z); }
   if (G.isl || aus || G.mood === 'boss') return; if (dlPl) { if ((dlPl.t -= dt) > 0) return; const [k, t] = dlPl.L[dlPl.i++]; const ok = dlBlase(k, t); if (!ok || dlPl.i >= dlPl.L.length) dlPl = null; else dlPl.t = 1.5 + t.length * .055; return; }

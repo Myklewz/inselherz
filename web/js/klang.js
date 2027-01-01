@@ -134,7 +134,7 @@ const Klang = {
   // Herzschlag bei wenig Leben, Lagerfeuer, Wind unterm Gleiter
   leben() {
     const t = this.c.currentTime, k = me.hp / (Sx.max || 1); if ((me.down || k < .28) && !me.dead && !G.kino && t > (this.pt || 0)) { this.pt = t + (me.down ? 1.5 : .75 + k * 1.6); this.sample('puls', { db: me.down ? 3 : (.28 - k) * 14 }); }
-    this.schleife('segelwind', me.glide ? .16 : 0, .25); if (this.n % 6 === 0) { let b = null, bd = 13; for (const p of St.pieces.values()) if (PIECE[p.t].fire) { const d = dist(p, me); if (d < bd) { bd = d; b = p; } } this.schleife('feuer', b ? .3 / (1 + bd * .3) * (1 - bd / 13) : 0, .3, this.seite(b)); }
+    this.schleife('segelwind', me.glide ? clamp(.1 + (swTempo() - 8) * .018, .1, .34) : swTempo() > 9.5 && !me.reit ? clamp((swTempo() - 9) * .02, 0, .22) : 0, .25); if (this.n % 6 === 0) { let b = null, bd = 13; for (const p of St.pieces.values()) if (PIECE[p.t].fire) { const d = dist(p, me); if (d < bd) { bd = d; b = p; } } this.schleife('feuer', b ? .3 / (1 + bd * .3) * (1 - bd / 13) : 0, .3, this.seite(b)); }
   }
 };
 // Siegesfanfare: unterbricht den Kampf und lässt danach einen Moment Ruhe
