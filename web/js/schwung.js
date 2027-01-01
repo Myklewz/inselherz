@@ -34,11 +34,11 @@ function swLenk(wx, wz, m) { // dreht die Bewegung, ohne Tempo zu verlieren
 }
 // ---- Gleiten: nach unten schauen holt Tempo, nach oben macht Höhe daraus. Feuer und Lava tragen
 const SWNEUTRAL = -.24; // so schaut man von selbst nach vorn
-function swAufwind() { let w = 0; if (ISL[G.isl].lava && me.y - SEA < 26 && inWater(me.x, SEA - .3, me.z)) w = 1; for (const p of St.pieces.values()) if (PIECE[p.t].fire && dist2(p, me) < 3.2 && me.y > p.y && me.y - p.y < 17 && !unterDach(me.x, p.y + 1, me.z)) { w = 1; break; } return w; }
+function swAufwind() { let w = inWind(me) ? 10 : 0; if (ISL[G.isl].lava && me.y - SEA < 26 && inWater(me.x, SEA - .3, me.z)) w = Math.max(w, 5.5); for (const p of St.pieces.values()) if (PIECE[p.t].fire && dist2(p, me) < 3.2 && me.y > p.y && me.y - p.y < 17 && !unterDach(me.x, p.y + 1, me.z)) { w = Math.max(w, 5.5); break; } return w; }
 function swGleit(dt, wx, wz) {
   let v = swTempo(); const t = clamp(me.pitch - SWNEUTRAL, -1, .8), s = Math.sin(Math.abs(t)); if ((SW.auf -= dt) < 0) { SW.auf = .2; SW.wind = swAufwind(); }
   let z; if (t < -.05) { v += 17 * s * dt; z = -2.1 - 15 * s; } else { const h = Math.max(0, v - 6.5); z = -2.1 + h * 1.5 * s; v -= (4 + v * .55) * s * dt; }
-  v -= (v - 9) * (v > 9 ? .17 : 1.1) * dt; if (v < 6) z = Math.min(z, -3); if (SW.wind) { z = Math.max(z, 5.5); if (Math.random() < dt * 20) burst(me.x + (Math.random() - .5) * 2, me.y - 1, me.z + (Math.random() - .5) * 2, 1, ['#ffd9a0', '#fff'], .5, .8, -3, 0); }
+  v -= (v - 9) * (v > 9 ? .17 : 1.1) * dt; if (v < 6) z = Math.min(z, -3); if (SW.wind) { z = Math.max(z, SW.wind); if (Math.random() < dt * 20) burst(me.x + (Math.random() - .5) * 2, me.y - 1, me.z + (Math.random() - .5) * 2, 1, ['#ffd9a0', '#fff'], .5, .8, -3, 0); }
   v = clamp(v, 4, SWMAX); const a0 = Math.atan2(me.vx, me.vz), z0 = wx || wz ? Math.atan2(wx, wz) : me.yaw; let d = z0 - a0; d = Math.atan2(Math.sin(d), Math.cos(d)); const a = swTempo() < 1 ? me.yaw : a0 + clamp(d, -2.5 * dt, 2.5 * dt); if (Math.abs(d) > 2.2) v = Math.max(5, v - 14 * dt); me.vx = Math.sin(a) * v; me.vz = Math.cos(a) * v; SW.gz = z;
 }
 const swGleitY = dt => { me.vy += 19 * dt; me.vy = lerp(me.vy, SW.gz ?? -2.1, 1 - Math.exp(-4.2 * dt)); me.fall = me.y; };

@@ -20,7 +20,7 @@ const trArt = () => (Gl.tr || {}).a || 'gabe', trLand = () => Gl.ganz ? 4 : inse
 const trThema = f => rng((f / 1000 | 0) * 97 + (f % 1000) * 13 + 5)() * (trTag(f) ? 5 : Math.min(5, trLand() + 1)) | 0;
 const trSaat = (seed, f) => trTag(f) ? 4711 : seed;
 function trTueren() { // die nächsten Türen, für alle gleich
-  const n = trRaum() + 1; if (n % 5 === 0) return ['waechter']; const r = rng(G.floor * 7 + 3); r(); const L = ['gabe'], P = [['schmuck', 3], ['sand', 3], ['rast', n > 2 ? 3 : 0], ['alb', n > 1 ? 3 : 0]]; const m = 2 + (trUp('tuer') > 0);
+  const n = trRaum() + 1; if (n % 5 === 0) return ['waechter']; const r = rng(G.floor * 7 + 3); r(); const L = ['gabe'], P = [['schmuck', 3], ['sand', 3], ['rast', n > 2 ? 3 : 0], ['alb', n > 1 ? 3 : 0], ['flug', n > 1 && trArt() !== 'flug' ? 2.6 : 0]]; const m = 2 + (trUp('tuer') > 0);
   while (L.length < m) { let q = r() * P.reduce((a, b) => a + b[1], 0); const i = P.findIndex(p => (q -= p[1]) < 0); if (i < 0) break; L.push(P.splice(i, 1)[0][0]); } return L;
 }
 function trWaechter(n) { const L = ['nb_glibber'], l = trTag(G.floor) ? 4 : trLand(), N = ['nb_pilz', 'nb_mumie', 'nb_wolf', 'nb_frosch', 'nb_golem']; for (let i = 0; i <= l; i++) { if (Gl.herz[i]) L.push('boss' + i); if (i < l || i === 0 && n > 5) L.push(N[i]); } const r = rng((G.floor / 1000 | 0) * 31 + 7); for (let i = L.length; --i > 0;) { const j = r() * (i + 1) | 0; [L[i], L[j]] = [L[j], L[i]]; } return L[((n / 5 | 0) - 1) % L.length]; }
@@ -211,7 +211,7 @@ let fastTeile = null; function fastDa(n = 3) {
   const L = []; for (const [k, a, b, p] of fastTeile) { if (me.erf[k] || NURZWEI.has(k) && !Gl.zwei) continue; let x, y; try { x = a(); y = b() + p; } catch { continue; } if (!(y > 1) || !(x > 0) || x >= y) continue; L.push({ k, t: ERF[k][0], s: ERF[k][1], ic: 'b_troph0', a: x, b: y, f: x / y }); } return L.sort((a, b) => b.f - a.f).slice(0, n);
 }
 Object.assign(ERF, {
-  traum1: ['Süße Träume', 'Fünf Räume weit geträumt', () => trS('best') >= 5, { mond: 2 }], traum2: ['Tiefschlaf', 'Zehn Räume weit geträumt', () => trS('best') >= 10, { mond: 5 }], traum3: ['Siebenschläfer', 'Zwanzig Räume weit geträumt', () => trS('best') >= 20, { leg: 'ring' }], traumn: ['Langschläfer', '25-mal geträumt', () => st('traum') >= 25, { mond: 6, perle: 4 }],
+  wind5: ['Vom Winde verweht', 'Auf allen fünf Inseln mit Rückenwind gelaufen', () => Object.keys(Gl.laufp || {}).length >= 5, { leg: 'ring', mond: 5 }], traum1: ['Süße Träume', 'Fünf Räume weit geträumt', () => trS('best') >= 5, { mond: 2 }], traum2: ['Tiefschlaf', 'Zehn Räume weit geträumt', () => trS('best') >= 10, { mond: 5 }], traum3: ['Siebenschläfer', 'Zwanzig Räume weit geträumt', () => trS('best') >= 20, { leg: 'ring' }], traumn: ['Langschläfer', '25-mal geträumt', () => st('traum') >= 25, { mond: 6, perle: 4 }],
   serie1: ['In Fahrt', 'Zehn Siege ohne Pause', () => st('serie') >= 10, { m: 200 }], serie2: ['Unaufhaltsam', '35 Siege ohne Pause', () => st('serie') >= 35, { leg: 'amulett' }]
 });
 

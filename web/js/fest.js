@@ -30,6 +30,7 @@ function festFrei(x, z) {
   for (const p of St.pieces.values()) if (Math.abs(p.x - x) < FR + 1.6 && Math.abs(p.z - z) < FR + 1.6) return false;
   const weg = (q, r) => !q || Math.hypot(q.x - x, q.z - z) > r; if (!weg(W.altar, 28) || !weg(W.dock, 16) || !weg(W.spawn, 13) || Math.hypot(W.spawn.x + 1 - x, W.spawn.z - 9 - z) < 20.5 || typeof dkMarkOrt === 'function' && !weg(dkMarkOrt(), 17) || !weg(laufO, 13) || !weg(wildes, 13) || !weg(lager, 13) || !weg(bank && bank.position, 12)) return false;
   for (let a = Math.floor(x - FR - 1) >> 2; a <= Math.floor(x + FR + 1) >> 2; a++) for (let c = Math.floor(z - FR - 1) >> 2; c <= Math.floor(z + FR + 1) >> 2; c++) { const L = bgrid.get(a + c * 1000); if (L && L.some(b => b.p.id !== 'inselfest')) return false; } // Häuser, Wahrzeichen, was auch immer dort steht
+  if (LUFT.W.some(q => !weg(q, 13)) || LUFT.H.some(q => !weg(q, 12))) return false;
   return haeuser.every(h => weg(h, 13.6)) && dorfPlatz().every(h => weg(h, 13.6)) && W.camps.every(c => weg(c, festLager)) && orte.every(o => weg(o, 13));
 }
 function festSuche() {
