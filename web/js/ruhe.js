@@ -64,10 +64,10 @@ KEHR.los = () => {
 };
 
 // ===============================================================
-// Symbole: entstehen nacheinander, Sichtbares zuerst. Fertige liegen im Browser (IndexedDB) für das nächste Mal.
+// Symbole: fertig gerendert in symbole.json (macht werkzeug/wiki.js). Was dort fehlt, entsteht nebenbei, Sichtbares zuerst.
 // ===============================================================
 const SYM = {
-  will: new Map(), wartet: new Map(), reihe: null, db: null, neu: [], laeuft: false,
+  will: new Map(), wartet: new Map(), reihe: null, da: false, laeuft: false,
   hat(k) { return Foto.c[k] !== undefined; },
   mach(k) { return k.startsWith('npc_') ? Foto.npc(k.slice(4)) : Foto.bild(k); },
   // Bild setzen, sobald es da ist
@@ -75,37 +75,29 @@ const SYM = {
   los() { if (!this.laeuft) { this.laeuft = true; requestAnimationFrame(() => this.sichtbar()); } },
   setzeAlle(k) { const L = this.wartet.get(k); if (!L) return; this.wartet.delete(k); for (const i of L) if (this.will.get(i) === k) { i.src = Foto.c[k]; this.will.delete(i); } },
   sichtbar() { // höchstens ein paar Tausendstel je Bild
-    const t = performance.now(); for (const k of this.wartet.keys()) { if (!this.hat(k)) { this.mach(k); this.merke(k); } this.setzeAlle(k); if (performance.now() - t > 7) break; }
+    if (!this.da) return setTimeout(() => this.sichtbar(), 30); const t = performance.now(); for (const k of this.wartet.keys()) { if (!this.hat(k)) this.mach(k); this.setzeAlle(k); if (performance.now() - t > 7) break; }
     if (this.wartet.size) requestAnimationFrame(() => this.sichtbar()); else this.laeuft = false;
   },
-  merke(k) { if (this.db && Foto.c[k]) { this.neu.push(k); if (this.neu.length > 24) this.sichern(); } },
-  sichern() { if (!this.db || !this.neu.length) return; try { const s = this.db.transaction('b', 'readwrite').objectStore('b'); for (const k of this.neu) s.put(Foto.c[k], k); } catch { } this.neu.length = 0; },
   // Alles, was in Menüs vorkommen kann, das Häufigste zuerst
   alle() {
     const L = new Set(), dazu = k => { if (typeof k === 'string' && k) L.add(k); }; for (const k of ['faust', 'herz', 'muenze', 'rucksack', 'rolle', 'stern', 'buchi', 'karte']) dazu(k);
     for (const [, ic] of Object.values(UI.T)) dazu(ic); for (const s of ['schwert', 'axt', 'spitz', 'schaufel', 'bogen', 'angel', 'fackel', 'gleiter', 'stab', 'hammer', 'speer']) if (TOOLGEO[s]) for (const t of [1, 2]) dazu(s + ':' + t);
     for (const k in ITEMS) dazu(k); for (const k in PIECE) dazu('b_' + k); for (const ic of Object.values(UI.TI)) dazu(ic); for (const k of NPCS) dazu('npc_' + k); for (const k in SYMBOL) dazu(k); for (const k in MOTIV) dazu(k); for (const k in ERF) dazu('erf_' + k);
     for (const k in FISH) dazu('f_' + k); for (const k in DISH) dazu(k); for (const k in UNIKAT) dazu(UNIKAT[k][0] === 'acc' ? 'acc_' + k : `${UNIKAT[k][0]}_${k}:4`); for (const k in ACC) dazu('acc_' + k); for (const k in PET) dazu('pet_' + k); for (const k in HUT) dazu('hut_' + k);
-    for (const s of ['schwert', 'axt', 'spitz', 'schaufel', 'bogen', 'hammer', 'speer', 'stab', 'helm', 'panzer', 'angel', 'gleiter']) for (let t = 1; t < 8; t++) if (TOOLGEO[s] || t < 5) dazu(s + ':' + t);
+    for (const s of ['schwert', 'axt', 'spitz', 'schaufel', 'bogen', 'hammer', 'speer', 'stab', 'dolch', 'sense', 'helm', 'panzer', 'ring', 'amulett', 'angel', 'gleiter']) for (let t = 1; t < 10; t++) if (TOOLGEO[s] || t < 5 || /helm|panzer|ring|amu/.test(s)) dazu(s + ':' + t); for (const k in DBAU) for (const s of '12ab') dazu(`bau_${k}:${s}`);
     for (const k of MOBS) if (MOB[k].foe) dazu('mob_' + k); for (const k in REIT) dazu('mob_' + REIT[k].mob); return [...L];
   },
   // Im Leerlauf weiterarbeiten: am Titelbild, in Menüs und Pause zügig, im Spiel nur, wenn das Bild wirklich früh fertig ist
   leerlauf(d) {
-    const ruhig = G.state === 'titel' || !!UI.panel || ruht(), t = performance.now(); if (G.state !== 'laden') while (this.reihe.length) { if (d.timeRemaining() < (ruhig ? 5 : 11)) break; const k = this.reihe[0]; if (!ruhig && /^(mob|npc)_/.test(k)) break; this.reihe.shift(); if (!this.hat(k)) { this.mach(k); this.merke(k); this.setzeAlle(k); if (!ruhig || performance.now() - t > 12) break; } }
-    if (this.reihe.length) this.gleich(); else this.sichern();
+    const ruhig = G.state === 'titel' || !!UI.panel || ruht(), t = performance.now(); if (G.state !== 'laden') while (this.reihe.length) { if (d.timeRemaining() < (ruhig ? 5 : 11)) break; const k = this.reihe[0]; if (!ruhig && /^(mob|npc)_/.test(k)) break; this.reihe.shift(); if (!this.hat(k)) { this.mach(k); this.setzeAlle(k); if (!ruhig || performance.now() - t > 12) break; } }
+    if (this.reihe.length) this.gleich();
   },
   gleich() { setTimeout(() => window.requestIdleCallback ? requestIdleCallback(d => this.leerlauf(d)) : this.leerlauf({ timeRemaining: () => G.state === 'titel' || UI.panel ? 9 : 0 }), G.state === 'titel' || UI.panel ? 0 : 60); },
   async start() {
-    if (RUHE.stand && window.indexedDB) try {
-      const db = await new Promise((ok, no) => { const q = indexedDB.open('inselherz-bilder', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => ok(q.result); q.onerror = q.onblocked = no; });
-      const s = db.transaction('b', 'readwrite').objectStore('b'), hol = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = no; });
-      if (await hol(s.get('_stand')) !== RUHE.stand) { s.clear(); s.put(RUHE.stand, '_stand'); } // andere Version: Bilder neu machen
-      else { const [K, V] = await Promise.all([hol(s.getAllKeys()), hol(s.getAll())]); K.forEach((k, i) => { if (k !== '_stand' && !this.hat(k)) { Foto.c[k] = V[i]; this.setzeAlle(k); } }); }
-      this.db = db;
-    } catch { this.db = null; }
-    this.reihe = this.alle().filter(k => !this.hat(k)); this.gleich();
+    await this.lade; this.reihe = this.alle().filter(k => !this.hat(k)); this.gleich();
   }
 };
+SYM.lade = Promise.race([fetch('symbole.json').then(r => r.ok ? r.json() : {}).then(J => { for (const k in J) if (!SYM.hat(k)) { Foto.c[k] = J[k]; SYM.setzeAlle(k); } }).catch(() => { }), new Promise(r => setTimeout(r, 5000))]).then(() => { SYM.da = true; }); // kommt nach 5 s nichts, wird selbst gerendert
 
 // ===============================================================
 // Weiche Bewegung übers Netz: Die Post vom anderen Laptop kommt mal früher, mal später. Jede trägt ihre

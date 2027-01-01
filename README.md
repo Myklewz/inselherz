@@ -80,6 +80,6 @@ Der Browser öffnet sich von selbst. Auf dem Titelbild steht die Adresse für de
 | `web/js/start.js`, `ui.js` | Hauptschleife und Reisen, Menüs |
 | `web/js/synth.js`, `musik.js`, `klang.js` | Klangerzeuger, Partituren und Spieler, Mischpult und Geräusche |
 
-Nach Änderungen baut `bash bauen.sh` beide Programme neu (braucht Go). Haben sich Inhalte geändert, danach `node werkzeug/wiki.js` (braucht Node und Playwright) und noch einmal `bash bauen.sh`, dann stimmt auch das Wiki wieder.
+Nach Änderungen baut `bash bauen.sh` beide Programme neu (braucht Go). Haben sich Inhalte geändert, danach `node werkzeug/wiki.js` (braucht Node und Playwright) und noch einmal `bash bauen.sh`, dann stimmen auch das Wiki und die fertigen Bilder der Menüs (`web/symbole.json`) wieder.
 
 three.js steht unter MIT-Lizenz, die Schrift Rowdies unter der OFL. Beide Lizenztexte liegen in `web/lib`.
