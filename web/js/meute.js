@@ -41,7 +41,7 @@ function wesenHit(m, d, s) {
   const zaeh = m.e || d.ai === 'tank' || d.ai === 'schild'; if (m.fest > 0 || !(s.w > (zaeh ? 1 : 0) || !zaeh && s.d > m.max * .22)) return; m.tau = zaeh ? .3 : .36; m.fest = 2.4; if (m.st === 2 || m.st === 3 && d.ai === 'nah') { m.st = 0; m.cd = Math.max(m.cd, .7); absagen(m); }
 }
 // ---- Klapperer und Mumien setzen sich einmal wieder zusammen, wenn man sie lässt
-function stehtAuf(m, d) { if (!d.auf || m.tot || m.e || G.isl === 5 && G.floor < 3) return false; m.tot = 1; m.st = 10; m.tm = 3.4; m.hp = m.max * .12; m.v = 0; absagen(m); burst(m.x, m.y + .7, m.z, 16, ['#f3ead2', '#cbbb94', '#fff'], 3.4, 1.1, 2); Klang.play('holz', dist(me, m)); return true; }
+function stehtAuf(m, d) { if (!d.auf || m.tot || m.e || G.isl === 5 && ebene() < 3) return false; m.tot = 1; m.st = 10; m.tm = 3.4; m.hp = m.max * .12; m.v = 0; absagen(m); burst(m.x, m.y + .7, m.z, 16, ['#f3ead2', '#cbbb94', '#fff'], 3.4, 1.1, 2); Klang.play('holz', dist(me, m)); return true; }
 
 // ---- Hinlegen von Flächen
 const _boden = (x, z, y) => { const g = terrainBelow(x, z, y + 3, 9); return g > 0 ? g : y; };

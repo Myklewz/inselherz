@@ -7,7 +7,7 @@ const sitzt = e => e === 1 || e === 6, wen = k => k === 'ich' ? me : dorf.find(n
 
 // ---- Kampf: kurzes Einfrieren bei Treffern, Zeitlupe beim perfekten Ausweichen
 function halt(t) { G.halt = Math.max(G.halt || 0, t); }
-function perfekt() { me.pcd = 1.2; me.perf = 3; me.en = Math.min(100, me.en + 30); me.stat.perfekt = st('perfekt') + 1; G.zeit = .7; Net.send({ k: 'zeit' }); Klang.play('perfekt'); if (legs.has('sternf')) sternregen(); for (let i = 0; i < 22; i++) { const a = i / 22 * TAU; burst(me.x + Math.cos(a) * 1.1, me.y + .9, me.z + Math.sin(a) * 1.1, 1, ['#fff', '#8ff5ec', '#ffd166'], 1.4, 1.1, .4, 0); } UI.zahl(me.x, me.y + 2.2, me.z, 'Perfekt!', 'krit'); }
+function perfekt() { trPerfekt(); me.pcd = 1.2; me.perf = 3; me.en = Math.min(100, me.en + 30); me.stat.perfekt = st('perfekt') + 1; G.zeit = .7; Net.send({ k: 'zeit' }); Klang.play('perfekt'); if (legs.has('sternf')) sternregen(); for (let i = 0; i < 22; i++) { const a = i / 22 * TAU; burst(me.x + Math.cos(a) * 1.1, me.y + .9, me.z + Math.sin(a) * 1.1, 1, ['#fff', '#8ff5ec', '#ffd166'], 1.4, 1.1, .4, 0); } UI.zahl(me.x, me.y + 2.2, me.z, 'Perfekt!', 'krit'); }
 Net.on('zeit', () => { if ([...G.heroes.values()].some(h => dist(h, me) < 30)) G.zeit = .7; });
 // Zwei Herzen, ein Schlag: beide lösen kurz nacheinander ihren Spezialangriff aus
 const grossHerz = new THREE.Mesh(heartGeo(1), new THREE.MeshBasicMaterial({ color: '#ff5d78', transparent: true, fog: false, blending: THREE.AdditiveBlending, depthWrite: false })); grossHerz.visible = false; scene.add(grossHerz);
@@ -43,7 +43,7 @@ function baueDorf() {
   baueHaeuser(); const alt = new Map(dorf.map(n => [n.k + (n.kaefig ? 'k' : ''), n])); for (const n of dorf) scene.remove(n.o.root); dorf = []; const mach = (k, i, x, z, y, kaefig, ex) => { const a = G.dorfW === G.wk && alt.get(k + (kaefig ? 'k' : '')), N = NPC[k], n = a || { k, i, o: makeHero(N.c, 0, N.hut, 0, 0, { haar: N.haar, k }), x, y, z, yaw: 0, r: .3, h: 1.6, vy: 0, kaefig }; Object.assign(n, ex); scene.add(n.o.root); n.o.root.position.set(n.x, n.y, n.z); dorf.push(n); };
   if (G.isl === 0) NPCS.forEach((k, i) => { if (Gl.npc[k] === undefined || k === 'bruno' && !Gl.done.r_bruno1 && !Gl.herz[0] && W.camps[0] && W.camps[0].npc) return; const [x, z] = npcZiel(k, i); mach(k, i, x, z, surfaceY(x, z), false, { geht: 1 }); });
   if (knutDa() && W.dock) mach('knut', 6, W.dock.x - .5, W.dock.z + 5.6, W.dock.y); for (const c of W.camps) if (c.npc && c.kaefig) { if (Gl.npc[c.npc] === undefined) { if (!c.kaefig.alive) { c.kaefig.alive = true; St.gone.delete(c.kaefig.i); setNodeMatrix(c.kaefig); } mach(c.npc, 0, c.kaefig.x, c.kaefig.z, c.kaefig.y + .15, true); } else if (G.isl === 0 ? !Gl.done.r_bruno1 && !Gl.herz[0] : !Gl.herz[G.isl]) mach(c.npc, 0, c.x + 1.2, c.z + 1.4, surfaceY(c.x + 1.2, c.z + 1.4)); }
-  if (G.isl === 5 && Gl.ganz && Gl.npc.emil === undefined && G.floor >= 10 && W.ende) { const x = W.ende.x + 2.6, z = W.ende.z + 1.2; mach('emil', 6, x, z, terrainBelow(x, z, W.ende.y + 2, 6), false, { em: 1, wartet: 1 }); } G.dorfKey = dorfKey(); G.dorfW = G.wk;
+  if (G.isl === 5 && Gl.ganz && Gl.npc.emil === undefined && G.floor >= 10 && !trDrin() && W.ende) { const x = W.ende.x + 2.6, z = W.ende.z + 1.2; mach('emil', 6, x, z, terrainBelow(x, z, W.ende.y + 2, 6), false, { em: 1, wartet: 1 }); } G.dorfKey = dorfKey(); G.dorfW = G.wk;
 }
 const dorfKey = () => G.isl + JSON.stringify([Object.keys(Gl.npc), Object.keys(Gl.herz), Gl.alb, Gl.done.r_bruno1, knutDa()]);
 function stepDorf(dt) {
