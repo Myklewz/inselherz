@@ -16,7 +16,7 @@ THREE.Material.prototype.customProgramCacheKey = function () { return this._obc 
 for (const m of [terrainMat, treeMat, stiffMat, glowMat, grassMat, leuchtMat, pilzMat, grasMat2]) if (Object.hasOwn(m, 'onBeforeCompile')) { m._obc = m.onBeforeCompile; delete m.onBeforeCompile; }
 // Baumkronen vor der Kamera und zwischen Kamera und Figur werden löchrig, statt das Bild zu verdecken
 const uSicht = { value: 0 }; { const alt = treeMat._obc; treeMat._obc = s => { alt(s); s.uniforms.uSicht = uSicht; s.fragmentShader = 'uniform float uSicht;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-  { float sN=length(vViewPosition); if(sN<max(uSicht,2.6)){ float sK=smoothstep(.7,2.5,sN),sR=length(vViewPosition.xy)/max(vViewPosition.z,.01); if(sN<uSicht) sK=min(sK,mix(smoothstep(.16,.62,sR),1.,smoothstep(uSicht-.7,uSicht,sN)));
+  { float sN=length(vViewPosition); if(sN<max(uSicht,1.6)){ float sK=smoothstep(1.,1.5,sN); if(sN<uSicht){ vec2 sQ=vViewPosition.xy/max(vViewPosition.z,.01); sQ.y*=.62; sK=min(sK,max(smoothstep(.15,.24,length(sQ)),smoothstep(uSicht-.5,uSicht-.1,sN))); }
   if(sK<.999&&sK<=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))) discard; } }`); }; }
 { // Dunst, Farbkorrektur und Gegenlicht stecken in den Bausteinen von three.js
   const K = THREE.ShaderChunk;
