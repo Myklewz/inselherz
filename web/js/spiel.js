@@ -84,7 +84,7 @@ function moveBody(b, vx, vz, dt) {
 // ---- Zielen
 const aimO = new THREE.Vector3(), aimD = new THREE.Vector3(), CAMD = [4.3, 7, 2.6];
 const _cT = { x: .1, y: .1, z: .1 }, _cA = { x: .1, y: .1, z: .1 }, _cR = { x: .1, y: .1, z: .1 };
-function camera(dt) {
+function camera(dt) { uSicht.value = 0;
   if (G.kino) return stepKino(dt); if (G.fmod) return fotoCam(dt); if (festCam(dt)) return;
   if (UI.blick) { const b = UI.blick === 'ich' ? me : wen(UI.blick) || me; let a = (b === me ? me.face : Math.atan2(me.x - b.x, me.z - b.z)) + (b === me ? .42 : UI.rd ? .62 : .2), fov = UI.rd ? 34 : 38, asp = cam.aspect; const o = { x: b.x, y: b.y + (minis.includes(b) ? MOB[b.k].h * b.o.s0 * .62 || 1 : b.em === 1 ? .6 : 1.05), z: b.z }; let d = UI.rd && b.k === 'boss4' ? 7.8 : 5.2; const kv = UI.rd ? 0 : Math.tan(fov * PI / 360) * asp * .56, frei = w => { // Anteil des Weges zur Kamera, der frei ist, samt seitlichem Versatz
     const c = { x: Math.sin(w) * d + Math.cos(w) * d * kv, y: .06 * d, z: Math.cos(w) * d - Math.sin(w) * d * kv }, L = Math.hypot(c.x, c.y, c.z), e = { x: c.x / L, y: c.y / L, z: c.z / L }; let f = Math.min(1, (rayTerrain(o, e, L + .4) - .35) / L, ((rayPieces(o, e, L + .5) || { t: 99 }).t - .3) / L, ((rayNodes(o, e, L + .5) || { t: 99 }).t - .3) / L); if (b === me) for (const q of [-.3, .3]) f = Math.min(f, ((rayPieces({ x: o.x + e.z * q, y: o.y - .1, z: o.z - e.x * q }, e, L + .4) || { t: 99 }).t - .25) / L); return f; };
@@ -112,7 +112,7 @@ function swing() {
   if (festKlick()) return;
   if (me.cd > 0 || me.down || me.dead || me.sleep) return; const s = slotName(); if (G.build >= 0) return placePiece(); if (s === 'essen') return eat(); if (s === 'bombe') return throwBomb(); if (s === 'angel') return auswerfen();
   if (s === 'fern') { const g = me.eq.fern; if (!g) return UI.nein(); if (g.b === 'stab') return stabSchuss(); return; }
-  if (me.reit || me.mit) absitzen(); const g = s === 'waffe' ? me.eq.waffe : null, B0 = g ? BASE[g.b].cd : .46; me.ko = s === 'waffe' && G.t - me.kot < B0 / tempo() + .5 ? (me.ko + 1) % 3 : 0; me.kot = G.t; const cd = B0 / tempo() * (me.ko === 2 ? 1.22 : 1); me.cd = cd; me.swl = cd * .92; me.sw = 1; me.swn++; me.hitAt = cd * .38; zielHilfe(g ? BASE[g.b].r : 2.2); me.face = me.yaw + me.syd; if (me.ko === 2) Klang.play('wusch', 7); Klang.play(g && g.b === 'hammer' ? 'wusch' : 'schwung'); tkSchwung(g, cd);
+  if (me.reit || me.mit) absitzen(); const g = s === 'waffe' ? me.eq.waffe : null, B0 = g ? BASE[g.b].cd : .46; me.ko = s === 'waffe' && G.t - me.kot < B0 / tempo() + .5 ? (me.ko + 1) % 3 : 0; me.kot = G.t; const cd = B0 / tempo() * (me.ko === 2 ? 1.22 : 1); me.cd = cd; me.swl = cd * .92; me.sw = 1; me.swn++; me.hitAt = cd * .38; zielHilfe(g ? BASE[g.b].r : 2.2); me.face = me.yaw + me.syd; Klang.hieb(g ? g.b : 'faust', me.ko); tkSchwung(g, cd);
 }
 function hitNow() {
   const s = slotName(), l = lvl(s), g = s === 'waffe' ? me.eq.waffe : null, B = tkForm(g) || { r: 2.2, arc: .35 }, sy = me.yaw + (me.syd || 0), fx = Math.sin(sy), fz = Math.cos(sy), fin = s === 'waffe' && me.ko === 2, perf = me.perf > 0, wb = fin && g ? g.b : '', getr = []; let any = false; if (fin && me.ground) { const v = wb === 'speer' ? 8 : 4; me.kx += fx * v; me.kz += fz * v; } if (g) { if (fin && legs.has('welle')) welle(g); if (me.ko !== 1) wurf(g, .65); }
