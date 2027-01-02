@@ -5,7 +5,7 @@
 // Luftrolle, Hochziehen an Kanten, Abrollen beim Landen, Gleiten mit Sturz und Aufwind.
 // In Tempeln, beim Reiten und auf dem Festplatz gilt das alles nicht.
 // ===============================================================
-const SW = { rutsch: 0, rz: 0, luft: 0, wand: 0, wt: -9, nx: 0, nz: 0, wx: 0, wy: 0, zieh: 0, auf: 0, kante: 0, nach: 0 }, SWMAX = 24;
+const SW = { rutsch: 0, rz: 0, luft: 0, wand: 0, wt: -9, nx: 0, nz: 0, wx: 0, wy: 0, zieh: 0, auf: 0, kante: 0, nach: 0, scharf: 0, direkt: 0, art: 4, dreh: 0 }, SWMAX = 24;
 const swFrei = () => !tpDrin() && !me.fe && !me.reit && !me.mit && !me.an && !me.down && !me.dead && !me.sleep;
 const swTempo = () => Math.hypot(me.vx, me.vz);
 // Ersetzt das bloße Angleichen ans Sollwert-Tempo. wx, wz: Wunschrichtung, sp: gewolltes Tempo
@@ -14,12 +14,13 @@ function swLauf(dt, wx, wz, sp, can) {
   SW.nach = Math.max(0, SW.nach - dt); const halt = can && keys.KeyC;
   if (me.glide) { SW.rutsch = 0; return swGleit(dt, wx, wz); }
   // Rutschen beginnt aus Lauf, Rolle oder Landung, wenn die Taste unten bleibt
-  if (!SW.rutsch && am && halt && !me.steep && v > 5.2 && me.roll < .45) { SW.rutsch = 1; SW.rz = 0; if (!SW.nach) { const q = Math.min(SWMAX, Math.max(v + 1.6, 10.2)) / v; me.vx *= q; me.vz *= q; } SW.nach = 1.1; Klang.play('wusch'); }
+  if (!am && !SW.rutsch) SW.scharf = 1; if (!SW.rutsch && am && halt && SW.scharf && !me.steep && v > 5.2 && !(me.roll > 0)) swRutschAn(0); // je Tastendruck einmal, nach einem Sprung wieder
   if (SW.rutsch) {
-    SW.rz += dt; SW.rt = G.t; if (!am) { if (me.luftT > .22 || !halt) SW.rutsch = 0; } else {
+    if (SW.direkt && !halt && SW.rz < .15 && am) { swRutschAus(1); me.rcd = 0; roll(); return; } // nur angetippt: dann ist es die Rolle
+    SW.rz += dt; SW.rt = G.t; if (!am) { if (me.luftT > .24 || !halt) swRutschAus(1); } else {
       let hx = 0, hz = 0; if (!G.onBox) { normalAt(me.x, me.y, me.z, _g); hx = _g.x; hz = _g.z; } const hang = v > .1 ? (hx * me.vx + hz * me.vz) / v : 0, glatt = G.isl === 2 ? .5 : 1; // im Schnee rutscht es sich weiter
-      me.vx += hx * 23 * dt; me.vz += hz * 23 * dt; const r = Math.max(0, 1 - ((hang > .08 ? .14 : .34) * glatt) * dt - (hang > .08 ? 0 : 1.3 * glatt * dt / Math.max(3, v))); me.vx *= r; me.vz *= r; swLenk(wx, wz, 2.1 * dt); const n = swTempo(); if (n > SWMAX) { me.vx *= SWMAX / n; me.vz *= SWMAX / n; }
-      if (!halt || n < 3.4) SW.rutsch = 0; else if (Math.random() < dt * 40) burst(me.x - me.vx / n * .4, me.y + .08, me.z - me.vz / n * .4, 1, G.isl === 2 ? ['#fff', '#dfeaf5'] : G.isl === 1 ? ['#f2d59a', '#e6c07a'] : ['#b9c48a', '#e8d3b0'], 1.6, .8, .9, 3);
+      me.vx += hx * 23 * dt; me.vz += hz * 23 * dt; const r = Math.max(0, 1 - ((hang > .08 ? .14 : .34) * glatt) * dt - (hang > .08 ? 0 : 1.3 * glatt * dt / Math.max(3, v))); me.vx *= r; me.vz *= r; const a0 = Math.atan2(me.vx, me.vz); swLenk(wx, wz, 2.4 * dt); const da = Math.atan2(me.vx, me.vz) - a0; SW.dreh = lerp(SW.dreh, clamp(Math.atan2(Math.sin(da), Math.cos(da)) / Math.max(dt, .001), -3, 3), 1 - Math.exp(-10 * dt)); const n = swTempo(); if (n > SWMAX) { me.vx *= SWMAX / n; me.vz *= SWMAX / n; }
+      if (n < 4.2 || !halt && SW.rz > .3 || me.blocked && n < 6) swRutschAus(); else { swStaub(dt, n); if (n > 6.5) swGraetsche(n); }
       return;
     }
   }
@@ -28,6 +29,19 @@ function swLauf(dt, wx, wz, sp, can) {
     const n = Math.max(sp, v - (am ? (me.luftB > .16 ? 5.5 : 1.2) + v * .16 : .5 + v * .03) * dt); swLenk(wx, wz, (am ? 6.5 : 3.1) * dt); const q = swTempo() || 1; me.vx *= n / q; me.vz *= n / q; return;
   }
   const k = 1 - Math.exp(-(am ? tpGlatt() : wx || wz ? 4.6 : .9) * dt); me.vx = lerp(me.vx, wx * sp, k); me.vz = lerp(me.vz, wz * sp, k);
+}
+// ---- Rutschen an und aus. direkt: aus vollem Lauf, ohne Rolle davor
+function swRutschAn(direkt) { const v = swTempo(); SW.rutsch = 1; SW.rz = 0; SW.scharf = 0; SW.direkt = direkt; SW.dreh = 0; SW.weg = new Set(); if (!SW.nach) { const q = Math.min(SWMAX, Math.max(v + 2.6, 11.2)) / (v || 1); me.vx *= q; me.vz *= q; } SW.nach = 1.1; SW.art = bodenArt(me.x, me.y, me.z); Klang.rutschStart(SW.art); burst(me.x, me.y + .1, me.z, 9, swFarben(SW.art), 2.6, .95, .8, 3); }
+function swRutschAus(luft) { if (!SW.rutsch) return; SW.rutsch = 0; SW.direkt = 0; if (!luft) burst(me.x + me.vx * .04, me.y + .08, me.z + me.vz * .04, 5, swFarben(SW.art), 1.5, .85, .7, 3); }
+function swGraetsche(n) { // wer im Weg steht, den haut es um, jeden einmal je Rutscher
+  const g = me.eq.waffe, fx = me.vx / n, fz = me.vz / n; for (const m of [...G.mobs.values()]) { const d = MOB[m.type]; if (!d.foe || m.st === 6 || SW.weg.has(m.id) || Math.abs(m.y - me.y) > 1.6) continue; const x = m.x - me.x, z = m.z - me.z, L = Math.hypot(x, z) || 1; if (L > m.r + 1.05 || (x * fx + z * fz) / L < .1) continue; SW.weg.add(m.id); if (g) treffer(m, g, fx, fz, .45 + Math.min(.45, (n - 6.5) * .05), 1.7, false); burst(m.x, m.y + .3, m.z, 8, swFarben(SW.art), 3, .9, 1.6, 4); Klang.play('puff', 7); G.shake = Math.max(G.shake, .18); }
+}
+function swRutschTaste() { // C aus vollem Lauf: sofort hinlegen
+  if (!swFrei() || !me.ground || me.steep || me.swim || !me.sprint || me.roll > 0 || me.rcd > 0 || SW.rutsch || me.aim > 0 || me.slow > 0 || swTempo() < 5.6) return false; swRutschAn(1); me.rcd = .6 * (1 - Sx.rolle / 100); return true;
+}
+const SWFARB = [['#f2d59a', '#e6c07a', '#fff0cc'], ['#fff', '#dfeaf5', '#f4faff'], ['#a9a6b4', '#d2cfdc', '#ffd98a'], ['#c89664', '#e2b783'], ['#8fb85a', '#b9c48a', '#a08a68', '#6f9a48']], swFarben = a => G.isl === 4 && a < 2 ? ['#6b5a62', '#8a7480', '#ff9a5a'] : SWFARB[a] || SWFARB[4];
+function swStaub(dt, n) { // spritzt links und rechts vom vorderen Fuß weg, in der Kurve nach außen
+  if ((SW.at = (SW.at || 0) - dt) < 0) { SW.at = .12; SW.art = bodenArt(me.x, me.y, me.z); } SW.sb = (SW.sb || 0) + dt * (26 + n * 4.5); const F = swFarben(SW.art), fx = me.vx / n, fz = me.vz / n; while (SW.sb > 1) { SW.sb--; const s = Math.random() < .5 + clamp(SW.dreh * .3, -.4, .4) ? -1 : 1, v = Math.random() * .7; burst(me.x + fx * (.45 - v) + fz * s * .18, me.y + .06, me.z + fz * (.45 - v) - fx * s * .18, 1, F, 1.1 + n * .11, .62 + Math.random() * .4, .8 + n * .05, 4); }
 }
 function swLenk(wx, wz, m) { // dreht die Bewegung, ohne Tempo zu verlieren
   if (!wx && !wz) return; const v = swTempo(); if (v < .1) return; const a = Math.atan2(me.vx, me.vz); let d = Math.atan2(wx, wz) - a; d = Math.atan2(Math.sin(d), Math.cos(d)); const b = a + clamp(d, -m, m); me.vx = Math.sin(b) * v; me.vz = Math.cos(b) * v;
