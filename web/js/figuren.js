@@ -127,7 +127,7 @@ const FRUEHE = new Set(['wolli', 'hase', 'moor', 'irr', 'stachel', 'puff', 'boss
 const PETGEO = {}; // gefüllt von gabBilder() aus wesen.js
 const petCache = {}; function makePet(k) { petCache[k] = petCache[k] || merge(PETGEO[k](), true); const m = new THREE.Mesh(petCache[k], toolMat); m.castShadow = true; return m; }
 function animMob(o, m, dt, t) { // m: v, st, vy
-  o.ph = (o.ph || 0) + m.v * dt * (o.type === 'boss0' ? 1.5 : 4); const s = Math.sin(o.ph) * .6 * clamp(m.v, 0, 1); o.legs.forEach((l, i) => l.rotation.x = i % 2 ? s : -s); o.b.scale.set(1, 1, 1);
+  o.ph = (o.ph || 0) + m.v * dt * (o.type === 'boss0' ? 1.5 : 4); const s = Math.sin(o.ph) * .6 * clamp(m.v, 0, 1); o.legs.forEach((l, i) => l.rotation.x = (i % 2 ? s : -s) * (o.huepf ? .4 : 1)); o.b.scale.set(1, 1, 1);
   if (o.type === 'wolli') o.head.rotation.x = m.v < .1 && Math.sin(t * .4 + m.id * 3) > .3 ? .6 : 0;
   if (o.type === 'hase') { o.b.position.y = m.v > .2 ? Math.abs(Math.sin(t * 9 + m.id)) * .22 : 0; o.b.rotation.x = m.v > .2 ? Math.cos(t * 18) * .12 : 0; }
   if (o.type === 'moor') { o.b.rotation.z = Math.sin(o.ph) * .1; const a = m.st === 3 ? -2.2 : -1 + Math.sin(t * 4) * .12; o.arms.forEach(x => x.rotation.x = lerp(x.rotation.x, a, .25)); }
@@ -143,7 +143,8 @@ function animMob(o, m, dt, t) { // m: v, st, vy
     o.root.visible = m.st !== 6;
   }
   if (!o.kugel && o.type !== 'stachel') { // Ausholen, zuschnappen, zurückzucken, beim Laufen wippen
-    const gr = MOB[m.type || o.type] && MOB[m.type || o.type].boss ? .45 : 1; o.wu = lerp(o.wu || 0, m.st === 2 || m.st === 4 ? -1 : m.st === 3 ? 1.25 : 0, 1 - Math.exp(-(m.st === 3 ? 26 : 9) * dt)); o.za = lerp(o.za || 0, m.flash > 0 ? 1 : 0, 1 - Math.exp(-(m.flash > 0 ? 40 : 11) * dt)); o.b.rotation.x = (o.type === 'hase' ? o.b.rotation.x : 0) + (o.wu * .2 - o.za * .3) * gr; o.b.position.z = (o.wu * .16 - o.za * .1) * gr;
+    const gr = MOB[m.type || o.type] && MOB[m.type || o.type].boss ? .45 : 1; o.wu = lerp(o.wu || 0, m.st === 2 || m.st === 4 ? -1 : m.st === 3 ? 1.25 : 0, 1 - Math.exp(-(m.st === 3 ? 26 : 9) * dt)); o.za = lerp(o.za || 0, m.flash > 0 ? 1 : 0, 1 - Math.exp(-(m.flash > 0 ? 40 : 11) * dt)); o.b.rotation.x = (o.type === 'hase' ? o.b.rotation.x : 0) + (o.wu * .2 - o.za * .3) * gr; const vor = (o.wu * .16 - o.za * .1) * gr, zwei = o.legs.length === 2; o.b.position.z = vor - (o.legs.length && !o.schweb ? o.legs[0].position.y * Math.sin(o.b.rotation.x) : 0); // um die Hüfte kippen
+    o.legs.forEach((l, i) => { l.z0 ??= l.position.z; l.position.z = l.z0 + vor; if (zwei && !o.huepf) l.rotation.x += (i % 2 ? 1 : -1) * Math.min(1, Math.abs(o.wu)) * .3; }); // die Beine gehen mit und stehen breit
     if (o.legs.length && !o.schweb && !o.huepf && o.type !== 'hase') o.b.position.y = Math.abs(Math.sin(o.ph)) * .05 * clamp(m.v, 0, 1) - Math.max(0, -o.wu) * .05 * gr;
   }
   { if (o.s0 === undefined) { o.s0 = o.root.scale.x; o.alt = 0; } o.alt += dt; const a = Math.min(1, o.alt / .38), auf = a < 1 ? 1 + 2.4 * Math.pow(a - 1, 3) + 1.4 * Math.pow(a - 1, 2) : 1, q = Math.max(0, m.flash) * 1.7; o.root.scale.set(o.s0 * auf * (1 + q), o.s0 * auf * (1 - q), o.s0 * auf * (1 + q)); }
